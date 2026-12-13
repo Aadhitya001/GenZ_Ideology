@@ -163,6 +163,19 @@ export default function AdminOverviewTab({
 
         {storageStats && (
           <>
+            {storageStats.mode === 'local' && (
+              <div className="rounded-xl border border-amber-400/45 bg-amber-500/10 px-4 py-3 text-xs text-amber-100 leading-relaxed">
+                <strong className="text-amber-300 uppercase tracking-wider mr-1.5">
+                  {String(storageStats.hostLabel || '').includes('tmp')
+                    ? 'Ephemeral Vercel /tmp Mode:'
+                    : 'Local JSON Store Mode:'}
+                </strong>
+                {String(storageStats.hostLabel || '').includes('tmp')
+                  ? 'MONGO_URI is missing in Vercel Environment Variables! Serverless /tmp resets on new containers, so submitted data will not persist. Add your MongoDB Atlas connection string as MONGO_URI in Vercel → Project Settings → Environment Variables and redeploy.'
+                  : 'Saving locally to server/.local-db.json (not MongoDB Atlas). Add your MongoDB Atlas URI to MONGO_URI in server/.env to store data in MongoDB Atlas.'}
+              </div>
+            )}
+
             {/* Top Metrics Strip */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="rounded-xl p-3 bg-abyss/85 border border-slate-800">

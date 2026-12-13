@@ -8,10 +8,14 @@ async function connectDB() {
     return;
   }
 
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/genz_ideology';
+  const envUri = (process.env.MONGO_URI || process.env.MONGODB_URI || '').trim();
+  const uri = envUri || 'mongodb://127.0.0.1:27017/genz_ideology';
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 4000 });
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000
+    });
     console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
     await initMongoStore();
     console.log('Factory seed check completed (MongoDB).');
@@ -19,6 +23,11 @@ async function connectDB() {
     const isLocalDefault = uri.includes('127.0.0.1') || uri.includes('localhost');
     if (!isLocalDefault) {
       throw err;
+    }
+    if (process.env.VERCEL) {
+      console.error(
+        'CRITICAL: MONGO_URI is not configured in Vercel Environment Variables! Falling back to ephemeral /tmp JSON — data will NOT persist across serverless requests.'
+      );
     }
     console.warn(`Local MongoDB at ${uri} unavailable (${err.message}).`);
     console.warn('Activating local JSON persistence store (server/.local-db.json) so the app runs seamlessly.');
