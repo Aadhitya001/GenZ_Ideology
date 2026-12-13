@@ -120,14 +120,14 @@ export default function ProgramsSection({
                             `${prog.type === 'internship' ? 'Internship' : 'Course'}: ${prog.title}`
                           )
                         }
-                        className="w-full py-2.5 px-3 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline"
+                        className="w-full py-2.5 px-2.5 rounded-full text-[11px] font-bold uppercase tracking-wider btn-silver-outline whitespace-nowrap"
                       >
                         Apply Now &rarr;
                       </button>
                       <button
                         type="button"
                         onClick={() => onPayAndUnlock(prog)}
-                        className="w-full py-2.5 px-3 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                        className="w-full py-2.5 px-2.5 rounded-full text-[11px] font-bold uppercase tracking-wider btn-aurora whitespace-nowrap"
                       >
                         Pay &#8377;{fee.toLocaleString('en-IN')} &amp; Unlock
                       </button>
