@@ -1,10 +1,38 @@
-import React, { useState } from 'react';
-import { EyeIcon, EyeOffIcon, LockIcon } from './AdminUi';
+import React, { useEffect, useState } from 'react';
+import { apiRequest } from '../../utils/api';
+import { EyeIcon, EyeOffIcon, InboxIcon, LockIcon } from './AdminUi';
 
 export default function AdminSettingsTab({ settingsForm, setSettingsForm, onSaveSettings, onFactoryReset }) {
   const [showPass, setShowPass] = useState(false);
+  const [emailStatus, setEmailStatus] = useState(null);
+  const [testRecipient, setTestRecipient] = useState('');
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [testResult, setTestResult] = useState(null);
+
+  useEffect(() => {
+    apiRequest('/api/admin/email-status')
+      .then((res) => setEmailStatus(res))
+      .catch(() => {});
+  }, []);
+
+  const handleRunEmailTest = async () => {
+    setTestingEmail(true);
+    setTestResult(null);
+    try {
+      const res = await apiRequest('/api/admin/email-test', {
+        method: 'POST',
+        body: JSON.stringify({ toEmail: testRecipient.trim() || undefined })
+      });
+      setTestResult(res);
+    } catch (err) {
+      setTestResult({ ok: false, error: err.message || 'Email test failed.' });
+    } finally {
+      setTestingEmail(false);
+    }
+  };
 
   return (
+    <div className="space-y-6">
     <form onSubmit={onSaveSettings} className="space-y-6">
       <div>
         <h4 className="text-xl font-bold text-white">Studio Configuration &amp; Admin Security</h4>
@@ -159,5 +187,72 @@ export default function AdminSettingsTab({ settingsForm, setSettingsForm, onSave
         </button>
       </div>
     </form>
+
+    {/* Section 4: Live Email Delivery Diagnostic */}
+    <div className="rounded-2xl p-5 border border-cyanAurora/35 bg-[#060d20]/90 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div className="flex items-center gap-2">
+          <InboxIcon className="w-4 h-4 text-cyanAurora" />
+          <h5 className="text-sm uppercase tracking-[0.18em] text-cyanAurora font-bold">
+            4. Live Email / SMTP Delivery Diagnostic
+          </h5>
+        </div>
+        {emailStatus && (
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+              emailStatus.configured
+                ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40'
+                : 'bg-red-950/70 text-red-300 border-red-500/40'
+            }`}
+          >
+            {emailStatus.configured ? `SMTP Ready (${emailStatus.smtpUser})` : 'SMTP Missing Env Vars'}
+          </span>
+        )}
+      </div>
+
+      <p className="text-xs text-silverDim leading-relaxed">
+        Test Gmail SMTP directly from this server. Note: if you enter the same sender Gmail address (
+        <span className="text-white">{emailStatus?.smtpUser || 'genzideology786@gmail.com'}</span>), Gmail places self-sent mail in{' '}
+        <strong className="text-white">Sent / All Mail</strong> instead of Inbox — use another Gmail/personal address to test Inbox arrival cleanly.
+      </p>
+
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <input
+          type="email"
+          value={testRecipient}
+          onChange={(e) => setTestRecipient(e.target.value)}
+          placeholder="Recipient email (e.g., your personal Gmail)"
+          className="luxury-input flex-1 px-3.5 py-2.5 rounded-xl text-sm"
+        />
+        <button
+          type="button"
+          disabled={testingEmail}
+          onClick={handleRunEmailTest}
+          className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora shrink-0 disabled:opacity-60"
+        >
+          {testingEmail ? 'Sending Test Mail...' : 'Send Test Mail'}
+        </button>
+      </div>
+
+      {testResult && (
+        <div
+          className={`p-3.5 rounded-xl border text-xs ${
+            testResult.ok
+              ? 'bg-emerald-950/60 border-emerald-400/50 text-emerald-200'
+              : 'bg-red-950/60 border-red-400/50 text-red-200'
+          }`}
+        >
+          {testResult.ok ? (
+            <>
+              Sent to <strong>{testResult.to}</strong> (SMTP Response: {testResult.response || '250 OK'}).
+              {testResult.sameAsSender && ' Note: Same as sender Gmail — check your Sent / All Mail folder.'}
+            </>
+          ) : (
+            <>Failed: {testResult.error}</>
+          )}
+        </div>
+      )}
+    </div>
+    </div>
   );
 }

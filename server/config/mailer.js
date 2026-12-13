@@ -338,8 +338,61 @@ async function sendCertificateIssuedEmails(certificate, enrollment, settings) {
   };
 }
 
+async function sendTestEmail(toEmail) {
+  const user = (process.env.SMTP_USER || '').trim();
+  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '').trim();
+  const target = String(toEmail || user || '').trim();
+
+  if (!user || !pass) {
+    return {
+      ok: false,
+      configured: false,
+      smtpUser: user || null,
+      error: 'SMTP_USER or SMTP_PASS environment variable is missing on this server.'
+    };
+  }
+  if (!isValidEmail(target)) {
+    return { ok: false, configured: true, smtpUser: user, error: 'Enter a valid recipient email address.' };
+  }
+
+  const transporter = getTransporter();
+  try {
+    await transporter.verify();
+    const info = await transporter.sendMail({
+      from: `"GenZ Ideology Studio" <${user}>`,
+      to: target,
+      replyTo: user,
+      subject: `GenZ Ideology SMTP Test — ${new Date().toLocaleTimeString()}`,
+      text: `SMTP delivery is active from ${user} to ${target}.`,
+      html: buildEmailShell(
+        'SMTP Delivery Test Successful',
+        'Live Email Diagnostic',
+        `<p style="font-size:15px;color:#cbd5e1;">This diagnostic confirms <strong style="color:#38e8ff;">${escapeHtml(user)}</strong> can deliver emails to <strong style="color:#ffffff;">${escapeHtml(target)}</strong>.</p>`
+      )
+    });
+    return {
+      ok: true,
+      configured: true,
+      smtpUser: user,
+      to: target,
+      messageId: info.messageId,
+      response: info.response,
+      sameAsSender: target.toLowerCase() === user.toLowerCase()
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      configured: true,
+      smtpUser: user,
+      to: target,
+      error: err.message
+    };
+  }
+}
+
 module.exports = {
   sendInquiryEmails,
   sendEnrollmentUnlockEmails,
-  sendCertificateIssuedEmails
+  sendCertificateIssuedEmails,
+  sendTestEmail
 };

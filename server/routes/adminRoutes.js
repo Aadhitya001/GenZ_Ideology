@@ -2,11 +2,31 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { protectAdmin } = require('../middleware/authMiddleware');
 const dataStore = require('../config/dataStore');
-const { sendCertificateIssuedEmails } = require('../config/mailer');
+const { sendCertificateIssuedEmails, sendTestEmail } = require('../config/mailer');
 
 const router = express.Router();
 
 router.use(protectAdmin);
+
+// ---------- EMAIL DIAGNOSTICS ----------
+router.get('/email-status', (req, res) => {
+  const user = (process.env.SMTP_USER || '').trim();
+  const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '').trim();
+  return res.json({
+    configured: Boolean(user && pass),
+    smtpUser: user || null,
+    passLength: pass.length
+  });
+});
+
+router.post('/email-test', async (req, res) => {
+  try {
+    const result = await sendTestEmail(req.body?.toEmail);
+    return res.status(result.ok ? 200 : 400).json(result);
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message || 'Email test failed.' });
+  }
+});
 
 // ---------- DATABASE STORAGE ----------
 router.get('/storage', async (req, res) => {
