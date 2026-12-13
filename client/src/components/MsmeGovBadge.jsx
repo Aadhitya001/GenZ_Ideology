@@ -5,27 +5,37 @@ export const MSME_REG_NO = 'UDYAM-TN-20-0268169';
 /**
  * Clean State Emblem of India + Ministry of MSME Udyam verification lockup.
  */
-export function MsmeGovBadge({ theme = 'dark', className = '' }) {
+export function MsmeGovBadge({ theme = 'dark', compact = false, className = '' }) {
   const isLight = theme === 'light';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg ${isLight ? 'bg-slate-50/90 border border-slate-200 text-slate-900' : 'bg-[#071430]/60 border border-cyanAurora/25 text-white'} ${className}`}>
+    <div
+      className={`inline-flex items-center ${compact ? 'gap-2 px-2 py-1' : 'gap-2.5 px-2.5 py-1.5'} rounded-lg ${
+        isLight
+          ? 'bg-slate-50/90 border border-slate-200 text-slate-900'
+          : 'bg-[#071430]/60 border border-cyanAurora/25 text-white'
+      } ${className}`}
+    >
       <img
         src={isLight ? '/gov-emblem.png' : '/gov-emblem-light.png'}
         alt="State Emblem of India"
-        className="w-6 h-10 object-contain shrink-0 select-none"
+        className={`${compact ? 'w-5 h-8' : 'w-6 h-10'} object-contain shrink-0 select-none`}
       />
       <div className="text-left leading-tight">
-        <div className={`text-[8.5px] font-bold uppercase tracking-[0.14em] ${isLight ? 'text-blue-900' : 'text-cyanAurora'}`}>
+        <div
+          className={`${compact ? 'text-[7.5px]' : 'text-[8.5px]'} font-bold uppercase tracking-[0.12em] ${
+            isLight ? 'text-blue-900' : 'text-cyanAurora'
+          }`}
+        >
           Govt. of India &bull; MSME
         </div>
-        <div className={`text-[10.5px] font-bold tracking-wider mt-0.5 ${isLight ? 'text-slate-950' : 'text-white'}`}>
+        <div className={`${compact ? 'text-[9.5px]' : 'text-[10.5px]'} font-bold tracking-wider mt-0.5 ${isLight ? 'text-slate-950' : 'text-white'}`}>
           {MSME_REG_NO}
         </div>
-        <div className="flex items-center gap-1 mt-1">
-          <span className="h-[2px] w-3 bg-orange-500 rounded-full" />
-          <span className="h-[2px] w-3 bg-slate-200 rounded-full" />
-          <span className="h-[2px] w-3 bg-emerald-600 rounded-full" />
+        <div className="flex items-center gap-1 mt-0.5">
+          <span className="h-[2px] w-2.5 bg-orange-500 rounded-full" />
+          <span className="h-[2px] w-2.5 bg-slate-200 rounded-full" />
+          <span className="h-[2px] w-2.5 bg-emerald-600 rounded-full" />
         </div>
       </div>
     </div>

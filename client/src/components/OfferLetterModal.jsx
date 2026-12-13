@@ -42,13 +42,15 @@ function OfferLetterSheet({ offer, settings }) {
               <div className="text-[9.5px] uppercase tracking-[0.18em] text-cyanAurora font-semibold mt-1">
                 From Conversation to Creation
               </div>
-              <div className="text-[10.5px] text-slate-300 mt-0.5">
-                Attur, Salem, Tamil Nadu &bull; {settings?.phoneDisplay || '+91 90435 77343'}
-              </div>
             </div>
           </div>
 
-          <MsmeGovBadge theme="dark" className="self-start sm:self-center shrink-0" />
+          <div className="text-left sm:text-right text-[10.5px] text-slate-300 leading-relaxed">
+            <div className="font-semibold text-white">Attur, Salem, Tamil Nadu</div>
+            <div>
+              {settings?.phoneDisplay || '+91 90435 77343'} &bull; {settings?.email || 'genzideology786@gmail.com'}
+            </div>
+          </div>
         </div>
 
         {/* Clean Letter Body */}
@@ -138,11 +140,9 @@ function OfferLetterSheet({ offer, settings }) {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-1">
-              <OfficialGzSeal theme="light" sizeClass="w-24 h-24" />
-              <span className="text-[8.5px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                Official Seal
-              </span>
+            <div className="flex flex-col items-center justify-center gap-1.5">
+              <OfficialGzSeal theme="light" sizeClass="w-20 h-20" />
+              <MsmeGovBadge theme="light" compact />
             </div>
 
             <div className="flex items-end justify-center sm:justify-end gap-2.5">

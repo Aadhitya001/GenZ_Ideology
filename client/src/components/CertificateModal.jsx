@@ -49,13 +49,13 @@ function CertificateSheet({ certificate }) {
             </div>
           )}
 
-          {/* Balanced 3-Column Header */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 items-center gap-3 border-b border-cyanAurora/20 pb-3.5">
-            <div className="sm:col-span-5 flex items-center justify-center sm:justify-start gap-3">
+          {/* Clean 2-Side Header: GenZ Ideology / From Conversation to Creation + Serial */}
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-cyanAurora/20 pb-3">
+            <div className="flex items-center justify-center sm:justify-start gap-3">
               <div className="w-14 h-14 shrink-0 mix-blend-screen">
                 <GzLogo variant="full" className="w-full h-full" />
               </div>
-              <div>
+              <div className="text-center sm:text-left">
                 <div className="text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase silver-foil-text leading-none">
                   GenZ Ideology
                 </div>
@@ -65,11 +65,7 @@ function CertificateSheet({ certificate }) {
               </div>
             </div>
 
-            <div className="sm:col-span-4 flex justify-center">
-              <MsmeGovBadge theme="dark" />
-            </div>
-
-            <div className="sm:col-span-3 text-center sm:text-right">
+            <div className="text-center sm:text-right">
               <div className="text-[9.5px] uppercase tracking-[0.22em] text-silverDim font-bold">Serial No.</div>
               <div className="text-base sm:text-lg font-bold text-white tracking-wider leading-tight">
                 {certificate.certId}
@@ -81,7 +77,7 @@ function CertificateSheet({ certificate }) {
           </div>
 
           {/* Spacious Recipient Centerpiece */}
-          <div className="relative z-10 text-center py-3 space-y-3 my-auto">
+          <div className="relative z-10 text-center py-2 space-y-2.5 my-auto">
             <div className="text-xs sm:text-sm uppercase tracking-[0.34em] text-cyanAurora font-bold">
               Certificate of {certificate.category}
             </div>
@@ -128,8 +124,8 @@ function CertificateSheet({ certificate }) {
             </p>
           </div>
 
-          {/* Balanced Clean Footer */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3.5 border-t border-cyanAurora/20">
+          {/* Balanced Clean Footer: Signatory, Seal + Govt MSME Below Seal, Dual QR */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3 border-t border-cyanAurora/20">
             <div className="text-center sm:text-left">
               <div className="w-40 mx-auto sm:mx-0 border-b border-cyanAurora/50 pb-0.5 font-bold italic text-xl silver-foil-text">
                 GenZ Ideology
@@ -140,8 +136,9 @@ function CertificateSheet({ certificate }) {
               <div className="text-[9.5px] text-silverDim">Director &amp; Verification Board</div>
             </div>
 
-            <div className="flex justify-center">
-              <OfficialGzSeal theme="dark" sizeClass="w-24 h-24" />
+            <div className="flex flex-col items-center justify-center gap-1.5">
+              <OfficialGzSeal theme="dark" sizeClass="w-20 h-20" />
+              <MsmeGovBadge theme="dark" compact />
             </div>
 
             <div className="flex items-end justify-center sm:justify-end gap-3.5">

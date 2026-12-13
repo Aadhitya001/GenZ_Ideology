@@ -120,9 +120,6 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('FROM CONVERSATION TO CREATION', 260, 196);
 
-  // Centered MSME Govt Lockup
-  drawMsmeGovBadge(ctx, W / 2 - 145, 126, 290, 92, 'dark');
-
   // Right Serial & Status
   ctx.textAlign = 'right';
   ctx.fillStyle = '#94a3b8';
@@ -263,8 +260,9 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.font = '15px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(`Director & Verification Board • ${settings?.email || 'genzideology786@gmail.com'}`, 124, 1082);
 
-  // Center Footer: Pure Transparent Silver-Cyan Foil Stamp Seal
-  drawOfficialSealImage(ctx, sealLightImg, W / 2 - 20, 1028, 86, 'dark');
+  // Center Footer: Pure Transparent Seal + Govt. of India MSME Badge Below Seal
+  drawOfficialSealImage(ctx, sealLightImg, W / 2 - 20, 996, 66, 'dark');
+  drawMsmeGovBadge(ctx, govEmblemImg, W / 2 - 148, 1072, 256, 70, 'dark');
 
   // Right Footer: Clean Dual QR
   const msmeX = W - 454;

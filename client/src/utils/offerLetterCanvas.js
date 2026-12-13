@@ -48,11 +48,11 @@ export async function downloadOfferLetterPNG(offer, settings) {
     errorCorrectionLevel: 'H'
   });
 
-  const [logoImg, sealNavyImg, msmeQrImg, govEmblemImg, offerQrImg] = await Promise.all([
+  const [logoImg, sealNavyImg, msmeQrImg, govEmblemDarkImg, offerQrImg] = await Promise.all([
     loadImage('/logo-genz.jpg'),
     loadImage('/gz-seal-navy.png'),
     loadImage('/msme-qr.png'),
-    loadImage('/gov-emblem-light.png'),
+    loadImage('/gov-emblem.png'),
     loadImage(qrDataUrl)
   ]);
 
@@ -74,21 +74,24 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 42px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY', 246, 134);
+  ctx.fillText('GENZ IDEOLOGY', 246, 144);
 
   ctx.fillStyle = '#38e8ff';
   ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('FROM CONVERSATION TO CREATION', 246, 168);
+  ctx.fillText('FROM CONVERSATION TO CREATION', 246, 178);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('Attur, Salem, Tamil Nadu', W - 96, 146);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '15px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(
-    `Attur, Salem, Tamil Nadu  •  ${settings?.phoneDisplay || '+91 90435 77343'}`,
-    246,
-    200
+    `${settings?.phoneDisplay || '+91 90435 77343'}  •  ${settings?.email || 'genzideology786@gmail.com'}`,
+    W - 96,
+    176
   );
-
-  drawMsmeGovBadge(ctx, govEmblemImg, W - 386, 108, 298, 92, 'dark');
 
   // Minimal Ref / Date Bar
   ctx.textAlign = 'left';
@@ -245,12 +248,9 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.font = '14px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(`CANDIDATE ACCEPTANCE (${offer.studentName})`, 104, footerY + 214);
 
-  // Pure Transparent Navy Stamp Seal
-  drawOfficialSealImage(ctx, sealNavyImg, W / 2 - 10, footerY + 102, 104, 'light');
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFICIAL SEAL', W / 2 - 10, footerY + 226);
+  // Pure Transparent Navy Stamp Seal + Govt of India MSME Badge Below Seal
+  drawOfficialSealImage(ctx, sealNavyImg, W / 2 - 10, footerY + 74, 74, 'light');
+  drawMsmeGovBadge(ctx, govEmblemDarkImg, W / 2 - 140, footerY + 158, 260, 70, 'light');
 
   // Dual Clean QR
   const msmeX = W - 442;
