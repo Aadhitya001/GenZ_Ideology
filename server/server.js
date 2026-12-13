@@ -27,7 +27,12 @@ app.use('/api', async (req, res, next) => {
     next();
   } catch (err) {
     console.error('Database connection error:', err.message);
-    res.status(500).json({ message: 'Database unavailable. Check MONGO_URI.' });
+    const isWhitelist = /whitelist|not authorized|timed out|could not connect/i.test(err.message || '');
+    res.status(500).json({
+      message: isWhitelist
+        ? 'MongoDB Atlas blocked server IP. Add 0.0.0.0/0 under Atlas Network Access.'
+        : 'Database unavailable. Check MONGO_URI.'
+    });
   }
 });
 
