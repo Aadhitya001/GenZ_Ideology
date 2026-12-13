@@ -8,6 +8,17 @@ const router = express.Router();
 
 router.use(protectAdmin);
 
+// ---------- DATABASE STORAGE ----------
+router.get('/storage', async (req, res) => {
+  try {
+    const storage = await dataStore.getStorageStats();
+    return res.json({ storage });
+  } catch (err) {
+    console.error('Storage stats error:', err);
+    return res.status(500).json({ message: 'Failed to inspect database storage.' });
+  }
+});
+
 // ---------- CERTIFICATES ----------
 router.get('/certificates', async (req, res) => {
   try {

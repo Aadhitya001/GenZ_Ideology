@@ -152,6 +152,28 @@ export function PlusIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+export function DatabaseIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="12" cy="5" rx="8.5" ry="3" />
+      <path d="M3.5 5v14c0 1.66 3.8 3 8.5 3s8.5-1.34 8.5-3V5" />
+      <path d="M3.5 12c0 1.66 3.8 3 8.5 3s8.5-1.34 8.5-3" />
+    </svg>
+  );
+}
+
+/** Format byte counts into readable B / KB / MB / GB strings. */
+export function formatBytes(bytes) {
+  const value = Number(bytes || 0);
+  if (!Number.isFinite(value) || value <= 0) return '0 B';
+  if (value < 1024) return `${value} B`;
+  const kb = value / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb / 1024;
+  if (mb < 1024) return `${mb.toFixed(2)} MB`;
+  return `${(mb / 1024).toFixed(2)} GB`;
+}
+
 /** Two-step inline delete guard to prevent accidental record deletion. */
 export function ConfirmDeleteButton({ onConfirm, label = 'Delete', size = 'sm' }) {
   const [arming, setArming] = useState(false);

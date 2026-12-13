@@ -3,6 +3,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const SiteSettings = require('../models/SiteSettings');
 const Service = require('../models/Service');
 const Program = require('../models/Program');
@@ -448,6 +449,128 @@ async function markEnrollmentCompleted(id, certificateId) {
   return item;
 }
 
+// -------- DATABASE STORAGE METRICS --------
+async function getStorageStats() {
+  const quotaMb = Number(process.env.DB_STORAGE_QUOTA_MB || 512);
+  const quotaBytes = (Number.isFinite(quotaMb) && quotaMb > 0 ? quotaMb : 512) * 1024 * 1024;
+
+  const collectionSpecs = [
+    { key: 'certificates', label: 'Certificates', model: Certificate },
+    { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
+    { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
+    { key: 'programs', label: 'Internships & Courses', model: Program },
+    { key: 'services', label: 'Services', model: Service },
+    { key: 'careers', label: 'Careers', model: Career },
+    { key: 'settings', label: 'Site Settings', model: SiteSettings }
+  ];
+
+  if (activeMode === 'mongodb' && mongoose.connection?.db) {
+    const db = mongoose.connection.db;
+    const dbStats = await db.stats();
+
+    const collections = await Promise.all(
+      collectionSpecs.map(async ({ key, label, model }) => {
+        const count = await model.countDocuments();
+        let sizeBytes = 0;
+        let storageBytes = 0;
+        let indexBytes = 0;
+        try {
+          const cs = await db.command({ collStats: model.collection.collectionName });
+          sizeBytes = Number(cs.size || 0);
+          storageBytes = Number(cs.storageSize || 0);
+          indexBytes = Number(cs.totalIndexSize || 0);
+        } catch {
+          const docs = await model.find().lean();
+          sizeBytes = Buffer.byteLength(JSON.stringify(docs), 'utf8');
+          storageBytes = sizeBytes;
+        }
+        return { key, label, count, sizeBytes, storageBytes, indexBytes };
+      })
+    );
+
+    const dataSizeBytes = Number(dbStats.dataSize || collections.reduce((s, c) => s + c.sizeBytes, 0));
+    const storageSizeBytes = Number(dbStats.storageSize || collections.reduce((s, c) => s + c.storageBytes, 0));
+    const indexSizeBytes = Number(dbStats.indexSize || collections.reduce((s, c) => s + c.indexBytes, 0));
+    const usedBytes = Number(dbStats.totalSize || storageSizeBytes + indexSizeBytes || dataSizeBytes);
+    const totalDocuments = collections.reduce((s, c) => s + c.count, 0);
+
+    return {
+      mode: 'mongodb',
+      engineLabel: 'MongoDB Database',
+      databaseName: mongoose.connection.name || dbStats.db || 'genz_ideology',
+      hostLabel: mongoose.connection.host || 'Cluster',
+      usedBytes,
+      dataSizeBytes,
+      storageSizeBytes,
+      indexSizeBytes,
+      quotaBytes,
+      freeBytes: Math.max(0, quotaBytes - usedBytes),
+      usedPercent: Math.min(100, Number(((usedBytes / quotaBytes) * 100).toFixed(4))),
+      totalDocuments,
+      collectionCount: collections.length,
+      collections: collections.sort((a, b) => b.sizeBytes - a.sizeBytes),
+      checkedAt: new Date().toISOString()
+    };
+  }
+
+  // Local JSON persistence mode
+  const fileExists = fs.existsSync(LOCAL_DB_PATH);
+  const fileBytes = fileExists
+    ? fs.statSync(LOCAL_DB_PATH).size
+    : Buffer.byteLength(JSON.stringify(localData || {}), 'utf8');
+
+  const collections = [
+    { key: 'certificates', label: 'Certificates', rows: localData?.certificates || [] },
+    { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
+    { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
+    { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
+    { key: 'services', label: 'Services', rows: localData?.services || [] },
+    { key: 'careers', label: 'Careers', rows: localData?.careers || [] },
+    { key: 'settings', label: 'Site Settings', rows: localData?.settings ? [localData.settings] : [] }
+  ].map(({ key, label, rows }) => {
+    const sizeBytes = Buffer.byteLength(JSON.stringify(rows), 'utf8');
+    return {
+      key,
+      label,
+      count: rows.length,
+      sizeBytes,
+      storageBytes: sizeBytes,
+      indexBytes: 0
+    };
+  });
+
+  const dataSizeBytes = collections.reduce((s, c) => s + c.sizeBytes, 0);
+  let diskFreeBytes = null;
+  let diskTotalBytes = null;
+  try {
+    const st = fs.statfsSync(path.dirname(LOCAL_DB_PATH));
+    diskFreeBytes = Number(st.bavail) * Number(st.bsize);
+    diskTotalBytes = Number(st.blocks) * Number(st.bsize);
+  } catch {
+    // statfsSync optional
+  }
+
+  return {
+    mode: 'local',
+    engineLabel: process.env.VERCEL ? 'Serverless JSON Store (/tmp)' : 'Local JSON Store',
+    databaseName: path.basename(LOCAL_DB_PATH),
+    hostLabel: LOCAL_DB_PATH,
+    usedBytes: fileBytes,
+    dataSizeBytes,
+    storageSizeBytes: fileBytes,
+    indexSizeBytes: 0,
+    quotaBytes,
+    freeBytes: Math.max(0, quotaBytes - fileBytes),
+    usedPercent: Math.min(100, Number(((fileBytes / quotaBytes) * 100).toFixed(4))),
+    diskFreeBytes,
+    diskTotalBytes,
+    totalDocuments: collections.reduce((s, c) => s + c.count, 0),
+    collectionCount: collections.length,
+    collections: collections.sort((a, b) => b.sizeBytes - a.sizeBytes),
+    checkedAt: new Date().toISOString()
+  };
+}
+
 // -------- RESET --------
 async function resetDefaults() {
   if (activeMode === 'mongodb') {
@@ -462,6 +585,7 @@ module.exports = {
   initMongoStore,
   initLocalStore,
   getMode,
+  getStorageStats,
   getSettings,
   updateSettings,
   listServices,

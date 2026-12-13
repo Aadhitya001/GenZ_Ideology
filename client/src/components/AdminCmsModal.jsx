@@ -12,6 +12,8 @@ import {
   CareerIcon,
   CertIcon,
   CourseIcon,
+  DatabaseIcon,
+  formatBytes,
   InboxIcon,
   InternIcon,
   OverviewIcon,
@@ -52,6 +54,7 @@ export default function AdminCmsModal({
   const [nextCertId, setNextCertId] = useState(`GZI-${new Date().getFullYear()}-1002`);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [storageStats, setStorageStats] = useState(null);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
 
   const [certForm, setCertForm] = useState({
@@ -80,19 +83,30 @@ export default function AdminCmsModal({
     adminPass: ''
   });
 
+  const refreshStorageOnly = async () => {
+    try {
+      const res = await apiRequest('/api/admin/storage');
+      if (res.storage) setStorageStats(res.storage);
+    } catch {
+      // Ignore silent background storage refresh failure
+    }
+  };
+
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, inqRes, setRes, enrRes] = await Promise.all([
+      const [certRes, inqRes, setRes, enrRes, storageRes] = await Promise.all([
         apiRequest('/api/admin/certificates'),
         apiRequest('/api/admin/inquiries'),
         apiRequest('/api/admin/settings'),
-        apiRequest('/api/admin/enrollments')
+        apiRequest('/api/admin/enrollments'),
+        apiRequest('/api/admin/storage')
       ]);
       setCertificates(certRes.certificates || []);
       if (certRes.nextCertId) setNextCertId(certRes.nextCertId);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
+      if (storageRes?.storage) setStorageStats(storageRes.storage);
       if (setRes.settings) {
         setSettingsForm({ ...setRes.settings, adminPass: '' });
       }
@@ -460,6 +474,36 @@ export default function AdminCmsModal({
                 })}
               </div>
             ))}
+
+            {/* Sidebar Live Database Storage Widget */}
+            {storageStats && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('overview')}
+                className="mt-auto w-full text-left rounded-2xl p-3.5 border border-cyanAurora/30 bg-[#060f26]/90 hover:border-cyanAurora/60 transition space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyanAurora">
+                    <DatabaseIcon className="w-3.5 h-3.5" />
+                    DB Storage
+                  </span>
+                  <span className="text-[10px] text-silverDim uppercase">{storageStats.mode}</span>
+                </div>
+                <div className="text-xs font-bold text-white">
+                  {formatBytes(storageStats.usedBytes)}{' '}
+                  <span className="text-[11px] font-normal text-silverDim">/ {formatBytes(storageStats.quotaBytes)}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-electricBlue to-cyanAurora"
+                    style={{ width: `${Math.max(storageStats.usedPercent > 0 ? 3 : 0, Math.min(100, storageStats.usedPercent))}%` }}
+                  />
+                </div>
+                <div className="text-[10px] text-silverDim">
+                  {formatBytes(storageStats.freeBytes)} free &bull; {storageStats.totalDocuments} docs
+                </div>
+              </button>
+            )}
           </aside>
 
           {/* Scrollable Active Panel */}
@@ -473,6 +517,8 @@ export default function AdminCmsModal({
                 inquiries={inquiries}
                 enrollments={enrollments}
                 nextCertId={nextCertId}
+                storageStats={storageStats}
+                onRefreshStorage={refreshStorageOnly}
                 onSelectTab={setActiveTab}
               />
             )}

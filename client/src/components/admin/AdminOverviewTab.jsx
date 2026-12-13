@@ -3,9 +3,12 @@ import {
   CareerIcon,
   CertIcon,
   CourseIcon,
+  DatabaseIcon,
+  formatBytes,
   InboxIcon,
   InternIcon,
   PlusIcon,
+  RefreshIcon,
   RevenueIcon,
   ServiceIcon,
   SettingsIcon
@@ -19,6 +22,8 @@ export default function AdminOverviewTab({
   inquiries,
   enrollments,
   nextCertId,
+  storageStats,
+  onRefreshStorage,
   onSelectTab
 }) {
   const activeCerts = certificates.filter((c) => c.status === 'Active').length;
@@ -117,6 +122,114 @@ export default function AdminOverviewTab({
             </button>
           );
         })}
+      </div>
+
+      {/* Database Storage & Collection Usage */}
+      <div className="rounded-2xl border border-cyanAurora/35 bg-gradient-to-br from-[#061028]/95 via-[#040a1a]/95 to-[#061028]/95 p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-cyanAurora/15 border border-cyanAurora/40 text-cyanAurora flex items-center justify-center shrink-0">
+              <DatabaseIcon className="w-5 h-5" />
+            </span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h5 className="text-base sm:text-lg font-bold text-white">Database Storage &amp; Capacity</h5>
+                {storageStats && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyanAurora/15 border border-cyanAurora/40 text-cyanAurora">
+                    {storageStats.engineLabel}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-silverDim">
+                {storageStats
+                  ? `Store: ${storageStats.databaseName} • ${storageStats.totalDocuments} Total Records across ${storageStats.collectionCount} Collections`
+                  : 'Loading storage metrics...'}
+              </p>
+            </div>
+          </div>
+          {onRefreshStorage && (
+            <button
+              type="button"
+              onClick={onRefreshStorage}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15 transition"
+            >
+              <RefreshIcon className="w-3.5 h-3.5" />
+              Refresh Storage
+            </button>
+          )}
+        </div>
+
+        {storageStats && (
+          <>
+            {/* Top Metrics Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="rounded-xl p-3 bg-abyss/85 border border-slate-800">
+                <div className="text-[10px] uppercase tracking-wider text-silverDim">Database Used</div>
+                <div className="text-lg sm:text-xl font-bold text-cyanAurora mt-0.5">{formatBytes(storageStats.usedBytes)}</div>
+                <div className="text-[11px] text-silverDim">Raw Data: {formatBytes(storageStats.dataSizeBytes)}</div>
+              </div>
+              <div className="rounded-xl p-3 bg-abyss/85 border border-slate-800">
+                <div className="text-[10px] uppercase tracking-wider text-silverDim">Quota Available</div>
+                <div className="text-lg sm:text-xl font-bold text-emerald-300 mt-0.5">{formatBytes(storageStats.freeBytes)}</div>
+                <div className="text-[11px] text-silverDim">Total Quota: {formatBytes(storageStats.quotaBytes)}</div>
+              </div>
+              <div className="rounded-xl p-3 bg-abyss/85 border border-slate-800">
+                <div className="text-[10px] uppercase tracking-wider text-silverDim">Index / Overhead</div>
+                <div className="text-lg sm:text-xl font-bold text-white mt-0.5">{formatBytes(storageStats.indexSizeBytes)}</div>
+                <div className="text-[11px] text-silverDim">{storageStats.totalDocuments} Stored Docs</div>
+              </div>
+              <div className="rounded-xl p-3 bg-abyss/85 border border-slate-800">
+                <div className="text-[10px] uppercase tracking-wider text-silverDim">
+                  {storageStats.diskFreeBytes ? 'Host Disk Free' : 'Utilization'}
+                </div>
+                <div className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                  {storageStats.diskFreeBytes
+                    ? formatBytes(storageStats.diskFreeBytes)
+                    : `${storageStats.usedPercent}%`}
+                </div>
+                <div className="text-[11px] text-silverDim">
+                  {storageStats.usedPercent}% of {formatBytes(storageStats.quotaBytes)} used
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-silverMid font-semibold">Storage Utilization Meter</span>
+                <span className="text-cyanAurora font-bold">
+                  {formatBytes(storageStats.usedBytes)} / {formatBytes(storageStats.quotaBytes)} ({storageStats.usedPercent}%)
+                </span>
+              </div>
+              <div className="h-2.5 rounded-full bg-slate-900 border border-slate-700/80 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-electricBlue via-cyanAurora to-emerald-400 transition-all duration-500"
+                  style={{ width: `${Math.max(storageStats.usedPercent > 0 ? 1.5 : 0, Math.min(100, storageStats.usedPercent))}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Per-Collection Breakdown */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 pt-1">
+              {(storageStats.collections || []).map((col) => {
+                const maxSize = Math.max(1, ...(storageStats.collections || []).map((c) => c.sizeBytes || 0));
+                const relPct = Math.max(4, Math.round(((col.sizeBytes || 0) / maxSize) * 100));
+                return (
+                  <div key={col.key} className="rounded-xl p-3 bg-[#050b1b] border border-slate-800/90 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-white truncate">{col.label}</span>
+                      <span className="text-[11px] font-semibold text-cyanAurora shrink-0">{formatBytes(col.sizeBytes)}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="h-full rounded-full bg-cyanAurora/80" style={{ width: `${relPct}%` }} />
+                    </div>
+                    <div className="text-[10px] text-silverDim">{col.count} records</div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Quick Shortcuts */}
