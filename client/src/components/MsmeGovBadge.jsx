@@ -60,23 +60,24 @@ export function OfficialGzSeal({ theme = 'dark', sizeClass = 'w-20 h-20 sm:w-24 
 /**
  * Compact MSME Udyam Verification QR tile.
  */
-export function MsmeQrBadge({ theme = 'dark', sizeClass = 'w-14 h-14' }) {
+export function MsmeLogoBadge({ theme = 'light', heightClass = 'h-14' }) {
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center justify-end">
       <div
-        className={`p-1 bg-white rounded-md border ${
-          theme === 'light' ? 'border-slate-300' : 'border-cyanAurora/60'
+        className={`px-2 py-1 rounded-md ${
+          theme === 'dark' ? 'bg-white/95 border border-cyanAurora/50 shadow-sm' : ''
         }`}
       >
-        <img src="/msme-qr.png" alt="MSME Udyam Verification QR" className={`${sizeClass} object-contain block`} />
+        <img
+          src="/msme-logo.png"
+          alt="Ministry of MSME — Micro, Small & Medium Enterprises"
+          className={`${heightClass} w-auto object-contain block`}
+        />
       </div>
-      <span
-        className={`text-[8.5px] font-bold uppercase tracking-[0.12em] ${
-          theme === 'light' ? 'text-slate-600' : 'text-cyanAurora/90'
-        }`}
-      >
-        MSME QR
-      </span>
     </div>
   );
+}
+
+export function MsmeQrBadge({ theme = 'light', sizeClass = 'h-14' }) {
+  return <MsmeLogoBadge theme={theme} heightClass={sizeClass} />;
 }

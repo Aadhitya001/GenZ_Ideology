@@ -304,12 +304,16 @@ export default function AdminOfferLettersTab({
                 <div className="text-slate-700 leading-relaxed">
                   Program: <strong className="text-blue-900">{offerForm.programTitle || 'Program Title'}</strong> ({offerForm.duration || 'Duration'})
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200">
-                  <OfficialGzSeal theme="light" sizeClass="w-16 h-16" />
+                <div className="flex items-center justify-between pt-3 border-t border-slate-200 gap-2">
+                  <div>
+                    <div className="text-[10px] font-bold text-[#07122b] uppercase">Authorized Signatory</div>
+                    <div className="text-[8.5px] font-semibold text-blue-900">{MSME_REG_NO}</div>
+                  </div>
+                  <OfficialGzSeal theme="light" sizeClass="w-14 h-14" />
                   <div className="flex items-center gap-2">
-                    <MsmeQrBadge theme="light" sizeClass="w-12 h-12" />
+                    <MsmeQrBadge theme="light" sizeClass="h-10" />
                     <div className="p-1 bg-white border border-blue-900 rounded">
-                      <QrCodeBox value={getOfferUrl(nextOfferId)} size={48} />
+                      <QrCodeBox value={getOfferUrl(nextOfferId)} size={42} />
                     </div>
                   </div>
                 </div>

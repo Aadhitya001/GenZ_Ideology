@@ -1,7 +1,7 @@
 import React from 'react';
 import GzLogo from './GzLogo';
 import QrCodeBox from './QrCodeBox';
-import { MSME_REG_NO, MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from './MsmeGovBadge';
+import { MSME_REG_NO, MsmeLogoBadge, OfficialGzSeal } from './MsmeGovBadge';
 import { getOfferPresentation, printA4Document } from '../utils/officialBranding';
 import { downloadOfferLetterPNG, getOfferUrl } from '../utils/offerLetterCanvas';
 
@@ -128,6 +128,9 @@ function OfferLetterSheet({ offer, settings }) {
                   Authorized Signatory
                 </div>
                 <div className="text-[10px] text-slate-500">Director, GenZ Ideology</div>
+                <div className="text-[9.5px] font-bold text-[#07122b] tracking-wide mt-0.5">
+                  MSME Reg: {MSME_REG_NO}
+                </div>
               </div>
 
               <div>
@@ -140,13 +143,12 @@ function OfferLetterSheet({ offer, settings }) {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-1.5">
-              <OfficialGzSeal theme="light" sizeClass="w-20 h-20" />
-              <MsmeGovBadge theme="light" compact />
+            <div className="flex flex-col items-center justify-center">
+              <OfficialGzSeal theme="light" sizeClass="w-24 h-24" />
             </div>
 
-            <div className="flex items-end justify-center sm:justify-end gap-2.5">
-              <MsmeQrBadge theme="light" sizeClass="w-14 h-14" />
+            <div className="flex items-end justify-center sm:justify-end gap-3">
+              <MsmeLogoBadge theme="light" heightClass="h-14" />
               <div className="flex flex-col items-center gap-1">
                 <div className="p-1 bg-white rounded-md border border-slate-300">
                   <QrCodeBox value={offerUrl} size={56} />

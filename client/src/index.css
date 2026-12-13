@@ -270,8 +270,8 @@ select:-webkit-autofill:focus {
     color: #0f172a !important;
   }
   body[data-print-mode='landscape'] {
-    background: #030616 !important;
-    color: #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
   }
   .no-print {
     display: none !important;
@@ -284,7 +284,7 @@ select:-webkit-autofill:focus {
     height: 210mm;
     margin: 0 auto;
     overflow: hidden;
-    background: #030616 !important;
+    background: #ffffff !important;
   }
   #print-offer-root {
     display: flex !important;

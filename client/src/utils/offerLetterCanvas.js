@@ -48,11 +48,10 @@ export async function downloadOfferLetterPNG(offer, settings) {
     errorCorrectionLevel: 'H'
   });
 
-  const [logoImg, sealNavyImg, msmeQrImg, govEmblemDarkImg, offerQrImg] = await Promise.all([
+  const [logoImg, sealNavyImg, msmeLogoImg, offerQrImg] = await Promise.all([
     loadImage('/logo-genz.jpg'),
     loadImage('/gz-seal-navy.png'),
-    loadImage('/msme-qr.png'),
-    loadImage('/gov-emblem.png'),
+    loadImage('/msme-logo.png'),
     loadImage(qrDataUrl)
   ]);
 
@@ -236,35 +235,32 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.fillStyle = '#64748b';
   ctx.font = '15px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('Director, GenZ Ideology', 104, footerY + 120);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`MSME Reg: ${MSME_REG_NO}`, 104, footerY + 144);
 
   ctx.strokeStyle = '#94a3b8';
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
-  ctx.moveTo(104, footerY + 190);
-  ctx.lineTo(390, footerY + 190);
+  ctx.moveTo(104, footerY + 196);
+  ctx.lineTo(390, footerY + 196);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle = '#64748b';
   ctx.font = '14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`CANDIDATE ACCEPTANCE (${offer.studentName})`, 104, footerY + 214);
+  ctx.fillText(`CANDIDATE ACCEPTANCE (${offer.studentName})`, 104, footerY + 220);
 
-  // Pure Transparent Navy Stamp Seal + Govt of India MSME Badge Below Seal
-  drawOfficialSealImage(ctx, sealNavyImg, W / 2 - 10, footerY + 74, 74, 'light');
-  drawMsmeGovBadge(ctx, govEmblemDarkImg, W / 2 - 140, footerY + 158, 260, 70, 'light');
+  // Pure Transparent Navy Stamp Seal
+  drawOfficialSealImage(ctx, sealNavyImg, W / 2 - 20, footerY + 104, 96, 'light');
 
-  // Dual Clean QR
-  const msmeX = W - 442;
+  // Official Gold & Black MSME Logo + Verification Offer QR
   const qrY = footerY + 24;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(msmeX - 4, qrY - 4, 144, 144);
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(msmeX - 4, qrY - 4, 144, 144);
-  if (msmeQrImg) ctx.drawImage(msmeQrImg, msmeX, qrY, 136, 136);
-
-  ctx.fillStyle = '#475569';
-  ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('MSME QR', msmeX + 68, qrY + 162);
+  if (msmeLogoImg) {
+    const logoH = 132;
+    const logoW = Math.round(logoH * (1024 / 810));
+    const logoX = W - 266 - logoW - 24;
+    ctx.drawImage(msmeLogoImg, logoX, qrY + 4, logoW, logoH);
+  }
 
   const offerQrX = W - 246;
   ctx.fillStyle = '#ffffff';
@@ -274,6 +270,7 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.strokeRect(offerQrX - 4, qrY - 4, 144, 144);
   if (offerQrImg) ctx.drawImage(offerQrImg, offerQrX, qrY, 136, 136);
 
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#0369a1';
   ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('OFFER QR', offerQrX + 68, qrY + 162);
