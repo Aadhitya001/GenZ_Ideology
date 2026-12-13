@@ -2,6 +2,10 @@ const nodemailer = require('nodemailer');
 
 let cachedTransporter = null;
 
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
+}
+
 function getTransporter() {
   if (cachedTransporter) return cachedTransporter;
   const user = (process.env.SMTP_USER || '').trim();
@@ -9,7 +13,16 @@ function getTransporter() {
   if (!user || !pass) return null;
 
   cachedTransporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    family: 4,
+    pool: !process.env.VERCEL,
+    maxConnections: 3,
+    maxMessages: 50,
+    connectionTimeout: 15000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: { user, pass }
   });
   return cachedTransporter;
@@ -44,50 +57,97 @@ function buildEmailShell(title, subtitle, bodyHtml) {
   `;
 }
 
-async function sendMailSafe({ to, subject, html }) {
+async function sendMailSafe({ to, subject, html, text, replyTo }) {
+  const cleanTo = String(to || '').trim();
+  if (!isValidEmail(cleanTo)) {
+    return { sent: false, reason: 'INVALID_RECIPIENT_EMAIL' };
+  }
+
   const transporter = getTransporter();
   if (!transporter) {
-    console.warn('SMTP not configured; skipping email to:', to);
+    console.warn('SMTP not configured; skipping email to:', cleanTo);
     return { sent: false, reason: 'SMTP_NOT_CONFIGURED' };
   }
+
   const fromUser = (process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
   try {
     const info = await transporter.sendMail({
       from: `"GenZ Ideology Studio" <${fromUser}>`,
-      to,
+      to: cleanTo,
+      ...(replyTo && isValidEmail(replyTo) ? { replyTo: String(replyTo).trim() } : {}),
       subject,
+      text: text || subject,
       html
     });
     return { sent: true, messageId: info.messageId };
   } catch (err) {
-    console.error('Email send failed:', err.message);
+    console.error(`Email send failed (${cleanTo}):`, err.message);
     return { sent: false, reason: err.message };
   }
 }
 
 function classifySubmission(interest) {
   const lower = String(interest || '').toLowerCase();
-  if (lower.startsWith('career application:')) return 'Job / Career Application';
-  if (lower.startsWith('internship:')) return 'Internship Application';
-  if (lower.startsWith('course:')) return 'Course Application';
-  return 'Consultation Request';
+  if (lower.startsWith('career application:')) {
+    return {
+      category: 'Job / Career Application',
+      userTitle: 'We Received Your Career Application',
+      userSubtitle: 'Talent & Mentorship Desk Confirmation',
+      nextSteps:
+        'Our hiring team is reviewing your application and background. Shortlisted candidates will be contacted via email or WhatsApp for a brief technical interaction.'
+    };
+  }
+  if (lower.startsWith('internship:')) {
+    return {
+      category: 'Internship Application',
+      userTitle: 'Internship Application Confirmed',
+      userSubtitle: 'Mentored Track & Cohort Registration',
+      nextSteps:
+        'Your internship application is logged with our engineering mentors. You can unlock all curriculum modules immediately from the Internships hub or wait for our onboarding coordinator to connect with you.'
+    };
+  }
+  if (lower.startsWith('course:')) {
+    return {
+      category: 'Course Application',
+      userTitle: 'Course Application Confirmed',
+      userSubtitle: 'Industry Skill-Up Enrollment Confirmation',
+      nextSteps:
+        'Your course application has been received! To begin right away with guided modules and QR-verified certification, complete enrollment in the Courses hub or reply to this email for assistance.'
+    };
+  }
+  if (lower.startsWith('waitlist notify request:')) {
+    return {
+      category: 'Batch Waitlist Request',
+      userTitle: 'Waitlist Registration Confirmed',
+      userSubtitle: 'Priority Batch Alert Confirmation',
+      nextSteps:
+        'You are added to the priority waitlist! You will receive an early-access alert as soon as seats open for the next cohort.'
+    };
+  }
+  return {
+    category: 'Consultation Request',
+    userTitle: 'Free Consultation Booking Confirmed',
+    userSubtitle: 'Direct Studio Concierge Confirmation',
+    nextSteps:
+      'Our engineering & academic advisory desk has logged your request and will reach out shortly via WhatsApp or phone to discuss your timeline and requirements.'
+  };
 }
 
 async function sendInquiryEmails(inquiry, settings) {
-  const category = classifySubmission(inquiry.interest);
-  const adminEmail = settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com';
-  const results = { adminSent: false, userSent: false };
+  const meta = classifySubmission(inquiry.interest);
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const userEmail = String(inquiry.email || '').trim();
 
   const adminHtml = buildEmailShell(
-    `New ${category}`,
+    `New ${meta.category}`,
     'Studio Desk Notification',
     `
       <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">A new submission was received on the GenZ Ideology portal:</p>
       <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-        <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Type</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#38e8ff;font-weight:bold;">${escapeHtml(category)}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Type</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#38e8ff;font-weight:bold;">${escapeHtml(meta.category)}</td></tr>
         <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Applicant Name</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#ffffff;">${escapeHtml(inquiry.name)}</td></tr>
         <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Phone / WhatsApp</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#ffffff;">${escapeHtml(inquiry.phone)}</td></tr>
-        <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Email</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#ffffff;">${escapeHtml(inquiry.email)}</td></tr>
+        <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Email</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#ffffff;">${escapeHtml(userEmail)}</td></tr>
         <tr><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#94a3b8;">Selected Track</td><td style="padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);color:#ffffff;">${escapeHtml(inquiry.interest)}</td></tr>
       </table>
       <div style="padding:14px;background:#04081a;border:1px solid rgba(56,232,255,0.25);border-radius:10px;color:#e2e8f0;font-size:14px;">
@@ -96,44 +156,66 @@ async function sendInquiryEmails(inquiry, settings) {
     `
   );
 
-  const adminRes = await sendMailSafe({
-    to: adminEmail,
-    subject: `[GenZ Ideology] New ${category} — ${inquiry.name}`,
-    html: adminHtml
-  });
-  results.adminSent = adminRes.sent;
+  const userHtml = buildEmailShell(
+    meta.userTitle,
+    meta.userSubtitle,
+    `
+      <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">Dear <strong style="color:#ffffff;">${escapeHtml(inquiry.name)}</strong>,</p>
+      <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">
+        Thank you for submitting your <strong style="color:#38e8ff;">${escapeHtml(meta.category)}</strong> with <strong>GenZ Ideology</strong> regarding <strong style="color:#ffffff;">${escapeHtml(inquiry.interest)}</strong>.
+      </p>
+      <p style="font-size:14px;line-height:1.6;color:#cbd5e1;">${escapeHtml(meta.nextSteps)}</p>
+      <div style="margin:18px 0;padding:14px;background:#04081a;border:1px solid rgba(56,232,255,0.3);border-radius:10px;font-size:14px;color:#cbd5e1;">
+        <strong style="color:#38e8ff;">Submission Summary:</strong><br/>
+        Category: ${escapeHtml(meta.category)}<br/>
+        Track: ${escapeHtml(inquiry.interest)}<br/>
+        Phone / WhatsApp: ${escapeHtml(inquiry.phone)}<br/>
+        Note: ${escapeHtml(inquiry.message)}
+      </div>
+    `
+  );
 
-  if (inquiry.email && inquiry.email.includes('@')) {
-    const userHtml = buildEmailShell(
-      `We Received Your ${category}`,
-      'Application & Consultation Confirmation',
-      `
-        <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">Dear <strong style="color:#ffffff;">${escapeHtml(inquiry.name)}</strong>,</p>
-        <p style="font-size:15px;line-height:1.6;color:#cbd5e1;">
-          Thank you for connecting with <strong>GenZ Ideology</strong> regarding <strong style="color:#38e8ff;">${escapeHtml(inquiry.interest)}</strong>.
-          Our engineering &amp; mentorship desk has logged your request and will reach out to you shortly on <strong>${escapeHtml(inquiry.phone)}</strong>.
-        </p>
-        <div style="margin:18px 0;padding:14px;background:#04081a;border:1px solid rgba(56,232,255,0.3);border-radius:10px;font-size:14px;color:#cbd5e1;">
-          <strong style="color:#38e8ff;">Summary Submitted:</strong><br/>
-          Track: ${escapeHtml(inquiry.interest)}<br/>
-          Note: ${escapeHtml(inquiry.message)}
-        </div>
-      `
-    );
+  const userText = [
+    `Dear ${inquiry.name},`,
+    '',
+    `Thank you for submitting your ${meta.category} at GenZ Ideology (${inquiry.interest}).`,
+    meta.nextSteps,
+    '',
+    `Phone: ${inquiry.phone}`,
+    `Message: ${inquiry.message}`,
+    '',
+    'GenZ Ideology Studio | +91 90435 77343 | genzideology786@gmail.com'
+  ].join('\n');
 
-    const userRes = await sendMailSafe({
-      to: inquiry.email,
-      subject: `Confirmation: Your ${category} at GenZ Ideology`,
-      html: userHtml
-    });
-    results.userSent = userRes.sent;
-  }
+  const [userRes, adminRes] = await Promise.all([
+    isValidEmail(userEmail)
+      ? sendMailSafe({
+          to: userEmail,
+          replyTo: adminEmail,
+          subject: `Confirmation: Your ${meta.category} at GenZ Ideology`,
+          text: userText,
+          html: userHtml
+        })
+      : Promise.resolve({ sent: false, reason: 'INVALID_USER_EMAIL' }),
+    sendMailSafe({
+      to: adminEmail,
+      replyTo: userEmail,
+      subject: `[GenZ Ideology] New ${meta.category} — ${inquiry.name}`,
+      text: `New ${meta.category} from ${inquiry.name} (${userEmail}, ${inquiry.phone}) for ${inquiry.interest}: ${inquiry.message}`,
+      html: adminHtml
+    })
+  ]);
 
-  return results;
+  return {
+    adminSent: adminRes.sent,
+    userSent: userRes.sent,
+    adminReason: adminRes.reason || null,
+    userReason: userRes.reason || null
+  };
 }
 
 async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
-  const adminEmail = settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com';
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
   const typeLabel = program.type === 'internship' ? 'Internship' : 'Course';
   const modulesHtml = (enrollment.modules || [])
     .map((m, i) => `<li style="margin:6px 0;color:#e2e8f0;">Module ${i + 1}: ${escapeHtml(m.title)}</li>`)
@@ -176,21 +258,30 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
   const [studentRes, adminRes] = await Promise.all([
     sendMailSafe({
       to: enrollment.studentEmail,
+      replyTo: adminEmail,
       subject: `Unlocked: ${program.title} (${enrollment.enrollmentId}) — GenZ Ideology`,
+      text: `Dear ${enrollment.studentName}, your ${typeLabel} "${program.title}" (${enrollment.enrollmentId}) is unlocked. Txn: ${enrollment.transactionId}.`,
       html: studentHtml
     }),
     sendMailSafe({
       to: adminEmail,
+      replyTo: enrollment.studentEmail,
       subject: `[Payment ₹${enrollment.amountPaid}] ${enrollment.studentName} enrolled in ${program.title}`,
+      text: `${enrollment.studentName} (${enrollment.studentEmail}, ${enrollment.studentPhone}) paid INR ${enrollment.amountPaid} for ${program.title}.`,
       html: adminHtml
     })
   ]);
 
-  return { studentSent: studentRes.sent, adminSent: adminRes.sent };
+  return {
+    studentSent: studentRes.sent,
+    adminSent: adminRes.sent,
+    studentReason: studentRes.reason || null,
+    adminReason: adminRes.reason || null
+  };
 }
 
 async function sendCertificateIssuedEmails(certificate, enrollment, settings) {
-  const adminEmail = settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com';
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
   const appUrl = (process.env.PUBLIC_APP_URL || 'http://localhost:5173').replace(/\/$/, '');
   const verifyLink = `${appUrl}/#verify=${encodeURIComponent(certificate.certId)}`;
 
@@ -217,27 +308,34 @@ async function sendCertificateIssuedEmails(certificate, enrollment, settings) {
     `
   );
 
-  const results = { studentSent: false, adminSent: false };
-  if (enrollment?.studentEmail && enrollment.studentEmail.includes('@')) {
-    const sRes = await sendMailSafe({
-      to: enrollment.studentEmail,
-      subject: `Official Certificate Issued: ${certificate.certId} — GenZ Ideology`,
-      html: studentHtml
-    });
-    results.studentSent = sRes.sent;
-  }
+  const [sRes, aRes] = await Promise.all([
+    enrollment?.studentEmail && isValidEmail(enrollment.studentEmail)
+      ? sendMailSafe({
+          to: enrollment.studentEmail,
+          replyTo: adminEmail,
+          subject: `Official Certificate Issued: ${certificate.certId} — GenZ Ideology`,
+          text: `Congratulations ${certificate.studentName}! Your official certificate ${certificate.certId} is ready: ${verifyLink}`,
+          html: studentHtml
+        })
+      : Promise.resolve({ sent: false, reason: 'NO_STUDENT_EMAIL' }),
+    sendMailSafe({
+      to: adminEmail,
+      subject: `[Certificate Auto-Issued] ${certificate.certId} — ${certificate.studentName}`,
+      text: `Issued ${certificate.certId} to ${certificate.studentName} for ${certificate.domain}.`,
+      html: buildEmailShell(
+        'Certificate Auto-Generated on Program Completion',
+        'Credential Registry Update',
+        `<p style="font-size:15px;color:#cbd5e1;">Issued <strong>${escapeHtml(certificate.certId)}</strong> to <strong>${escapeHtml(certificate.studentName)}</strong> for <strong>${escapeHtml(certificate.domain)}</strong>.</p>`
+      )
+    })
+  ]);
 
-  const aRes = await sendMailSafe({
-    to: adminEmail,
-    subject: `[Certificate Auto-Issued] ${certificate.certId} — ${certificate.studentName}`,
-    html: buildEmailShell(
-      'Certificate Auto-Generated on Program Completion',
-      'Credential Registry Update',
-      `<p style="font-size:15px;color:#cbd5e1;">Issued <strong>${escapeHtml(certificate.certId)}</strong> to <strong>${escapeHtml(certificate.studentName)}</strong> for <strong>${escapeHtml(certificate.domain)}</strong>.</p>`
-    )
-  });
-  results.adminSent = aRes.sent;
-  return results;
+  return {
+    studentSent: sRes.sent,
+    adminSent: aRes.sent,
+    studentReason: sRes.reason || null,
+    adminReason: aRes.reason || null
+  };
 }
 
 module.exports = {

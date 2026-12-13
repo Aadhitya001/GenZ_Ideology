@@ -30,7 +30,7 @@ export default function CareersAndContactSection({
 
   useEffect(() => {
     if (!submittedInfo) return undefined;
-    const timer = setTimeout(() => setSubmittedInfo(null), 10000);
+    const timer = setTimeout(() => setSubmittedInfo(null), 15000);
     return () => clearTimeout(timer);
   }, [submittedInfo]);
 
@@ -73,6 +73,8 @@ export default function CareersAndContactSection({
       setSubmittedInfo({
         emailSent: Boolean(res.emailStatus?.userSent),
         adminSent: Boolean(res.emailStatus?.adminSent),
+        userReason: res.emailStatus?.userReason || '',
+        interest: form.interest,
         email: form.email,
         waUrl
       });
@@ -88,8 +90,8 @@ export default function CareersAndContactSection({
       });
       onToast(
         res.emailStatus?.userSent
-          ? 'Confirmation email sent & WhatsApp opened!'
-          : 'Inquiry saved & WhatsApp opened!'
+          ? `Confirmation email sent to ${form.email}!`
+          : `Submission saved, but email failed (${res.emailStatus?.userReason || 'SMTP error'}).`
       );
     } catch (err) {
       onToast(err.message || 'Failed to submit inquiry.');
@@ -247,19 +249,24 @@ export default function CareersAndContactSection({
                 disabled={submitting}
                 className="px-7 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurora whitespace-nowrap"
               >
-                {submitting ? 'Submitting...' : 'Submit & Open WhatsApp →'}
+                {submitting ? 'Sending Confirmation Mail...' : 'Submit, Email & Open WhatsApp →'}
               </button>
-              <span className="text-xs text-silverDim">Zero spam &bull; Instant studio response</span>
+              <span className="text-xs text-silverDim">Instant confirmation email &bull; Studio response</span>
             </div>
           </form>
 
           {submittedInfo && (
-            <div className="mt-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-400/50 text-emerald-200 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div
+              className={`mt-5 p-4 rounded-xl border text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                submittedInfo.emailSent
+                  ? 'bg-emerald-950/60 border-emerald-400/50 text-emerald-200'
+                  : 'bg-amber-950/60 border-amber-400/50 text-amber-200'
+              }`}
+            >
               <div>
-                Thank you! Your submission has been saved and{' '}
                 {submittedInfo.emailSent
-                  ? `a confirmation email was sent to ${submittedInfo.email}.`
-                  : 'our studio team has been notified.'}
+                  ? `Confirmation email sent to ${submittedInfo.email} for "${submittedInfo.interest}". Please check your Inbox or Spam folder.`
+                  : `Your submission was saved, but the confirmation email to ${submittedInfo.email} could not be sent (${submittedInfo.userReason || 'check SMTP configuration'}).`}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <a

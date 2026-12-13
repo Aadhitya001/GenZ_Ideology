@@ -69,14 +69,18 @@ router.get('/certificates/verify/:certId', async (req, res) => {
 router.post('/inquiries', async (req, res) => {
   try {
     const { name, phone, email, interest, message } = req.body || {};
-    if (!name || !phone || !interest || !message) {
-      return res.status(400).json({ message: 'Name, phone, interest, and message are required.' });
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!name || !phone || !cleanEmail || !interest || !message) {
+      return res.status(400).json({ message: 'Name, phone, email address, interest, and message are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address so we can send confirmation.' });
     }
 
     const inquiry = await dataStore.createInquiry({
       name: String(name).trim(),
       phone: String(phone).trim(),
-      email: email ? String(email).trim() : 'Not provided',
+      email: cleanEmail,
       interest: String(interest).trim(),
       message: String(message).trim()
     });

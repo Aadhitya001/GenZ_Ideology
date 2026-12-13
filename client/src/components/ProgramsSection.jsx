@@ -5,6 +5,7 @@ export default function ProgramsSection({
   programs,
   unlockedProgramIds = [],
   onPayAndUnlock,
+  onApplyProgram,
   onJoinWaitlist,
   onOpenPortal
 }) {
@@ -111,12 +112,26 @@ export default function ProgramsSection({
                       Open Unlocked Modules &rarr;
                     </button>
                   ) : isOpen ? (
-                    <button
-                      onClick={() => onPayAndUnlock(prog)}
-                      className="w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
-                    >
-                      Pay &#8377;{fee.toLocaleString('en-IN')} &amp; Unlock &rarr;
-                    </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          (onApplyProgram || onJoinWaitlist)(
+                            `${prog.type === 'internship' ? 'Internship' : 'Course'}: ${prog.title}`
+                          )
+                        }
+                        className="w-full py-2.5 px-3 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline"
+                      >
+                        Apply Now &rarr;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onPayAndUnlock(prog)}
+                        className="w-full py-2.5 px-3 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                      >
+                        Pay &#8377;{fee.toLocaleString('en-IN')} &amp; Unlock
+                      </button>
+                    </div>
                   ) : (
                     <button
                       onClick={() => onJoinWaitlist(`Waitlist Notify Request: ${prog.title}`)}

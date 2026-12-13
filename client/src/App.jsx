@@ -215,6 +215,7 @@ export default function App() {
           programs={programs}
           unlockedProgramIds={unlockedProgramIds}
           onPayAndUnlock={setCheckoutProgram}
+          onApplyProgram={handleBookConsultation}
           onJoinWaitlist={handleBookConsultation}
           onOpenPortal={() => setPortalOpen(true)}
         />
