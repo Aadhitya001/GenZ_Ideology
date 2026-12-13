@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { getOfferPresentation } from '../../utils/officialBranding';
 import { downloadOfferLetterPNG, getOfferUrl } from '../../utils/offerLetterCanvas';
 import { MSME_REG_NO, MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from '../MsmeGovBadge';
 import QrCodeBox from '../QrCodeBox';
@@ -10,6 +11,7 @@ export default function AdminOfferLettersTab({
   offerForm,
   setOfferForm,
   programs,
+  careers = [],
   settings,
   onIssueOffer,
   onToggleStatus,
@@ -22,10 +24,13 @@ export default function AdminOfferLettersTab({
   const [typeFilter, setTypeFilter] = useState('All');
   const [showComposer, setShowComposer] = useState(true);
 
-  const matchingPrograms = useMemo(
-    () => programs.filter((p) => (offerForm.programType === 'Course' ? p.type === 'course' : p.type === 'internship')),
-    [programs, offerForm.programType]
-  );
+  const isJob = offerForm.programType === 'Job';
+  const pres = getOfferPresentation(offerForm.programType);
+
+  const matchingCatalog = useMemo(() => {
+    if (isJob) return careers;
+    return programs.filter((p) => (offerForm.programType === 'Course' ? p.type === 'course' : p.type === 'internship'));
+  }, [programs, careers, offerForm.programType, isJob]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -42,6 +47,19 @@ export default function AdminOfferLettersTab({
   }, [offerLetters, search, typeFilter]);
 
   const handleSelectProgramPreset = (title) => {
+    if (isJob) {
+      const car = careers.find((c) => c.title === title);
+      if (!car) return;
+      setOfferForm((prev) => ({
+        ...prev,
+        programTitle: car.title,
+        mode: car.type || prev.mode,
+        duration: prev.duration || 'Full-Time / Role Tenure',
+        stipendOrPerks: car.compensation || prev.stipendOrPerks
+      }));
+      return;
+    }
+
     const match = programs.find((p) => p.title === title);
     if (!match) return;
     setOfferForm((prev) => ({
@@ -52,13 +70,26 @@ export default function AdminOfferLettersTab({
     }));
   };
 
+  const handleCategoryChange = (nextType) => {
+    setOfferForm((prev) => ({
+      ...prev,
+      programType: nextType,
+      programTitle: '',
+      duration: nextType === 'Job' ? 'Full-Time / Role Tenure' : prev.duration || '6 Weeks',
+      stipendOrPerks:
+        nextType === 'Job'
+          ? 'Monthly Remuneration / Role Stipend, Performance Bonus & Official Experience Credentials'
+          : 'Hands-on Capstone Project, Mentor Code Reviews & MSME QR-Verified Certificate'
+    }));
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-xl font-bold text-white">Student Offer Letters (Internships &amp; Courses)</h4>
+          <h4 className="text-xl font-bold text-white">Official Offer Letters (Internships, Courses &amp; Jobs)</h4>
           <p className="text-xs text-silverDim">
-            Issue MSME-sealed Offer Letters ({MSME_REG_NO}) with Govt. of India MSME emblem, Seal &amp; Dual QR verification.
+            Issue executive MSME-sealed Offer Letters ({MSME_REG_NO}) with State Emblem of India, Seal &amp; Dual QR verification.
           </p>
         </div>
         <button
@@ -120,24 +151,27 @@ export default function AdminOfferLettersTab({
                 <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Offer Category *</label>
                 <select
                   value={offerForm.programType}
-                  onChange={(e) => setOfferForm((p) => ({ ...p, programType: e.target.value }))}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 >
                   <option value="Internship">Internship Offer Letter</option>
                   <option value="Course">Course Offer Letter</option>
+                  <option value="Job">Job / Employment Offer Letter</option>
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Quick Pick from Catalog</label>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">
+                  Quick Pick ({isJob ? 'Careers' : offerForm.programType})
+                </label>
                 <select
                   value=""
                   onChange={(e) => handleSelectProgramPreset(e.target.value)}
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 >
                   <option value="">Select {offerForm.programType} preset...</option>
-                  {matchingPrograms.map((p) => (
-                    <option key={p._id} value={p.title}>
-                      {p.title} ({p.duration})
+                  {matchingCatalog.map((item) => (
+                    <option key={item._id} value={item.title}>
+                      {item.title} ({isJob ? item.type : item.duration})
                     </option>
                   ))}
                 </select>
@@ -146,24 +180,24 @@ export default function AdminOfferLettersTab({
 
             <div className="grid sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Program Title *</label>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">{pres.roleLabel} *</label>
                 <input
                   type="text"
                   required
                   value={offerForm.programTitle}
                   onChange={(e) => setOfferForm((p) => ({ ...p, programTitle: e.target.value }))}
-                  placeholder="e.g., Full-Stack Web Engineering Internship"
+                  placeholder={isJob ? 'e.g., Full-Stack Software Engineer' : 'e.g., Full-Stack Web Engineering Internship'}
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 />
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Duration *</label>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">{pres.durationLabel} *</label>
                 <input
                   type="text"
                   required
                   value={offerForm.duration}
                   onChange={(e) => setOfferForm((p) => ({ ...p, duration: e.target.value }))}
-                  placeholder="e.g., 6 Weeks"
+                  placeholder={isJob ? 'e.g., Full-Time / Permanent' : 'e.g., 6 Weeks'}
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 />
               </div>
@@ -177,12 +211,12 @@ export default function AdminOfferLettersTab({
                   required
                   value={offerForm.mode}
                   onChange={(e) => setOfferForm((p) => ({ ...p, mode: e.target.value }))}
-                  placeholder="Remote • Mentored"
+                  placeholder="Remote • Full-Time"
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 />
               </div>
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Start Date *</label>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">{pres.dateLabel} *</label>
                 <input
                   type="date"
                   required
@@ -204,7 +238,7 @@ export default function AdminOfferLettersTab({
             </div>
 
             <div>
-              <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Deliverables / Stipend / Perks *</label>
+              <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">{pres.perksLabel} *</label>
               <input
                 type="text"
                 required
@@ -261,7 +295,7 @@ export default function AdminOfferLettersTab({
 
               <div className="p-4 space-y-2.5 text-xs">
                 <div className="text-center font-bold text-[#07122b] uppercase tracking-wider border-b border-slate-200 pb-2">
-                  Official {offerForm.programType} Offer Letter
+                  {pres.headline}
                 </div>
                 <div>
                   <span className="text-slate-500">To:</span>{' '}
@@ -305,6 +339,7 @@ export default function AdminOfferLettersTab({
               <option value="All">All Offers</option>
               <option value="Internship">Internships</option>
               <option value="Course">Courses</option>
+              <option value="Job">Jobs / Employment</option>
             </select>
           </div>
         </div>

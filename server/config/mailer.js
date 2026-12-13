@@ -743,7 +743,8 @@ async function sendOfferLetterEmails(offer, settings) {
   const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
   const appUrl = getAppBaseUrl();
   const offerLink = `${appUrl}/#offer=${encodeURIComponent(offer.offerId)}`;
-  const typeLabel = offer.programType === 'Course' ? 'Course' : 'Internship';
+  const typeLabel =
+    offer.programType === 'Job' ? 'Employment / Job' : offer.programType === 'Course' ? 'Course' : 'Internship';
 
   const studentHtml = buildEmailShell({
     badgeText: 'OFFER ISSUED',
@@ -751,14 +752,14 @@ async function sendOfferLetterEmails(offer, settings) {
     title: `Official ${typeLabel} Offer Letter`,
     refCode: offer.offerId,
     greetingName: offer.studentName,
-    introHtml: `<p style="margin:0;">Congratulations! You are officially offered a seat for <strong>${escapeHtml(offer.programTitle)}</strong> at GenZ Ideology. Your signed &amp; MSME-sealed Offer Letter is ready to view and download.</p>`,
+    introHtml: `<p style="margin:0;">Congratulations! You are officially offered ${offer.programType === 'Job' ? 'an appointment for' : 'a seat in'} <strong>${escapeHtml(offer.programTitle)}</strong> at GenZ Ideology. Your signed &amp; MSME-sealed Offer Letter is ready to view and download.</p>`,
     spotlightLabel: `${typeLabel} Offer`,
     spotlightValue: offer.programTitle,
     detailPairs: [
       { label: 'Offer Ref ID', value: offer.offerId },
-      { label: 'Program Type', value: typeLabel },
-      { label: 'Duration', value: offer.duration },
-      { label: 'Start Date', value: offer.startDate }
+      { label: 'Offer Category', value: typeLabel },
+      { label: offer.programType === 'Job' ? 'Engagement / Tenure' : 'Duration', value: offer.duration },
+      { label: offer.programType === 'Job' ? 'Joining Date' : 'Start Date', value: offer.startDate }
     ],
     noteLabel: 'Offer Terms & Highlights',
     noteValue: offer.stipendOrPerks || offer.note,

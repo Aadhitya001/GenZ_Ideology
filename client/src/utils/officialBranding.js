@@ -1,5 +1,42 @@
 export const MSME_REG_NO = 'UDYAM-TN-20-0268169';
 
+const OFFER_TYPE_PRESENTATION = {
+  Job: {
+    headline: 'OFFER OF EMPLOYMENT / APPOINTMENT LETTER',
+    categoryLabel: 'Employment / Job Offer',
+    roleLabel: 'Designation / Role',
+    dateLabel: 'Joining / Reporting Date',
+    durationLabel: 'Employment Tenure',
+    perksLabel: 'Compensation & Benefits',
+    closingClause:
+      'Please retain this official letter for your employment verification records. Joining confirmation and onboarding documentation must be completed on or before the reporting date specified above.'
+  },
+  Course: {
+    headline: 'OFFICIAL COURSE ADMISSION & OFFER LETTER',
+    categoryLabel: 'Course Enrollment Offer',
+    roleLabel: 'Course Program',
+    dateLabel: 'Batch Start Date',
+    durationLabel: 'Program Duration',
+    perksLabel: 'Curriculum & Benefits',
+    closingClause:
+      'Upon successful completion of all guided modules and assessments, GenZ Ideology will confer an official QR-verified Course Completion Certificate carrying our MSME seal.'
+  },
+  Internship: {
+    headline: 'OFFICIAL INTERNSHIP OFFER LETTER',
+    categoryLabel: 'Mentored Internship Offer',
+    roleLabel: 'Internship Track',
+    dateLabel: 'Commencement Date',
+    durationLabel: 'Internship Duration',
+    perksLabel: 'Deliverables & Perks',
+    closingClause:
+      'Upon satisfactory completion of assigned engineering milestones and mentor evaluations, GenZ Ideology will award an official QR-verified Internship Certificate bearing our MSME seal.'
+  }
+};
+
+export function getOfferPresentation(programType) {
+  return OFFER_TYPE_PRESENTATION[programType] || OFFER_TYPE_PRESENTATION.Internship;
+}
+
 export function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -75,7 +112,6 @@ export function drawOfficialSealImage(ctx, sealImg, cx, cy, radius, mode = 'dark
     return;
   }
 
-  // Geometric fallback seal
   ctx.strokeStyle = mode === 'dark' ? '#38e8ff' : '#1e3a8a';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -92,68 +128,50 @@ export function drawOfficialSealImage(ctx, sealImg, cx, cy, radius, mode = 'dark
 }
 
 /**
- * Draws the Ministry of MSME / Government of India emblem & Udyam badge on Canvas.
+ * Draws the official State Emblem of India + Ministry of MSME Udyam registration badge on Canvas.
  */
-export function drawMsmeGovBadge(ctx, x, y, w, h, mode = 'dark') {
+export function drawMsmeGovBadge(ctx, emblemImg, x, y, w, h, mode = 'dark') {
   ctx.save();
   const isLight = mode === 'light';
 
-  ctx.fillStyle = isLight ? '#f8fafc' : 'rgba(7, 20, 48, 0.92)';
+  ctx.fillStyle = isLight ? '#ffffff' : 'rgba(7, 20, 48, 0.94)';
   ctx.strokeStyle = isLight ? '#1e3a8a' : '#38e8ff';
   ctx.lineWidth = 2;
   ctx.fillRect(x, y, w, h);
   ctx.strokeRect(x, y, w, h);
 
-  // Emblem Circle on left
-  const ecx = x + h * 0.48;
-  const ecy = y + h * 0.5;
-  const er = h * 0.34;
-  ctx.beginPath();
-  ctx.arc(ecx, ecy, er, 0, Math.PI * 2);
-  ctx.fillStyle = isLight ? '#ffffff' : '#03081a';
-  ctx.fill();
-  ctx.strokeStyle = isLight ? '#1e3a8a' : '#38e8ff';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // Real State Emblem of India PNG
+  const padY = h * 0.1;
+  const imgH = h - padY * 2;
+  const imgW = imgH * (164 / 280);
+  if (emblemImg) {
+    ctx.drawImage(emblemImg, x + 14, y + padY, imgW, imgH);
+  }
 
-  // Tricolor accent arcs
-  ctx.beginPath();
-  ctx.arc(ecx, ecy, er - 3, -Math.PI * 0.82, -Math.PI * 0.18);
-  ctx.strokeStyle = '#f97316';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(ecx, ecy, er - 3, Math.PI * 0.18, Math.PI * 0.82);
-  ctx.strokeStyle = '#16a34a';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  // Ashoka Pillar + Chakra motif
-  ctx.fillStyle = isLight ? '#1e3a8a' : '#e2e8f0';
-  ctx.fillRect(ecx - er * 0.24, ecy - er * 0.45, er * 0.48, er * 0.42);
-  ctx.strokeStyle = isLight ? '#1d4ed8' : '#38e8ff';
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.arc(ecx, ecy + er * 0.28, er * 0.22, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Text block
-  const tx = x + h * 0.94;
+  const tx = x + 26 + imgW;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 
   ctx.fillStyle = isLight ? '#1e3a8a' : '#38e8ff';
-  ctx.font = `bold ${Math.round(h * 0.17)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText('GOVT. OF INDIA • MSME REG.', tx, y + h * 0.33);
+  ctx.font = `bold ${Math.round(h * 0.155)}px "Times New Roman", Times, Georgia, serif`;
+  ctx.fillText('GOVT. OF INDIA • MSME REG.', tx, y + h * 0.31);
 
   ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
-  ctx.font = `bold ${Math.round(h * 0.21)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText(MSME_REG_NO, tx, y + h * 0.61);
+  ctx.font = `bold ${Math.round(h * 0.2)}px "Times New Roman", Times, Georgia, serif`;
+  ctx.fillText(MSME_REG_NO, tx, y + h * 0.59);
+
+  // Tricolor hairline
+  const barY = y + h * 0.72;
+  ctx.fillStyle = '#f97316';
+  ctx.fillRect(tx, barY, 24, 3);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(tx + 26, barY, 24, 3);
+  ctx.fillStyle = '#16a34a';
+  ctx.fillRect(tx + 52, barY, 24, 3);
 
   ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-  ctx.font = `${Math.round(h * 0.15)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText('MINISTRY OF MSME VERIFIED', tx, y + h * 0.84);
+  ctx.font = `${Math.round(h * 0.14)}px "Times New Roman", Times, Georgia, serif`;
+  ctx.fillText('UDYAM REGISTERED', tx + 82, barY + 5);
 
   ctx.restore();
 }

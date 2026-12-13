@@ -134,11 +134,14 @@ router.post('/offer-letters', async (req, res) => {
       });
     }
 
+    const allowedTypes = ['Internship', 'Course', 'Job'];
+    const normalizedType = allowedTypes.includes(programType) ? programType : 'Internship';
+
     const offerLetter = await dataStore.createOfferLetter({
       studentName: String(studentName).trim(),
       studentEmail: String(studentEmail).trim().toLowerCase(),
       studentPhone: String(studentPhone || '').trim(),
-      programType: programType === 'Course' ? 'Course' : 'Internship',
+      programType: normalizedType,
       programTitle: String(programTitle).trim(),
       duration: String(duration).trim(),
       mode: String(mode || 'Remote • Mentored').trim(),

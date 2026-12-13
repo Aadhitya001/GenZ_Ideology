@@ -258,18 +258,27 @@ export default function AdminCmsModal({
 
   const handlePrepareOfferFromInquiry = (inq) => {
     const raw = String(inq.interest || '');
-    const isCourse = raw.toLowerCase().startsWith('course:');
+    const lower = raw.toLowerCase();
+    const isCareer = lower.startsWith('career application:');
+    const isCourse = lower.startsWith('course:');
     const cleanTitle = raw.replace(/^(internship|course|career application|waitlist notify request):\s*/i, '').trim();
-    const match = programs.find((p) => p.title.toLowerCase() === cleanTitle.toLowerCase());
+    const careerMatch = isCareer ? careers.find((c) => c.title.toLowerCase() === cleanTitle.toLowerCase()) : null;
+    const progMatch = !isCareer ? programs.find((p) => p.title.toLowerCase() === cleanTitle.toLowerCase()) : null;
+    const programType = isCareer ? 'Job' : isCourse || progMatch?.type === 'course' ? 'Course' : 'Internship';
+
     setOfferForm({
       ...INITIAL_OFFER_FORM(),
       studentName: inq.name || '',
       studentEmail: inq.email || '',
       studentPhone: inq.phone || '',
-      programType: isCourse || match?.type === 'course' ? 'Course' : 'Internship',
-      programTitle: match?.title || cleanTitle || 'Full-Stack Web Engineering Internship',
-      duration: match?.duration || '6 Weeks',
-      mode: match?.mode || 'Remote • Mentored'
+      programType,
+      programTitle:
+        careerMatch?.title || progMatch?.title || cleanTitle || 'Full-Stack Web Engineering Internship',
+      duration: isCareer ? 'Full-Time / Role Tenure' : progMatch?.duration || '6 Weeks',
+      mode: careerMatch?.type || progMatch?.mode || 'Remote • Mentored',
+      stipendOrPerks: isCareer
+        ? careerMatch?.compensation || 'Monthly Remuneration & Experience Credential'
+        : 'Hands-on Capstone Project, Mentor Code Reviews & MSME QR-Verified Certificate'
     });
     setActiveTab('offerLetters');
   };
@@ -638,6 +647,7 @@ export default function AdminCmsModal({
                 offerForm={offerForm}
                 setOfferForm={setOfferForm}
                 programs={programs}
+                careers={careers}
                 settings={settings}
                 onIssueOffer={handleIssueOffer}
                 onToggleStatus={handleToggleOfferStatus}

@@ -6,7 +6,7 @@ const offerLetterSchema = new mongoose.Schema(
     studentName: { type: String, required: true, trim: true },
     studentEmail: { type: String, required: true, trim: true, lowercase: true },
     studentPhone: { type: String, default: '', trim: true },
-    programType: { type: String, enum: ['Internship', 'Course'], default: 'Internship' },
+    programType: { type: String, enum: ['Internship', 'Course', 'Job'], default: 'Internship' },
     programTitle: { type: String, required: true, trim: true },
     duration: { type: String, required: true, trim: true },
     mode: { type: String, default: 'Remote • Mentored', trim: true },

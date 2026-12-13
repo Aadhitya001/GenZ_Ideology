@@ -129,10 +129,11 @@ export async function downloadCertificatePNG(cert, settings) {
     errorCorrectionLevel: 'H'
   });
 
-  const [logoImg, sealImg, msmeQrImg, verifyQrImg] = await Promise.all([
+  const [logoImg, sealImg, msmeQrImg, govEmblemImg, verifyQrImg] = await Promise.all([
     loadImage('/logo-genz.jpg'),
     loadImage('/gz-seal.jpg'),
     loadImage('/msme-qr.png'),
+    loadImage('/gov-emblem-light.png'),
     loadImage(qrDataUrl)
   ]);
 
@@ -160,8 +161,8 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('FROM CONVERSATION TO CREATION  •  IDEAS TO INNOVATION', 262, 184);
 
-  // Official Govt. of India / Ministry of MSME Badge
-  drawMsmeGovBadge(ctx, W - 610, 110, 275, 88, 'dark');
+  // Official Govt. of India / Ministry of MSME Badge with real State Emblem
+  drawMsmeGovBadge(ctx, govEmblemImg, W - 645, 108, 305, 92, 'dark');
 
   // Top-Right Credential Serial & Status
   ctx.textAlign = 'right';
