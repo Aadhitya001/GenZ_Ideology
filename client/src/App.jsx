@@ -99,23 +99,42 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const isAdminRoute = () => {
+      const path = (window.location.pathname || '').replace(/\/+$/, '');
+      return path === '/admin' || window.location.hash === '#/admin';
+    };
+
+    const syncAdminRoute = () => {
+      const onAdmin = isAdminRoute();
+      if (getToken()) {
+        apiRequest('/api/auth/me')
+          .then(() => {
+            setIsAdmin(true);
+            if (onAdmin) setCmsOpen(true);
+          })
+          .catch(() => {
+            setToken('');
+            setIsAdmin(false);
+            if (onAdmin) setLoginOpen(true);
+          });
+      } else if (onAdmin) {
+        setLoginOpen(true);
+      }
+    };
+
     fetchBootstrap().then(() => {
       const hash = window.location.hash || '';
-      if (hash && !hash.startsWith('#verify=')) {
+      if (hash && !hash.startsWith('#verify=') && hash !== '#/admin') {
         setTimeout(() => {
           const el = document.getElementById(hash.slice(1));
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 180);
       }
     });
-    if (getToken()) {
-      apiRequest('/api/auth/me')
-        .then(() => setIsAdmin(true))
-        .catch(() => {
-          setToken('');
-          setIsAdmin(false);
-        });
-    }
+
+    syncAdminRoute();
+    window.addEventListener('popstate', syncAdminRoute);
+    return () => window.removeEventListener('popstate', syncAdminRoute);
   }, [fetchBootstrap]);
 
   const handleBookConsultation = (interestTitle) => {
@@ -123,11 +142,16 @@ export default function App() {
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  const clearAdminUrlIfNeeded = () => {
+    const path = (window.location.pathname || '').replace(/\/+$/, '');
+    if (path === '/admin' || window.location.hash === '#/admin') {
+      window.history.replaceState(null, '', '/');
+    }
+  };
+
   const handleOpenAdmin = () => {
     if (isAdmin) {
       setCmsOpen(true);
-    } else {
-      setLoginOpen(true);
     }
   };
 
@@ -135,6 +159,7 @@ export default function App() {
     setToken('');
     setIsAdmin(false);
     setCmsOpen(false);
+    clearAdminUrlIfNeeded();
     showToast('Logged out of Admin Studio');
   };
 
@@ -321,7 +346,10 @@ export default function App() {
 
       <AdminLoginModal
         isOpen={loginOpen}
-        onClose={() => setLoginOpen(false)}
+        onClose={() => {
+          setLoginOpen(false);
+          clearAdminUrlIfNeeded();
+        }}
         onSuccess={() => {
           setLoginOpen(false);
           setIsAdmin(true);

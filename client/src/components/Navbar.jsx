@@ -103,19 +103,21 @@ export default function Navbar({
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Community
               </a>
-              <button
-                onClick={onOpenAdmin}
-                className="px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase btn-aurora whitespace-nowrap"
-              >
-                {isAdmin ? 'CMS Studio' : 'Admin Login'}
-              </button>
               {isAdmin && (
-                <button
-                  onClick={onLogout}
-                  className="px-3.5 py-2 rounded-full text-xs font-bold tracking-wider uppercase bg-red-600/90 hover:bg-red-500 text-white transition whitespace-nowrap"
-                >
-                  Logout
-                </button>
+                <>
+                  <button
+                    onClick={onOpenAdmin}
+                    className="px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase btn-aurora whitespace-nowrap"
+                  >
+                    CMS Studio
+                  </button>
+                  <button
+                    onClick={onLogout}
+                    className="px-3.5 py-2 rounded-full text-xs font-bold tracking-wider uppercase bg-red-600/90 hover:bg-red-500 text-white transition whitespace-nowrap"
+                  >
+                    Logout
+                  </button>
+                </>
               )}
             </div>
 
@@ -164,25 +166,27 @@ export default function Navbar({
               >
                 Join Community
               </a>
-              <button
-                onClick={() => {
-                  setDrawerOpen(false);
-                  onOpenAdmin();
-                }}
-                className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase btn-aurora"
-              >
-                {isAdmin ? 'CMS Studio' : 'Admin Login'}
-              </button>
               {isAdmin && (
-                <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    onLogout();
-                  }}
-                  className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase bg-red-600 hover:bg-red-500 text-white"
-                >
-                  Logout
-                </button>
+                <>
+                  <button
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onOpenAdmin();
+                    }}
+                    className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase btn-aurora"
+                  >
+                    CMS Studio
+                  </button>
+                  <button
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onLogout();
+                    }}
+                    className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase bg-red-600 hover:bg-red-500 text-white"
+                  >
+                    Logout
+                  </button>
+                </>
               )}
             </div>
           </div>

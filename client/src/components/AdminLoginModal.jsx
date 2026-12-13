@@ -9,12 +9,6 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }) {
 
   if (!isOpen) return null;
 
-  const handleAutoFill = () => {
-    setUsername('admin');
-    setPassword('genz@2026');
-    setError('');
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -48,7 +42,7 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }) {
         <div className="text-center mb-6">
           <span className="text-xs uppercase tracking-[0.25em] text-cyanAurora font-semibold">Studio Access</span>
           <h3 className="text-2xl sm:text-3xl font-bold silver-foil-text mt-1">Admin CMS Login</h3>
-          <p className="text-xs text-silverDim mt-1">Authenticate via JWT to manage MongoDB records &amp; certificates.</p>
+          <p className="text-xs text-silverDim mt-1">Restricted studio access via /admin authentication.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -57,9 +51,10 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }) {
             <input
               type="text"
               required
+              autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin"
+              placeholder="Enter username"
               className="luxury-input w-full px-4 py-3 rounded-xl text-base"
             />
           </div>
@@ -68,9 +63,10 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }) {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Enter password"
               className="luxury-input w-full px-4 py-3 rounded-xl text-base"
             />
           </div>
@@ -79,12 +75,9 @@ export default function AdminLoginModal({ isOpen, onClose, onSuccess }) {
               {error}
             </div>
           )}
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-            <button type="submit" disabled={loading} className="flex-1 py-3 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurora">
+          <div className="pt-2">
+            <button type="submit" disabled={loading} className="w-full py-3 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurora">
               {loading ? 'Authenticating...' : 'Unlock CMS Studio'}
-            </button>
-            <button type="button" onClick={handleAutoFill} className="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-silver-outline">
-              1-Click Auto-Fill
             </button>
           </div>
         </form>
