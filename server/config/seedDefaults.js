@@ -1,0 +1,216 @@
+const bcrypt = require('bcryptjs');
+const SiteSettings = require('../models/SiteSettings');
+const Service = require('../models/Service');
+const Program = require('../models/Program');
+const Career = require('../models/Career');
+const Certificate = require('../models/Certificate');
+const Inquiry = require('../models/Inquiry');
+const Enrollment = require('../models/Enrollment');
+
+const DEFAULT_SETTINGS = {
+  singletonKey: 'primary',
+  phoneDisplay: '+91 90435 77343',
+  whatsappDigits: '919043577343',
+  email: 'genzideology786@gmail.com',
+  instagramHandle: '@genz_ideology_',
+  instagramUrl: 'https://www.instagram.com/genz_ideology_/',
+  linkedinUrl: 'https://www.linkedin.com/company/genz-ideology/',
+  communityUrl: 'https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2',
+  adminUser: 'admin',
+  adminDefaultPass: 'genz@2026'
+};
+
+const DEFAULT_SERVICES = [
+  {
+    tag: 'Academic Engineering',
+    title: 'Student Final-Year & Mini Projects',
+    description:
+      'End-to-end architecture, clean commented source code, live deployment, and dataset training tailored for CSE, IT, AI/ML, and Full-Stack domains.',
+    highlights: ['Full Source Code', 'Live Hosting Setup', 'Architecture Walkthrough', '100% Working Demo']
+  },
+  {
+    tag: 'Digital Luxury Web',
+    title: 'Modern Custom Websites',
+    description:
+      'Editorial-grade responsive websites, interactive portfolios, and business portals crafted with cinematic visuals and lightning-fast performance.',
+    highlights: ['Responsive UI/UX', 'SEO & Speed Tuned', 'Interactive Forms', 'Zero-Bloat Delivery']
+  },
+  {
+    tag: 'Research & Documentation',
+    title: 'IEEE Papers & Project Reports',
+    description:
+      'Publication-ready IEEE conference manuscripts, university project reports, UML/DFD architecture diagrams, and low-plagiarism technical writing.',
+    highlights: ['IEEE Format Ready', 'System Diagrams', 'Plagiarism Checked', 'Abstract to Conclusion']
+  },
+  {
+    tag: 'Defense Mastery',
+    title: '1-on-1 Viva & Review Coaching',
+    description:
+      'Personalized mock viva sessions, code-line explanations, slide deck structuring, and tough reviewer Q&A preparation before your final evaluation.',
+    highlights: ['Live Mock Reviews', 'Code Deep-Dive', 'PPT Deck Refinement', 'Confidence Coaching']
+  }
+];
+
+const DEFAULT_PROGRAMS = [
+  {
+    type: 'internship',
+    title: 'Full-Stack Web Engineering Internship',
+    duration: '6 Weeks',
+    mode: 'Remote • Beginner to Pro',
+    fee: 1499,
+    stack: ['HTML5', 'Tailwind CSS', 'JavaScript', 'Node.js', 'MongoDB'],
+    modules: [
+      'Module 1: Editorial UI Architecture & Tailwind Systems',
+      'Module 2: React State & Interactive Component Engineering',
+      'Module 3: Express REST APIs, JWT Auth & MongoDB Schemas',
+      'Module 4: Production Deployment, Code Review & Final Project'
+    ],
+    status: 'Applications Open',
+    description:
+      'Build and deploy real client-grade web interfaces with weekly mentor code reviews and an official QR-verified certificate.'
+  },
+  {
+    type: 'internship',
+    title: 'Applied AI & Machine Learning Internship',
+    duration: '8 Weeks',
+    mode: 'Remote • Project-Driven',
+    fee: 1999,
+    stack: ['Python', 'Scikit-Learn', 'Deep Learning', 'FastAPI', 'Model Eval'],
+    modules: [
+      'Module 1: Feature Engineering & Exploratory Data Pipelines',
+      'Module 2: Classical & Deep Neural Model Training',
+      'Module 3: FastAPI Model Serving & Evaluation Benchmarks',
+      'Module 4: IEEE Technical Report & Capstone Presentation'
+    ],
+    status: 'Applications Open',
+    description:
+      'Design, train, and serve end-to-end predictive ML pipelines with IEEE-style technical reporting.'
+  },
+  {
+    type: 'course',
+    title: 'Modern Frontend & Editorial UI Mastery',
+    duration: '4 Weeks',
+    mode: 'Live Cohort • Hands-On',
+    fee: 999,
+    stack: ['React', 'Tailwind CSS', 'Canvas API', 'SVG Motion', 'Responsive UX'],
+    modules: [
+      'Module 1: Typography, Dark Luxury Palettes & Glassmorphism',
+      'Module 2: Interactive HTML5 Canvas & Custom SVG Motion',
+      'Module 3: Component Design Systems & State Architecture',
+      'Module 4: Capstone Portfolio Launch & Certification'
+    ],
+    status: 'Applications Open',
+    description:
+      'Craft high-contrast luxury web applications and interactive visualizations with production architecture.'
+  },
+  {
+    type: 'course',
+    title: 'Final-Year Research, IEEE & Viva Accelerator',
+    duration: '3 Weeks',
+    mode: 'Mentored • Fast-Track',
+    fee: 1299,
+    stack: ['IEEE LaTeX/Docs', 'System Design', 'UML', 'Viva Defense'],
+    modules: [
+      'Module 1: Problem Framing & IEEE Literature Survey',
+      'Module 2: System Architecture, UML & Experimental Metrics',
+      'Module 3: Plagiarism-Free IEEE Manuscript Writing',
+      'Module 4: Mock Panel Viva Defense & Slide Review'
+    ],
+    status: 'Batch Full',
+    description:
+      'Master technical paper structuring, novelty framing, and confident panel defense for university projects.'
+  }
+];
+
+const DEFAULT_CAREERS = [
+  {
+    title: 'Student Project Mentor',
+    type: 'Part-Time • Remote',
+    compensation: 'Project Stipend + Lead Badge',
+    description:
+      'Guide engineering students through Full-Stack, AI/ML, and Cloud project builds, code debugging, and review readiness.'
+  },
+  {
+    title: 'Technical Documentation & IEEE Writer',
+    type: 'Flexible • Remote',
+    compensation: 'Per-Deliverable Honorarium',
+    description:
+      'Author crisp IEEE manuscripts, system architecture diagrams, and structured project reports with academic rigor.'
+  },
+  {
+    title: 'Campus Ambassador',
+    type: 'Leadership • Hybrid',
+    compensation: 'Incentives + Verified Cert',
+    description:
+      'Represent GenZ Ideology at your college, coordinate workshops, and connect peers with project & internship cohorts.'
+  }
+];
+
+const DEFAULT_CERTIFICATES = [
+  {
+    certId: 'GZI-2026-1001',
+    studentName: 'Aarav Krishnan',
+    category: 'Internship',
+    domain: 'Full-Stack Web & AI Systems',
+    duration: '8 Weeks (May - Jul 2026)',
+    issueDate: '2026-07-15',
+    grade: 'A+ (Distinction)',
+    note: 'For exemplary architectural execution, clean production code delivery, and leadership during the GenZ Ideology Summer Cohort.',
+    status: 'Active'
+  }
+];
+
+async function ensureSeeded() {
+  const existingSettings = await SiteSettings.findOne({ singletonKey: 'primary' });
+  if (!existingSettings) {
+    const adminPassHash = await bcrypt.hash(DEFAULT_SETTINGS.adminDefaultPass, 10);
+    await SiteSettings.create({
+      singletonKey: DEFAULT_SETTINGS.singletonKey,
+      phoneDisplay: DEFAULT_SETTINGS.phoneDisplay,
+      whatsappDigits: DEFAULT_SETTINGS.whatsappDigits,
+      email: DEFAULT_SETTINGS.email,
+      instagramHandle: DEFAULT_SETTINGS.instagramHandle,
+      instagramUrl: DEFAULT_SETTINGS.instagramUrl,
+      linkedinUrl: DEFAULT_SETTINGS.linkedinUrl,
+      communityUrl: DEFAULT_SETTINGS.communityUrl,
+      adminUser: DEFAULT_SETTINGS.adminUser,
+      adminPassHash
+    });
+  }
+
+  if ((await Service.countDocuments()) === 0) {
+    await Service.insertMany(DEFAULT_SERVICES);
+  }
+  if ((await Program.countDocuments()) === 0) {
+    await Program.insertMany(DEFAULT_PROGRAMS);
+  }
+  if ((await Career.countDocuments()) === 0) {
+    await Career.insertMany(DEFAULT_CAREERS);
+  }
+  if ((await Certificate.countDocuments()) === 0) {
+    await Certificate.insertMany(DEFAULT_CERTIFICATES);
+  }
+}
+
+async function resetDatabaseToDefaults() {
+  await Promise.all([
+    SiteSettings.deleteMany({}),
+    Service.deleteMany({}),
+    Program.deleteMany({}),
+    Career.deleteMany({}),
+    Certificate.deleteMany({}),
+    Inquiry.deleteMany({}),
+    Enrollment.deleteMany({})
+  ]);
+  await ensureSeeded();
+}
+
+module.exports = {
+  DEFAULT_SETTINGS,
+  DEFAULT_SERVICES,
+  DEFAULT_PROGRAMS,
+  DEFAULT_CAREERS,
+  DEFAULT_CERTIFICATES,
+  ensureSeeded,
+  resetDatabaseToDefaults
+};

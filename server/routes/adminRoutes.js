@@ -1,0 +1,343 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const { protectAdmin } = require('../middleware/authMiddleware');
+const dataStore = require('../config/dataStore');
+const { sendCertificateIssuedEmails } = require('../config/mailer');
+
+const router = express.Router();
+
+router.use(protectAdmin);
+
+// ---------- CERTIFICATES ----------
+router.get('/certificates', async (req, res) => {
+  try {
+    const [certificates, nextCertId] = await Promise.all([
+      dataStore.listCertificates(),
+      dataStore.computeNextCertificateId()
+    ]);
+    return res.json({ certificates, nextCertId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load certificates.' });
+  }
+});
+
+router.post('/certificates', async (req, res) => {
+  try {
+    const { studentName, category, domain, duration, issueDate, grade, note } = req.body || {};
+    if (!studentName || !domain || !duration || !issueDate || !grade || !note) {
+      return res.status(400).json({ message: 'All certificate fields are required.' });
+    }
+
+    const certificate = await dataStore.createCertificate({
+      studentName: String(studentName).trim(),
+      category: category || 'Internship',
+      domain: String(domain).trim(),
+      duration: String(duration).trim(),
+      issueDate: String(issueDate).trim(),
+      grade: String(grade).trim(),
+      note: String(note).trim()
+    });
+
+    const nextCertId = await dataStore.computeNextCertificateId();
+    return res.status(201).json({ certificate, nextCertId });
+  } catch (err) {
+    console.error('Create certificate error:', err);
+    return res.status(500).json({ message: 'Failed to issue certificate.' });
+  }
+});
+
+router.patch('/certificates/:id/status', async (req, res) => {
+  try {
+    const certificate = await dataStore.toggleCertificateStatus(req.params.id);
+    if (!certificate) return res.status(404).json({ message: 'Certificate not found.' });
+    return res.json({ certificate });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update certificate status.' });
+  }
+});
+
+router.delete('/certificates/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteCertificate(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Certificate not found.' });
+    const nextCertId = await dataStore.computeNextCertificateId();
+    return res.json({ message: 'Certificate deleted.', nextCertId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete certificate.' });
+  }
+});
+
+// ---------- PROGRAMS (INTERNSHIPS & COURSES) ----------
+router.post('/programs', async (req, res) => {
+  try {
+    const { type, title, duration, mode, fee, stack, modules, status, description } = req.body || {};
+    if (!type || !title || !duration || !mode || !description) {
+      return res.status(400).json({ message: 'Missing required program fields.' });
+    }
+    const stackArr = Array.isArray(stack)
+      ? stack
+      : String(stack || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const modulesArr = Array.isArray(modules)
+      ? modules
+      : String(modules || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const program = await dataStore.createProgram({
+      type,
+      title: String(title).trim(),
+      duration: String(duration).trim(),
+      mode: String(mode).trim(),
+      fee: Number(fee) > 0 ? Number(fee) : type === 'internship' ? 1499 : 999,
+      stack: stackArr,
+      modules: modulesArr,
+      status: status === 'Batch Full' ? 'Batch Full' : 'Applications Open',
+      description: String(description).trim()
+    });
+    return res.status(201).json({ program });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to create program.' });
+  }
+});
+
+router.patch('/programs/:id/toggle', async (req, res) => {
+  try {
+    const program = await dataStore.toggleProgramStatus(req.params.id);
+    if (!program) return res.status(404).json({ message: 'Program not found.' });
+    return res.json({ program });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to toggle program status.' });
+  }
+});
+
+router.delete('/programs/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteProgram(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Program not found.' });
+    return res.json({ message: 'Program deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete program.' });
+  }
+});
+
+// ---------- ENROLLMENTS & PAYMENTS ----------
+router.get('/enrollments', async (req, res) => {
+  try {
+    const enrollments = await dataStore.listEnrollments();
+    return res.json({ enrollments });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to fetch enrollments.' });
+  }
+});
+
+router.post('/enrollments/:id/complete', async (req, res) => {
+  try {
+    const existing = await dataStore.findEnrollmentById(req.params.id);
+    if (!existing) return res.status(404).json({ message: 'Enrollment not found.' });
+
+    if (existing.certificateId) {
+      const existingCert = await dataStore.findCertificateByCertId(existing.certificateId);
+      return res.json({ enrollment: existing, certificate: existingCert });
+    }
+
+    const category = existing.programType === 'internship' ? 'Internship' : 'Course';
+    const today = new Date().toISOString().split('T')[0];
+    const certificate = await dataStore.createCertificate({
+      studentName: existing.studentName,
+      category,
+      domain: existing.programTitle,
+      duration: existing.duration,
+      issueDate: today,
+      grade: 'A+ (Distinction)',
+      note: `Successfully completed all verified modules and assessments in ${existing.programTitle} under GenZ Ideology.`
+    });
+
+    const enrollment = await dataStore.markEnrollmentCompleted(req.params.id, certificate.certId);
+    const settings = await dataStore.getSettings();
+    await sendCertificateIssuedEmails(certificate, enrollment, settings);
+
+    return res.json({ enrollment, certificate });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to mark enrollment complete.' });
+  }
+});
+
+// ---------- SERVICES ----------
+router.post('/services', async (req, res) => {
+  try {
+    const { tag, title, description, highlights } = req.body || {};
+    if (!tag || !title || !description) {
+      return res.status(400).json({ message: 'Tag, title, and description are required.' });
+    }
+    const highlightsArr = Array.isArray(highlights)
+      ? highlights
+      : String(highlights || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const service = await dataStore.createService({
+      tag: String(tag).trim(),
+      title: String(title).trim(),
+      description: String(description).trim(),
+      highlights: highlightsArr
+    });
+    return res.status(201).json({ service });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to add service.' });
+  }
+});
+
+router.delete('/services/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteService(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Service not found.' });
+    return res.json({ message: 'Service deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete service.' });
+  }
+});
+
+// ---------- CAREERS ----------
+router.post('/careers', async (req, res) => {
+  try {
+    const { title, type, compensation, description } = req.body || {};
+    if (!title || !type || !compensation || !description) {
+      return res.status(400).json({ message: 'All career fields are required.' });
+    }
+    const career = await dataStore.createCareer({
+      title: String(title).trim(),
+      type: String(type).trim(),
+      compensation: String(compensation).trim(),
+      description: String(description).trim()
+    });
+    return res.status(201).json({ career });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to publish career role.' });
+  }
+});
+
+router.delete('/careers/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteCareer(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Career role not found.' });
+    return res.json({ message: 'Career role deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete career role.' });
+  }
+});
+
+// ---------- INQUIRIES ----------
+router.get('/inquiries', async (req, res) => {
+  try {
+    const inquiries = await dataStore.listInquiries();
+    return res.json({ inquiries });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to fetch inquiries.' });
+  }
+});
+
+router.delete('/inquiries', async (req, res) => {
+  try {
+    await dataStore.clearInquiries();
+    return res.json({ message: 'Inbox cleared.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to clear inbox.' });
+  }
+});
+
+router.delete('/inquiries/:id', async (req, res) => {
+  try {
+    await dataStore.deleteInquiry(req.params.id);
+    return res.json({ message: 'Inquiry deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete inquiry.' });
+  }
+});
+
+// ---------- SETTINGS & FACTORY RESET ----------
+router.get('/settings', async (req, res) => {
+  try {
+    const doc = await dataStore.getSettings();
+    if (!doc) return res.status(404).json({ message: 'Settings not found.' });
+    return res.json({
+      settings: {
+        phoneDisplay: doc.phoneDisplay,
+        whatsappDigits: doc.whatsappDigits,
+        email: doc.email,
+        instagramHandle: doc.instagramHandle,
+        instagramUrl: doc.instagramUrl,
+        linkedinUrl: doc.linkedinUrl,
+        communityUrl: doc.communityUrl,
+        adminUser: doc.adminUser
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load settings.' });
+  }
+});
+
+router.put('/settings', async (req, res) => {
+  try {
+    const {
+      phoneDisplay,
+      whatsappDigits,
+      email,
+      instagramHandle,
+      instagramUrl,
+      linkedinUrl,
+      communityUrl,
+      adminUser,
+      adminPass
+    } = req.body || {};
+
+    const updates = {};
+    if (phoneDisplay) updates.phoneDisplay = String(phoneDisplay).trim();
+    if (whatsappDigits) updates.whatsappDigits = String(whatsappDigits).replace(/\D/g, '');
+    if (email) updates.email = String(email).trim();
+    if (instagramHandle) updates.instagramHandle = String(instagramHandle).trim();
+    if (instagramUrl) updates.instagramUrl = String(instagramUrl).trim();
+    if (linkedinUrl) updates.linkedinUrl = String(linkedinUrl).trim();
+    if (communityUrl) updates.communityUrl = String(communityUrl).trim();
+    if (adminUser) updates.adminUser = String(adminUser).trim();
+    if (adminPass && String(adminPass).trim().length > 0) {
+      updates.adminPassHash = await bcrypt.hash(String(adminPass), 10);
+    }
+
+    const updated = await dataStore.updateSettings(updates);
+    if (!updated) return res.status(404).json({ message: 'Settings not found.' });
+
+    return res.json({
+      settings: {
+        phoneDisplay: updated.phoneDisplay,
+        whatsappDigits: updated.whatsappDigits,
+        email: updated.email,
+        instagramHandle: updated.instagramHandle,
+        instagramUrl: updated.instagramUrl,
+        linkedinUrl: updated.linkedinUrl,
+        communityUrl: updated.communityUrl,
+        adminUser: updated.adminUser
+      }
+    });
+  } catch (err) {
+    console.error('Update settings error:', err);
+    return res.status(500).json({ message: 'Failed to update settings.' });
+  }
+});
+
+router.post('/reset', async (req, res) => {
+  try {
+    await dataStore.resetDefaults();
+    return res.json({ message: 'Database reset to factory defaults.' });
+  } catch (err) {
+    console.error('Factory reset error:', err);
+    return res.status(500).json({ message: 'Failed to reset factory defaults.' });
+  }
+});
+
+module.exports = router;

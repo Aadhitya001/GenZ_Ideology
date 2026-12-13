@@ -1,0 +1,3072 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenZ Ideology — From Conversation to Creation | From Ideas to Innovation</title>
+  <meta name="description" content="GenZ Ideology — Editorial Luxury Tech Studio, Student Final-Year Projects, Custom Websites, IEEE Documentation, Internships, Courses & Verified Digital Certificates." />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#02040a',
+            abyss: '#060a18',
+            slateDark: '#0a1024',
+            cyanAurora: '#38e8ff',
+            electricBlue: '#0072ff',
+            silverLight: '#ffffff',
+            silverMid: '#cbd5e1',
+            silverDim: '#94a3b8'
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 28px rgba(56, 232, 255, 0.28)',
+            'cyan-strong': '0 0 42px rgba(56, 232, 255, 0.45)',
+            'luxury-card': '0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRCode.js via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* Global Editorial Serif Enforcement */
+    * {
+      font-family: 'Times New Roman', Times, Georgia, serif !important;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #02040a;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #02040a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #38e8ff, #0072ff);
+      border-radius: 9999px;
+    }
+
+    /* Metallic Silver-Foil & Cyan-Aurora Typography */
+    .silver-foil-text {
+      background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 35%, #cbd5e1 65%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cyan-aurora-text {
+      background: linear-gradient(135deg, #ffffff 0%, #38e8ff 45%, #0072ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Glassmorphic Holographic Card */
+    .holo-card {
+      background: linear-gradient(145deg, rgba(10, 16, 36, 0.84), rgba(6, 10, 24, 0.92));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease, box-shadow 0.32s ease;
+    }
+
+    .holo-card:hover {
+      border-color: rgba(56, 232, 255, 0.55);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.72), 0 0 28px rgba(56, 232, 255, 0.18), inset 0 1px 0 rgba(56, 232, 255, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .holo-card-static {
+      background: linear-gradient(145deg, rgba(10, 16, 36, 0.88), rgba(6, 10, 24, 0.94));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* High-Contrast Dark Slate Inputs & Autofill Overrides */
+    .luxury-input {
+      background-color: #0a1024 !important;
+      color: #ffffff !important;
+      caret-color: #38e8ff !important;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .luxury-input::placeholder {
+      color: #94a3b8 !important;
+      opacity: 1;
+    }
+
+    .luxury-input:focus {
+      outline: none;
+      border-color: #38e8ff !important;
+      box-shadow: 0 0 0 3px rgba(56, 232, 255, 0.18);
+    }
+
+    select.luxury-input option {
+      background-color: #0a1024;
+      color: #ffffff;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    textarea:-webkit-autofill:hover,
+    textarea:-webkit-autofill:focus,
+    select:-webkit-autofill,
+    select:-webkit-autofill:hover,
+    select:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #0a1024 inset !important;
+      -webkit-text-fill-color: #ffffff !important;
+      caret-color: #38e8ff !important;
+      border-color: rgba(56, 232, 255, 0.45) !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Gyroscopic Hero Animations */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes floatEmblem {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.95; transform: scale(1.06); }
+    }
+
+    .animate-spin-slow {
+      animation: spinSlow 24s linear infinite;
+    }
+    .animate-spin-reverse {
+      animation: spinReverse 18s linear infinite;
+    }
+    .animate-float-emblem {
+      animation: floatEmblem 5.5s ease-in-out infinite;
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    /* Creation Engine Liquid Wave & Pod Animations */
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes beamFlow {
+      0% { stroke-dashoffset: 48; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .liquid-wave-track {
+      width: 200%;
+      animation: waveSlide 4s linear infinite;
+    }
+    .liquid-wave-track-slow {
+      width: 200%;
+      animation: waveSlide 6.5s linear infinite reverse;
+    }
+    .energy-beam-active {
+      stroke-dasharray: 8 6;
+      animation: beamFlow 1.1s linear infinite;
+    }
+
+    .pod-liquid-fill {
+      transition: height 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .input-node-active {
+      border-color: rgba(56, 232, 255, 0.85) !important;
+      box-shadow: 0 0 26px rgba(56, 232, 255, 0.32), inset 0 0 18px rgba(56, 232, 255, 0.14) !important;
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    /* Button Shimmer */
+    .btn-aurora {
+      background: linear-gradient(135deg, #38e8ff 0%, #0072ff 100%);
+      color: #02040a;
+      font-weight: 700;
+      box-shadow: 0 8px 25px rgba(0, 114, 255, 0.38);
+      transition: all 0.25s ease;
+    }
+    .btn-aurora:hover {
+      box-shadow: 0 10px 32px rgba(56, 232, 255, 0.55);
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-silver-outline {
+      background: rgba(10, 16, 36, 0.72);
+      border: 1px solid rgba(203, 213, 225, 0.38);
+      color: #ffffff;
+      transition: all 0.25s ease;
+    }
+    .btn-silver-outline:hover {
+      border-color: #38e8ff;
+      color: #38e8ff;
+      box-shadow: 0 0 20px rgba(56, 232, 255, 0.22);
+    }
+
+    /* Ambient Radial Aura */
+    .aurora-orb {
+      pointer-events: none;
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(110px);
+      z-index: 0;
+    }
+
+    /* Certificate Print Styles */
+    #print-certificate-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0b1e3b !important;
+      }
+      body > *:not(#print-certificate-sheet) {
+        display: none !important;
+      }
+      #print-certificate-sheet {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 96vh;
+        background: #ffffff !important;
+        padding: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-slate-200 antialiased selection:bg-cyanAurora selection:text-obsidian">
+
+  <!-- Interactive Starfield Constellation Canvas -->
+  <canvas id="starfield-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle Ambient Nebulae -->
+  <div class="aurora-orb w-[520px] h-[520px] -top-40 -left-40 bg-electricBlue/15"></div>
+  <div class="aurora-orb w-[460px] h-[460px] top-1/3 -right-40 bg-cyanAurora/10"></div>
+
+  <!-- Sticky Header Stack (Admin Banner + Main Navbar) -->
+  <div class="sticky top-0 z-40">
+    <!-- Sticky Admin Studio Active Banner (Hidden unless logged in) -->
+    <div id="admin-active-banner" class="hidden bg-gradient-to-r from-[#041428] via-[#082447] to-[#041428] border-b border-cyanAurora/50 px-4 py-2 text-xs sm:text-sm shadow-cyan-glow">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 text-white font-semibold tracking-wide">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyanAurora animate-pulse"></span>
+          <span>ADMIN STUDIO ACTIVE</span>
+          <span class="hidden sm:inline text-silverMid font-normal">— Live CMS changes persist automatically to browser storage.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openCmsModal()" class="px-3 py-1 rounded-md bg-cyanAurora/20 border border-cyanAurora/60 text-cyanAurora hover:bg-cyanAurora hover:text-obsidian font-semibold transition">
+            Open CMS Studio
+          </button>
+          <button onclick="adminLogout()" class="px-3 py-1 rounded-md bg-red-600/90 hover:bg-red-500 text-white font-semibold transition">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Top Navigation Bar -->
+    <header id="main-navbar" class="border-b border-slate-700/40 bg-obsidian/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo & Title -->
+        <a href="#hero" class="flex items-center gap-3 group shrink-0">
+          <div class="w-11 h-11 flex items-center justify-center">
+            <!-- Custom Inline SVG Logo (Navbar) -->
+            <svg class="w-11 h-11 drop-shadow-[0_0_12px_rgba(56,232,255,0.45)] group-hover:scale-105 transition-transform" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="GenZ Ideology Logo">
+              <defs>
+                <linearGradient id="navSilver" x1="15" y1="15" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="50%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="navCyan" x1="35" y1="20" x2="88" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38e8ff"/>
+                  <stop offset="100%" stop-color="#0072ff"/>
+                </linearGradient>
+                <linearGradient id="navRing" x1="5" y1="5" x2="95" y2="95" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38e8ff" stop-opacity="0.95"/>
+                  <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#0072ff" stop-opacity="0.95"/>
+                </linearGradient>
+              </defs>
+              <circle cx="50" cy="50" r="44" fill="#060a18" stroke="url(#navRing)" stroke-width="2.4"/>
+              <ellipse cx="50" cy="50" rx="46" ry="20" transform="rotate(-24 50 50)" stroke="#38e8ff" stroke-opacity="0.55" stroke-width="1.3"/>
+              <!-- Sharp Metallic Silver G -->
+              <path d="M49 27C36.5 27 27 36.6 27 50C27 63.4 36.2 73 49.5 73C54.5 73 59 71.5 62 69V51H46.5V57.5H54.5V64.5C52.9 65.5 51.2 66 49.2 66C40.8 66 35 59.5 35 50C35 40.5 41 34 49.5 34C54.5 34 58.2 35.8 61 38.8L65.5 33.4C61.4 29.2 55.8 27 49 27Z" fill="url(#navSilver)"/>
+              <!-- Electric Blue Z -->
+              <path d="M51 31H75L57 62H75.5V69H46.5L64.5 38H51V31Z" fill="url(#navCyan)" stroke="#02040a" stroke-width="1.2" stroke-linejoin="round"/>
+              <!-- 4-Point Star Sparkle -->
+              <path d="M78 13L80.2 19.8L87 22L80.2 24.2L78 31L75.8 24.2L69 22L75.8 19.8L78 13Z" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block text-lg sm:text-xl font-bold tracking-wider silver-foil-text">GenZ Ideology</span>
+            <span class="block text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-cyanAurora/90">Ideas to Innovation</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm tracking-wide">
+          <a href="#creation-engine" class="text-silverMid hover:text-cyanAurora transition">Creation Engine</a>
+          <a href="#services" class="text-silverMid hover:text-cyanAurora transition">Services</a>
+          <a href="#intern-courses" class="text-silverMid hover:text-cyanAurora transition">Intern &amp; Courses</a>
+          <a href="#verify-cert" class="text-silverMid hover:text-cyanAurora transition">Verify Cert</a>
+          <a href="#careers" class="text-silverMid hover:text-cyanAurora transition">Careers</a>
+          <a href="#contact" class="text-silverMid hover:text-cyanAurora transition">Contact</a>
+        </nav>
+
+        <!-- Desktop Action Buttons -->
+        <div class="hidden lg:flex items-center gap-2.5">
+          <a id="nav-community-btn" href="https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2" target="_blank" rel="noopener noreferrer"
+             class="px-3.5 py-2 rounded-lg text-xs font-bold tracking-wider uppercase btn-silver-outline flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Join Community
+          </a>
+          <button id="nav-admin-btn" onclick="handleAdminNavClick()"
+                  class="px-4 py-2 rounded-lg text-xs font-bold tracking-wider uppercase btn-aurora">
+            Admin Login
+          </button>
+          <button id="nav-logout-btn" onclick="adminLogout()"
+                  class="hidden px-3.5 py-2 rounded-lg text-xs font-bold tracking-wider uppercase bg-red-600/90 hover:bg-red-500 text-white border border-red-400/50 transition">
+            Logout
+          </button>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" onclick="toggleMobileDrawer()" aria-label="Open Navigation Menu"
+                class="lg:hidden p-2 rounded-lg border border-slate-700/70 bg-slateDark text-silverMid hover:text-cyanAurora hover:border-cyanAurora/60 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-slate-800 bg-abyss/95 backdrop-blur-xl px-4 py-5 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5 text-sm">
+        <a href="#creation-engine" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Creation Engine</a>
+        <a href="#services" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Services</a>
+        <a href="#intern-courses" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Intern &amp; Courses</a>
+        <a href="#verify-cert" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Verify Cert</a>
+        <a href="#careers" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Careers</a>
+        <a href="#contact" onclick="closeMobileDrawer()" class="px-3 py-2.5 rounded-lg bg-slateDark/80 border border-slate-700/50 text-silverMid hover:text-cyanAurora">Contact</a>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-slate-800">
+        <a id="mobile-community-btn" href="https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2" target="_blank" rel="noopener noreferrer"
+           class="flex-1 text-center px-4 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase btn-silver-outline">
+          Join WhatsApp Community
+        </a>
+        <button id="mobile-admin-btn" onclick="closeMobileDrawer(); handleAdminNavClick();"
+                class="flex-1 px-4 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase btn-aurora">
+          Admin Login
+        </button>
+        <button id="mobile-logout-btn" onclick="closeMobileDrawer(); adminLogout();"
+                class="hidden flex-1 px-4 py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase bg-red-600 hover:bg-red-500 text-white">
+          Logout
+        </button>
+      </div>
+    </div>
+    </header>
+  </div>
+
+  <main class="relative z-10">
+    <!-- ================= HERO SECTION ================= -->
+    <section id="hero" class="relative pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Editorial Left Column -->
+        <div class="lg:col-span-7 space-y-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-cyanAurora/40 bg-slateDark/80 shadow-cyan-glow">
+            <span class="w-2 h-2 rounded-full bg-cyanAurora animate-ping"></span>
+            <span class="text-xs sm:text-sm tracking-[0.16em] uppercase text-cyanAurora font-semibold">
+              From Ideas to Innovation &bull; Free Consultation
+            </span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.08] tracking-tight">
+            <span class="silver-foil-text block">From Conversation</span>
+            <span class="cyan-aurora-text block mt-1">to Creation</span>
+          </h1>
+
+          <p class="text-base sm:text-lg lg:text-xl text-silverMid/90 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            An editorial-luxury engineering studio empowering students, innovators, and founders. We transform raw concepts into production-grade websites, IEEE research &amp; final-year systems, industry internships, and verified credentials.
+          </p>
+
+          <!-- Primary CTAs -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
+            <a href="#contact" onclick="prefillConsultation('Free Consultation')"
+               class="px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold tracking-wide btn-aurora">
+              Book Free Consultation
+            </a>
+            <a href="#intern-courses"
+               class="px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold tracking-wide btn-silver-outline">
+              Explore Intern &amp; Courses
+            </a>
+            <a href="#verify-cert"
+               class="px-5 py-3.5 rounded-xl text-sm sm:text-base font-bold tracking-wide border border-cyanAurora/35 bg-cyanAurora/5 text-cyanAurora hover:bg-cyanAurora/15 transition">
+              Verify Certificate
+            </a>
+          </div>
+
+          <!-- Direct Call / Instagram / LinkedIn Quick Pills -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+            <a id="hero-call-pill" href="tel:+919043577343"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slateDark/90 border border-slate-700/70 hover:border-cyanAurora/60 text-xs sm:text-sm text-silverMid hover:text-white transition">
+              <span class="text-cyanAurora">&#9742;</span>
+              <span id="hero-phone-text">+91 90435 77343</span>
+            </a>
+            <a id="hero-ig-pill" href="https://www.instagram.com/genz_ideology_/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slateDark/90 border border-slate-700/70 hover:border-cyanAurora/60 text-xs sm:text-sm text-silverMid hover:text-white transition">
+              <span class="text-cyanAurora">&#10022;</span>
+              <span id="hero-ig-text">@genz_ideology_</span>
+            </a>
+            <a id="hero-li-pill" href="https://www.linkedin.com/company/genz-ideology/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slateDark/90 border border-slate-700/70 hover:border-cyanAurora/60 text-xs sm:text-sm text-silverMid hover:text-white transition">
+              <span class="text-cyanAurora font-bold">in</span>
+              <span>LinkedIn</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Gyroscopic Showcase Right Column -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+            <!-- Outer Radial Glow -->
+            <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-electricBlue/25 via-cyanAurora/20 to-transparent blur-2xl animate-pulse-glow"></div>
+
+            <!-- Counter-Rotating Dashed Orbital Ring 1 -->
+            <svg class="absolute inset-0 w-full h-full animate-spin-slow" viewBox="0 0 300 300" fill="none">
+              <circle cx="150" cy="150" r="142" stroke="url(#heroRingGrad1)" stroke-width="1.5" stroke-dasharray="10 8"/>
+              <circle cx="150" cy="8" r="4" fill="#38e8ff"/>
+              <circle cx="150" cy="292" r="3" fill="#cbd5e1"/>
+              <defs>
+                <linearGradient id="heroRingGrad1" x1="0" y1="0" x2="300" y2="300" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38e8ff"/>
+                  <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#0072ff"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <!-- Counter-Rotating Dashed Orbital Ring 2 -->
+            <svg class="absolute inset-6 w-[calc(100%-3rem)] h-[calc(100%-3rem)] animate-spin-reverse" viewBox="0 0 260 260" fill="none">
+              <circle cx="130" cy="130" r="120" stroke="url(#heroRingGrad2)" stroke-width="1.4" stroke-dasharray="4 10"/>
+              <circle cx="10" cy="130" r="3.5" fill="#0072ff"/>
+              <circle cx="250" cy="130" r="3.5" fill="#38e8ff"/>
+              <defs>
+                <linearGradient id="heroRingGrad2" x1="260" y1="0" x2="0" y2="260" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.7"/>
+                  <stop offset="100%" stop-color="#38e8ff" stop-opacity="0.7"/>
+                </linearGradient>
+              </defs>
+            </svg>
+
+            <!-- Floating Central GZ Orbital Emblem -->
+            <div class="relative z-10 w-44 h-44 sm:w-56 sm:h-56 rounded-full holo-card-static flex items-center justify-center animate-float-emblem border border-cyanAurora/45 shadow-cyan-strong">
+              <svg class="w-36 h-36 sm:w-44 sm:h-44 drop-shadow-[0_0_24px_rgba(56,232,255,0.5)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="heroSilver" x1="20" y1="20" x2="80" y2="100" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#ffffff"/>
+                    <stop offset="45%" stop-color="#e2e8f0"/>
+                    <stop offset="100%" stop-color="#64748b"/>
+                  </linearGradient>
+                  <linearGradient id="heroCyan" x1="45" y1="25" x2="105" y2="95" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38e8ff"/>
+                    <stop offset="100%" stop-color="#0072ff"/>
+                  </linearGradient>
+                  <linearGradient id="heroOrbit" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38e8ff"/>
+                    <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#0072ff"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" fill="#040814" stroke="url(#heroOrbit)" stroke-width="2"/>
+                <ellipse cx="60" cy="60" rx="54" ry="22" transform="rotate(-22 60 60)" stroke="#38e8ff" stroke-opacity="0.6" stroke-width="1.5"/>
+                <!-- Metallic Silver G -->
+                <path d="M58 32C42.5 32 31 44 31 60C31 76 42 88 58.5 88C64.8 88 70.2 86.2 74 83.2V61.5H55V69.2H65V77.8C63 79 60.8 79.6 58.2 79.6C48 79.6 40.8 71.8 40.8 60C40.8 48.2 48.2 40.4 58.5 40.4C64.5 40.4 69 42.6 72.4 46.2L78 39.6C73 34.6 66 32 58 32Z" fill="url(#heroSilver)"/>
+                <!-- Electric Blue Z -->
+                <path d="M61 36.5H90L68 74.5H90.5V83.5H55.5L77.5 45.5H61V36.5Z" fill="url(#heroCyan)" stroke="#02040a" stroke-width="1.4" stroke-linejoin="round"/>
+                <!-- 4-Point Star Sparkle -->
+                <path d="M94 14L96.8 22.2L105 25L96.8 27.8L94 36L91.2 27.8L83 25L91.2 22.2L94 14Z" fill="#ffffff"/>
+              </svg>
+            </div>
+
+            <!-- Floating Spec Badges -->
+            <div class="hidden sm:flex absolute -bottom-2 left-2 px-3.5 py-1.5 rounded-full bg-slateDark/95 border border-cyanAurora/45 text-xs text-cyanAurora shadow-cyan-glow">
+              GZ Orbital Studio
+            </div>
+            <div class="hidden sm:flex absolute top-3 right-0 px-3.5 py-1.5 rounded-full bg-slateDark/95 border border-slate-500/50 text-xs text-silverLight">
+              Est. 2026 &bull; Verified
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE SYNTHESIS PIPELINE ================= -->
+    <section id="creation-engine" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="text-center max-w-3xl mx-auto mb-10 space-y-3">
+        <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Interactive Synthesis Pipeline</span>
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold silver-foil-text">The GenZ Creation Engine</h2>
+        <p class="text-sm sm:text-base text-silverDim">
+          Observe how raw thoughts, sketches, code logic, career ambitions, and viva doubts flow through our synthesis reactor into verified deliverables.
+        </p>
+      </div>
+
+      <!-- Stage Control Bar -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+        <button id="stage-btn-1" onclick="setPipelineStage(1, true)"
+                class="stage-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border transition">
+          1. Drop Inputs
+        </button>
+        <button id="stage-btn-2" onclick="setPipelineStage(2, true)"
+                class="stage-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border transition">
+          2. Synthesize
+        </button>
+        <button id="stage-btn-3" onclick="setPipelineStage(3, true)"
+                class="stage-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border transition">
+          3. Fill Pods
+        </button>
+        <button id="stage-btn-auto" onclick="togglePipelineAutoPlay()"
+                class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border border-cyanAurora/60 bg-cyanAurora/15 text-cyanAurora hover:bg-cyanAurora hover:text-obsidian transition flex items-center gap-2">
+          <span id="autoplay-dot" class="w-2 h-2 rounded-full bg-cyanAurora animate-ping"></span>
+          <span id="autoplay-label">Auto-Play Cycle: ON</span>
+        </button>
+      </div>
+
+      <!-- 3-Tier Visual Pipeline Container -->
+      <div class="holo-card-static rounded-3xl p-5 sm:p-8 lg:p-10 relative overflow-hidden">
+        <!-- TIER 1: INPUTS -->
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs uppercase tracking-[0.22em] text-silverDim font-bold">Tier 1 &bull; Raw Multi-Modal Inputs</span>
+            <span id="tier1-status" class="text-xs text-cyanAurora font-semibold">Ready for Ingestion</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4" id="pipeline-inputs">
+            <button type="button" onclick="setPipelineStage(1, true)" class="pipeline-input-card holo-card rounded-2xl p-4 text-left cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-cyanAurora/15 border border-cyanAurora/40 flex items-center justify-center text-cyanAurora text-lg mb-2.5">&#9733;</div>
+              <div class="font-bold text-white text-sm sm:text-base">Raw Idea</div>
+              <div class="text-xs text-silverDim mt-1">Abstract problem statement or startup spark</div>
+            </button>
+            <button type="button" onclick="setPipelineStage(1, true)" class="pipeline-input-card holo-card rounded-2xl p-4 text-left cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-cyanAurora/15 border border-cyanAurora/40 flex items-center justify-center text-cyanAurora text-lg mb-2.5">&#9998;</div>
+              <div class="font-bold text-white text-sm sm:text-base">Rough Sketch</div>
+              <div class="text-xs text-silverDim mt-1">Wireframes, diagrams &amp; UI concepts</div>
+            </button>
+            <button type="button" onclick="setPipelineStage(1, true)" class="pipeline-input-card holo-card rounded-2xl p-4 text-left cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-cyanAurora/15 border border-cyanAurora/40 flex items-center justify-center text-cyanAurora text-sm font-bold mb-2.5">{ }</div>
+              <div class="font-bold text-white text-sm sm:text-base">{ } Logic &amp; Code</div>
+              <div class="text-xs text-silverDim mt-1">Algorithms, datasets &amp; architecture</div>
+            </button>
+            <button type="button" onclick="setPipelineStage(1, true)" class="pipeline-input-card holo-card rounded-2xl p-4 text-left cursor-pointer">
+              <div class="w-9 h-9 rounded-lg bg-cyanAurora/15 border border-cyanAurora/40 flex items-center justify-center text-cyanAurora text-lg mb-2.5">&#10148;</div>
+              <div class="font-bold text-white text-sm sm:text-base">Career Goals</div>
+              <div class="text-xs text-silverDim mt-1">Skill roadmaps &amp; industry readiness</div>
+            </button>
+            <button type="button" onclick="setPipelineStage(1, true)" class="pipeline-input-card holo-card rounded-2xl p-4 text-left cursor-pointer col-span-2 sm:col-span-1">
+              <div class="w-9 h-9 rounded-lg bg-cyanAurora/15 border border-cyanAurora/40 flex items-center justify-center text-cyanAurora text-base font-bold mb-2.5">?</div>
+              <div class="font-bold text-white text-sm sm:text-base">? Viva Doubts</div>
+              <div class="text-xs text-silverDim mt-1">Review Q&amp;A, IEEE format &amp; defense</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Connector SVG Tier 1 -> Tier 2 -->
+        <div class="hidden sm:flex justify-center my-2">
+          <svg class="w-full max-w-3xl h-12" viewBox="0 0 600 48" fill="none">
+            <path id="beam-t1-a" d="M60 0 C60 28, 300 18, 300 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t1-b" d="M180 0 C180 28, 300 18, 300 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t1-c" d="M300 0 L300 48" stroke="#38e8ff" stroke-opacity="0.35" stroke-width="2"/>
+            <path id="beam-t1-d" d="M420 0 C420 28, 300 18, 300 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t1-e" d="M540 0 C540 28, 300 18, 300 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- TIER 2: GZ AI SYNTHESIS CORE -->
+        <div class="my-4 sm:my-1 flex justify-center">
+          <div id="synthesis-core-chamber" class="relative w-full max-w-xl rounded-3xl border border-cyanAurora/45 bg-[#050b1d] overflow-hidden p-6 sm:p-7 shadow-cyan-glow">
+            <!-- Animated Rising Liquid Waves inside Reactor -->
+            <div id="reactor-liquid-level" class="absolute inset-x-0 bottom-0 transition-all duration-1000 ease-out overflow-hidden pointer-events-none" style="height: 38%;">
+              <svg class="liquid-wave-track h-8 w-[200%] block" viewBox="0 0 1200 40" preserveAspectRatio="none">
+                <path d="M0,20 C150,40 350,0 600,20 C850,40 1050,0 1200,20 L1200,40 L0,40 Z" fill="rgba(56,232,255,0.24)"/>
+              </svg>
+              <div class="w-full h-full bg-gradient-to-t from-electricBlue/35 via-cyanAurora/20 to-cyanAurora/20 -mt-1"></div>
+            </div>
+            <div id="reactor-liquid-level-2" class="absolute inset-x-0 bottom-0 transition-all duration-1000 ease-out overflow-hidden pointer-events-none" style="height: 30%;">
+              <svg class="liquid-wave-track-slow h-7 w-[200%] block" viewBox="0 0 1200 40" preserveAspectRatio="none">
+                <path d="M0,18 C200,0 400,38 600,18 C800,0 1000,38 1200,18 L1200,40 L0,40 Z" fill="rgba(0,114,255,0.28)"/>
+              </svg>
+              <div class="w-full h-full bg-electricBlue/25 -mt-1"></div>
+            </div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-obsidian/90 border border-cyanAurora/60 flex items-center justify-center shadow-cyan-glow shrink-0">
+                  <svg class="w-9 h-9 animate-spin-slow" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="26" stroke="#38e8ff" stroke-width="2" stroke-dasharray="6 4"/>
+                    <circle cx="32" cy="32" r="14" stroke="#cbd5e1" stroke-width="1.5"/>
+                    <circle cx="32" cy="32" r="4" fill="#38e8ff"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold">Tier 2 &bull; Reactor Chamber</div>
+                  <h3 class="text-xl sm:text-2xl font-bold text-white">GZ AI Synthesis Core</h3>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2">
+                <span id="core-status-badge" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-cyanAurora/20 border border-cyanAurora/60 text-cyanAurora">
+                  Ingesting Inputs
+                </span>
+                <span id="core-temp-badge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slateDark/90 border border-slate-600/60 text-silverMid">
+                  Quantum Sync: 99.8%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connector SVG Tier 2 -> Tier 3 -->
+        <div class="hidden sm:flex justify-center my-2">
+          <svg class="w-full max-w-3xl h-12" viewBox="0 0 600 48" fill="none">
+            <path id="beam-t2-a" d="M300 0 C300 26, 75 18, 75 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t2-b" d="M300 0 C300 26, 225 18, 225 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t2-c" d="M300 0 C300 26, 375 18, 375 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+            <path id="beam-t2-d" d="M300 0 C300 26, 525 18, 525 48" stroke="#38e8ff" stroke-opacity="0.3" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <!-- TIER 3: 4 DELIVERY OUTPUT PODS -->
+        <div class="relative z-10 mt-2">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs uppercase tracking-[0.22em] text-silverDim font-bold">Tier 3 &bull; 4 Delivery Output Pods</span>
+            <span id="tier3-status" class="text-xs text-silverMid font-semibold">Output Capacity: 25% &rarr; 100%</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Pod 1 -->
+            <div class="relative rounded-2xl border border-slate-600/50 bg-[#050a1a]/90 overflow-hidden p-5 min-h-[168px] flex flex-col justify-between">
+              <div id="pod-fill-0" class="pod-liquid-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-electricBlue/45 via-cyanAurora/25 to-cyanAurora/15 border-t border-cyanAurora/60 pointer-events-none" style="height: 25%;"></div>
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-cyanAurora font-bold">Pod 01</span>
+                <span id="pod-pct-0" class="text-sm font-bold text-white bg-obsidian/70 px-2.5 py-0.5 rounded-full border border-cyanAurora/40">25%</span>
+              </div>
+              <div class="relative z-10 mt-5">
+                <h4 class="text-lg font-bold text-white">Web Solutions</h4>
+                <p class="text-xs text-silverMid mt-1">Modern responsive websites, portals &amp; interactive web apps.</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                  <div id="pod-bar-0" class="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-1000" style="width: 25%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pod 2 -->
+            <div class="relative rounded-2xl border border-slate-600/50 bg-[#050a1a]/90 overflow-hidden p-5 min-h-[168px] flex flex-col justify-between">
+              <div id="pod-fill-1" class="pod-liquid-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-electricBlue/45 via-cyanAurora/25 to-cyanAurora/15 border-t border-cyanAurora/60 pointer-events-none" style="height: 25%;"></div>
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-cyanAurora font-bold">Pod 02</span>
+                <span id="pod-pct-1" class="text-sm font-bold text-white bg-obsidian/70 px-2.5 py-0.5 rounded-full border border-cyanAurora/40">25%</span>
+              </div>
+              <div class="relative z-10 mt-5">
+                <h4 class="text-lg font-bold text-white">Student Projects</h4>
+                <p class="text-xs text-silverMid mt-1">Final-year &amp; mini projects with full source code &amp; deployment.</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                  <div id="pod-bar-1" class="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-1000" style="width: 25%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pod 3 -->
+            <div class="relative rounded-2xl border border-slate-600/50 bg-[#050a1a]/90 overflow-hidden p-5 min-h-[168px] flex flex-col justify-between">
+              <div id="pod-fill-2" class="pod-liquid-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-electricBlue/45 via-cyanAurora/25 to-cyanAurora/15 border-t border-cyanAurora/60 pointer-events-none" style="height: 25%;"></div>
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-cyanAurora font-bold">Pod 03</span>
+                <span id="pod-pct-2" class="text-sm font-bold text-white bg-obsidian/70 px-2.5 py-0.5 rounded-full border border-cyanAurora/40">25%</span>
+              </div>
+              <div class="relative z-10 mt-5">
+                <h4 class="text-lg font-bold text-white">Intern &amp; Courses</h4>
+                <p class="text-xs text-silverMid mt-1">Hands-on tracks with live mentorship &amp; verified certificates.</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                  <div id="pod-bar-2" class="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-1000" style="width: 25%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pod 4 -->
+            <div class="relative rounded-2xl border border-slate-600/50 bg-[#050a1a]/90 overflow-hidden p-5 min-h-[168px] flex flex-col justify-between">
+              <div id="pod-fill-3" class="pod-liquid-fill absolute inset-x-0 bottom-0 bg-gradient-to-t from-electricBlue/45 via-cyanAurora/25 to-cyanAurora/15 border-t border-cyanAurora/60 pointer-events-none" style="height: 25%;"></div>
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="text-xs uppercase tracking-widest text-cyanAurora font-bold">Pod 04</span>
+                <span id="pod-pct-3" class="text-sm font-bold text-white bg-obsidian/70 px-2.5 py-0.5 rounded-full border border-cyanAurora/40">25%</span>
+              </div>
+              <div class="relative z-10 mt-5">
+                <h4 class="text-lg font-bold text-white">Docs &amp; Viva Demo</h4>
+                <p class="text-xs text-silverMid mt-1">IEEE papers, plagiarism-checked reports &amp; 1-on-1 viva prep.</p>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                  <div id="pod-bar-3" class="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-1000" style="width: 25%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES & SOLUTIONS GRID ================= -->
+    <section id="services" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Bespoke Engineering</span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold silver-foil-text mt-2">Services &amp; Solutions</h2>
+        </div>
+        <p class="text-sm sm:text-base text-silverDim max-w-md">
+          Crafted for academic excellence, commercial web launches, and confident technical defenses.
+        </p>
+      </div>
+
+      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Dynamically rendered from localStorage -->
+      </div>
+    </section>
+
+    <!-- ================= INTERNSHIPS & INDUSTRY COURSES HUB ================= -->
+    <section id="intern-courses" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        <div>
+          <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Launch Your Trajectory</span>
+          <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold silver-foil-text mt-2">Internships &amp; Industry Courses</h2>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="inline-flex p-1.5 rounded-xl bg-slateDark border border-slate-700/60 self-start">
+          <button onclick="setProgramFilter('all')" id="filter-btn-all"
+                  class="program-filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">
+            All Programs
+          </button>
+          <button onclick="setProgramFilter('internship')" id="filter-btn-internship"
+                  class="program-filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">
+            Internships
+          </button>
+          <button onclick="setProgramFilter('course')" id="filter-btn-course"
+                  class="program-filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition">
+            Courses
+          </button>
+        </div>
+      </div>
+
+      <div id="programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Dynamically rendered from localStorage -->
+      </div>
+    </section>
+
+    <!-- ================= PUBLIC CERTIFICATE VERIFICATION PORTAL ================= -->
+    <section id="verify-cert" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="holo-card-static rounded-3xl p-6 sm:p-10 lg:p-12 border border-cyanAurora/35">
+        <div class="text-center max-w-2xl mx-auto mb-8 space-y-3">
+          <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Credential Registry</span>
+          <h2 class="text-3xl sm:text-4xl font-bold silver-foil-text">Verify Official Certificate</h2>
+          <p class="text-sm sm:text-base text-silverDim">
+            Enter a GenZ Ideology Certificate ID (e.g., <button type="button" onclick="quickVerifySample()" class="text-cyanAurora underline hover:text-white">GZI-2026-1001</button>) or scan an official certificate QR code to validate authenticity in real time.
+          </p>
+        </div>
+
+        <form onsubmit="handlePublicVerifySubmit(event)" class="max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+          <input id="verify-cert-input" type="text" placeholder="Enter Certificate ID (e.g. GZI-2026-1001)" required
+                 class="luxury-input flex-1 px-4 py-3.5 rounded-xl text-base uppercase tracking-wider" />
+          <button type="submit" class="px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold uppercase tracking-wider btn-aurora shrink-0">
+            Verify Credential
+          </button>
+        </form>
+
+        <!-- Verification Result Container -->
+        <div id="verify-result-box" class="hidden mt-8"></div>
+      </div>
+    </section>
+
+    <!-- ================= CAREERS & FREE CONSULTATION SECTION ================= -->
+    <section id="careers" class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="grid lg:grid-cols-12 gap-10 items-start">
+        <!-- Careers Left Column -->
+        <div class="lg:col-span-5 space-y-6">
+          <div>
+            <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Join Our Studio</span>
+            <h2 class="text-3xl sm:text-4xl font-bold silver-foil-text mt-2">Open Careers &amp; Roles</h2>
+            <p class="text-sm sm:text-base text-silverDim mt-2">
+              Collaborate with ambitious engineers, researchers, and campus leaders across India.
+            </p>
+          </div>
+          <div id="careers-list" class="space-y-4">
+            <!-- Dynamically rendered from localStorage -->
+          </div>
+        </div>
+
+        <!-- Free Consultation Lead Form Right Column -->
+        <div id="contact" class="lg:col-span-7 holo-card-static rounded-3xl p-6 sm:p-9 border border-cyanAurora/35">
+          <div class="mb-6">
+            <span class="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Direct Concierge</span>
+            <h2 class="text-2xl sm:text-3xl font-bold silver-foil-text mt-1">Book Free Consultation</h2>
+            <p class="text-sm text-silverDim mt-1.5">
+              Submit your requirement below. It is saved directly to our studio desk and opens a pre-filled WhatsApp dispatch to <span id="consult-wa-display" class="text-cyanAurora font-semibold">+91 90435 77343</span>.
+            </p>
+          </div>
+
+          <form id="consultation-form" onsubmit="handleConsultationSubmit(event)" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Full Name *</label>
+                <input id="lead-name" type="text" required placeholder="e.g., Aarav Sharma"
+                       class="luxury-input w-full px-4 py-3 rounded-xl text-sm sm:text-base" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Phone / WhatsApp *</label>
+                <input id="lead-phone" type="tel" required placeholder="e.g., +91 98765 43210"
+                       class="luxury-input w-full px-4 py-3 rounded-xl text-sm sm:text-base" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Email Address</label>
+                <input id="lead-email" type="email" placeholder="you@example.com"
+                       class="luxury-input w-full px-4 py-3 rounded-xl text-sm sm:text-base" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Program / Service Interest *</label>
+                <select id="lead-interest" required class="luxury-input w-full px-4 py-3 rounded-xl text-sm sm:text-base">
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Project Idea / Goal / Message *</label>
+              <textarea id="lead-message" rows="4" required placeholder="Briefly share your project domain, deadline, internship preference, or career application..."
+                        class="luxury-input w-full px-4 py-3 rounded-xl text-sm sm:text-base"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <button type="submit" class="px-7 py-3.5 rounded-xl text-sm sm:text-base font-bold uppercase tracking-wider btn-aurora">
+                Submit &amp; Open WhatsApp
+              </button>
+              <span class="text-xs text-silverDim">Zero spam &bull; Instant studio response</span>
+            </div>
+          </form>
+
+          <div id="consultation-success-banner" class="hidden mt-5 p-4 rounded-xl bg-emerald-950/60 border border-emerald-400/50 text-emerald-200 text-sm">
+            Thank you! Your inquiry has been logged in our Studio Desk and your WhatsApp message window has been prepared.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="relative z-10 border-t border-slate-800/80 bg-abyss/90 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div class="space-y-3">
+          <div class="flex items-center gap-3">
+            <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" fill="#060a18" stroke="#38e8ff" stroke-width="2.2"/>
+              <path d="M49 27C36.5 27 27 36.6 27 50C27 63.4 36.2 73 49.5 73C54.5 73 59 71.5 62 69V51H46.5V57.5H54.5V64.5C52.9 65.5 51.2 66 49.2 66C40.8 66 35 59.5 35 50C35 40.5 41 34 49.5 34C54.5 34 58.2 35.8 61 38.8L65.5 33.4C61.4 29.2 55.8 27 49 27Z" fill="#cbd5e1"/>
+              <path d="M51 31H75L57 62H75.5V69H46.5L64.5 38H51V31Z" fill="#38e8ff"/>
+              <path d="M78 13L80.2 19.8L87 22L80.2 24.2L78 31L75.8 24.2L69 22L75.8 19.8L78 13Z" fill="#ffffff"/>
+            </svg>
+            <div>
+              <h3 class="text-lg font-bold silver-foil-text">GenZ Ideology</h3>
+              <p class="text-xs text-cyanAurora">From Conversation to Creation</p>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-silverDim leading-relaxed">
+            From Ideas to Innovation. Engineering student projects, modern custom websites, IEEE documentation, and verified career credentials.
+          </p>
+        </div>
+
+        <div class="space-y-2 text-sm">
+          <h4 class="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold mb-3">Official Channels</h4>
+          <p class="text-silverMid">Phone / WhatsApp: <a id="footer-wa-link" href="https://wa.me/919043577343" target="_blank" rel="noopener noreferrer" class="text-white hover:text-cyanAurora underline">+91 90435 77343</a></p>
+          <p class="text-silverMid">Email: <a id="footer-email-link" href="mailto:genzideology786@gmail.com" class="text-white hover:text-cyanAurora underline">genzideology786@gmail.com</a></p>
+          <p class="text-silverMid">Instagram: <a id="footer-ig-link" href="https://www.instagram.com/genz_ideology_/" target="_blank" rel="noopener noreferrer" class="text-white hover:text-cyanAurora underline">@genz_ideology_</a></p>
+          <p class="text-silverMid">LinkedIn: <a id="footer-li-link" href="https://www.linkedin.com/company/genz-ideology/" target="_blank" rel="noopener noreferrer" class="text-white hover:text-cyanAurora underline">GenZ Ideology</a></p>
+        </div>
+
+        <div class="space-y-3 text-sm">
+          <h4 class="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold">Community &amp; Portal</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <a id="footer-community-link" href="https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2" target="_blank" rel="noopener noreferrer"
+               class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-silver-outline">
+              WhatsApp Community
+            </a>
+            <a href="#verify-cert" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/10 transition">
+              Verify Certificate
+            </a>
+          </div>
+          <p class="text-xs text-silverDim pt-2">&copy; <span id="footer-year">2026</span> GenZ Ideology. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= ADMIN LOGIN MODAL ================= -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="holo-card-static w-full max-w-md rounded-3xl p-6 sm:p-8 border border-cyanAurora/45 relative">
+      <button onclick="closeLoginModal()" aria-label="Close Login Modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slateDark border border-slate-700 text-silverMid hover:text-white hover:border-cyanAurora transition">
+        &#10005;
+      </button>
+      <div class="text-center mb-6">
+        <span class="text-xs uppercase tracking-[0.25em] text-cyanAurora font-semibold">Studio Access</span>
+        <h3 class="text-2xl sm:text-3xl font-bold silver-foil-text mt-1">Admin CMS Login</h3>
+        <p class="text-xs text-silverDim mt-1">Authenticate to manage certificates, programs, services &amp; leads.</p>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Username</label>
+          <input id="login-username" type="text" required placeholder="admin"
+                 class="luxury-input w-full px-4 py-3 rounded-xl text-base" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-silverMid mb-1.5">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+                 class="luxury-input w-full px-4 py-3 rounded-xl text-base" />
+        </div>
+        <div id="login-error-msg" class="hidden text-xs text-red-400 bg-red-950/50 border border-red-500/40 rounded-lg px-3 py-2">
+          Invalid username or password.
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-3 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurora">
+            Unlock CMS Studio
+          </button>
+          <button type="button" onclick="autoFillAdminLogin()" class="px-4 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-silver-outline">
+            1-Click Auto-Fill
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN CMS STUDIO MODAL ================= -->
+  <div id="admin-cms-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-md">
+    <div class="holo-card-static w-full max-w-6xl max-h-[94vh] rounded-3xl border border-cyanAurora/50 flex flex-col overflow-hidden">
+      <!-- CMS Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-slate-700/70 bg-abyss/95 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-cyanAurora shadow-cyan-glow"></span>
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold silver-foil-text">GenZ Ideology &mdash; CMS Studio</h3>
+            <p class="text-xs text-silverDim">Live Content Management &amp; Certificate Issuance Engine</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="adminLogout()" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-red-600/90 hover:bg-red-500 text-white border border-red-400/50 transition">
+            Logout
+          </button>
+          <button onclick="closeCmsModal()" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-silver-outline">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- CMS Navigation Tabs -->
+      <div class="px-4 sm:px-7 py-3 border-b border-slate-800 bg-obsidian/90 flex flex-wrap gap-2 shrink-0 overflow-x-auto">
+        <button onclick="switchCmsTab('certificates')" id="cms-tab-btn-certificates" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Issue Certificates</button>
+        <button onclick="switchCmsTab('internships')" id="cms-tab-btn-internships" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Internships</button>
+        <button onclick="switchCmsTab('courses')" id="cms-tab-btn-courses" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Courses</button>
+        <button onclick="switchCmsTab('services')" id="cms-tab-btn-services" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Services</button>
+        <button onclick="switchCmsTab('careers')" id="cms-tab-btn-careers" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Careers</button>
+        <button onclick="switchCmsTab('inquiries')" id="cms-tab-btn-inquiries" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Student Inquiries <span id="inquiry-count-badge" class="ml-1 px-1.5 py-0.5 rounded-full bg-cyanAurora/20 text-cyanAurora">0</span></button>
+        <button onclick="switchCmsTab('settings')" id="cms-tab-btn-settings" class="cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition">Contact &amp; Password</button>
+      </div>
+
+      <!-- CMS Tab Panels -->
+      <div class="p-5 sm:p-7 overflow-y-auto flex-1 space-y-6">
+
+        <!-- TAB 1: ISSUE CERTIFICATES -->
+        <div id="cms-panel-certificates" class="cms-panel space-y-6">
+          <div class="grid lg:grid-cols-12 gap-6 items-start">
+            <!-- Issue Form -->
+            <form onsubmit="handleIssueCertificate(event)" class="lg:col-span-7 holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h4 class="text-lg font-bold text-white">Issue New Official Certificate</h4>
+                <span id="next-cert-id-preview" class="text-xs font-bold px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/50 text-cyanAurora">Next ID: GZI-2026-1002</span>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Student Full Name *</label>
+                  <input id="cert-student-name" type="text" required placeholder="e.g., Priya Nair" oninput="updateLiveCertPreview()"
+                         class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Certificate Category *</label>
+                  <select id="cert-category" onchange="updateLiveCertPreview()" class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    <option value="Internship">Internship</option>
+                    <option value="Course">Course</option>
+                    <option value="Project">Project</option>
+                    <option value="Workshop">Workshop</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Domain / Track *</label>
+                  <input id="cert-domain" type="text" required placeholder="e.g., Full-Stack AI &amp; Cloud Systems" oninput="updateLiveCertPreview()"
+                         class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Duration *</label>
+                  <input id="cert-duration" type="text" required placeholder="e.g., 8 Weeks (Jun - Aug 2026)" oninput="updateLiveCertPreview()"
+                         class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Date of Issue *</label>
+                  <input id="cert-issue-date" type="date" required oninput="updateLiveCertPreview()"
+                         class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Performance Grade *</label>
+                  <input id="cert-grade" type="text" required value="A+ (Distinction)" placeholder="e.g., A+ (Distinction)" oninput="updateLiveCertPreview()"
+                         class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Citation Note *</label>
+                <textarea id="cert-note" rows="2" required oninput="updateLiveCertPreview()"
+                          placeholder="For exemplary dedication, architectural precision, and successful delivery of industry-grade milestones."
+                          class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm">For exemplary dedication, architectural rigor, and successful delivery of verified engineering milestones under GenZ Ideology.</textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurora">
+                Issue Certificate &amp; Generate Scannable QR
+              </button>
+            </form>
+
+            <!-- Live Draft Preview & QR Card -->
+            <div class="lg:col-span-5 holo-card-static rounded-2xl p-5 border border-cyanAurora/35 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm uppercase tracking-widest text-cyanAurora font-bold">Live Draft &amp; QR Preview</h4>
+                <span class="text-xs text-silverDim">Auto-assigned GZI ID</span>
+              </div>
+              <div class="bg-white text-[#0b1e3b] rounded-xl p-4 border-4 border-double border-[#1d4ed8] shadow-lg">
+                <div class="flex items-center justify-between border-b border-[#0b1e3b]/20 pb-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-full bg-[#0b1e3b] flex items-center justify-center text-white text-xs font-bold">GZ</div>
+                    <div>
+                      <div class="text-xs font-bold tracking-wider uppercase text-[#0b1e3b]">GenZ Ideology</div>
+                      <div class="text-[10px] text-[#1d4ed8]">Official Credential Preview</div>
+                    </div>
+                  </div>
+                  <div id="draft-cert-id" class="text-[11px] font-bold text-[#1d4ed8]">GZI-2026-1002</div>
+                </div>
+                <div class="text-center py-2 space-y-1">
+                  <div class="text-[10px] uppercase tracking-[0.2em] text-[#1d4ed8] font-bold">Certificate of <span id="draft-cert-cat">Internship</span></div>
+                  <div id="draft-cert-name" class="text-xl font-bold text-[#0b1e3b]">Student Full Name</div>
+                  <div class="text-xs text-slate-700">Track: <span id="draft-cert-domain" class="font-bold text-[#0b1e3b]">Domain / Track</span></div>
+                  <div class="text-[11px] text-slate-600"><span id="draft-cert-duration">Duration</span> &bull; Grade: <span id="draft-cert-grade" class="font-bold">A+ (Distinction)</span></div>
+                </div>
+                <div class="flex items-center justify-between pt-3 mt-2 border-t border-[#0b1e3b]/20">
+                  <div class="text-[10px] text-slate-600 max-w-[170px] truncate">Verify: #verify=<span id="draft-cert-verify-id">GZI-2026-1002</span></div>
+                  <div id="draft-qr-container" class="p-1 bg-white border border-slate-300 rounded"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Issued Certificates Registry Table -->
+          <div class="space-y-3">
+            <h4 class="text-lg font-bold text-white">Issued Certificates Registry</h4>
+            <div id="cms-certificates-list" class="space-y-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: INTERNSHIPS -->
+        <div id="cms-panel-internships" class="cms-panel hidden space-y-6">
+          <form onsubmit="handleAddProgram(event, 'internship')" class="holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+            <h4 class="text-lg font-bold text-white">Add New Internship Track</h4>
+            <div class="grid sm:grid-cols-3 gap-3.5">
+              <input id="intern-title" type="text" required placeholder="Internship Title (e.g., AI & Full-Stack Intern)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="intern-duration" type="text" required placeholder="Duration (e.g., 6 Weeks)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="intern-mode" type="text" required placeholder="Mode / Level (e.g., Remote • Beginner-Pro)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <input id="intern-stack" type="text" required placeholder="Tech Stack (comma-separated: React, Node, Python)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <select id="intern-status" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm">
+                <option value="Applications Open">Applications Open</option>
+                <option value="Batch Full">Batch Full</option>
+              </select>
+            </div>
+            <textarea id="intern-desc" rows="2" required placeholder="Brief syllabus and outcome description..." class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">Publish Internship</button>
+          </form>
+          <div id="cms-internships-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: COURSES -->
+        <div id="cms-panel-courses" class="cms-panel hidden space-y-6">
+          <form onsubmit="handleAddProgram(event, 'course')" class="holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+            <h4 class="text-lg font-bold text-white">Add New Skill-Up Course</h4>
+            <div class="grid sm:grid-cols-3 gap-3.5">
+              <input id="course-title" type="text" required placeholder="Course Title (e.g., Generative AI Engineering)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="course-duration" type="text" required placeholder="Duration (e.g., 4 Weeks Live)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="course-mode" type="text" required placeholder="Mode / Level (e.g., Live Cohort • Intermediate)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <input id="course-stack" type="text" required placeholder="Tools (comma-separated: Python, LLMs, FastAPI)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <select id="course-status" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm">
+                <option value="Applications Open">Applications Open</option>
+                <option value="Batch Full">Batch Full</option>
+              </select>
+            </div>
+            <textarea id="course-desc" rows="2" required placeholder="Brief course outcomes..." class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">Publish Course</button>
+          </form>
+          <div id="cms-courses-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 4: SERVICES -->
+        <div id="cms-panel-services" class="cms-panel hidden space-y-6">
+          <form onsubmit="handleAddService(event)" class="holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+            <h4 class="text-lg font-bold text-white">Add New Service / Solution</h4>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <input id="service-title" type="text" required placeholder="Service Title" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="service-tag" type="text" required placeholder="Category Badge (e.g., Academic Excellence)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <input id="service-highlights" type="text" required placeholder="Highlights (comma-separated: Source Code, Deployment, Viva Deck)" class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            <textarea id="service-desc" rows="2" required placeholder="Detailed service description..." class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">Add Service</button>
+          </form>
+          <div id="cms-services-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 5: CAREERS -->
+        <div id="cms-panel-careers" class="cms-panel hidden space-y-6">
+          <form onsubmit="handleAddCareer(event)" class="holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+            <h4 class="text-lg font-bold text-white">Publish Open Career Role</h4>
+            <div class="grid sm:grid-cols-3 gap-3.5">
+              <input id="career-title" type="text" required placeholder="Role Title" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="career-type" type="text" required placeholder="Type (e.g., Part-Time / Remote)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="career-comp" type="text" required placeholder="Mode / Perks (e.g., Stipend + Certificate)" class="luxury-input px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <textarea id="career-desc" rows="2" required placeholder="Responsibilities and ideal candidate profile..." class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"></textarea>
+            <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">Publish Role</button>
+          </form>
+          <div id="cms-careers-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 6: STUDENT INQUIRIES -->
+        <div id="cms-panel-inquiries" class="cms-panel hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h4 class="text-lg font-bold text-white">Submitted Consultation Leads</h4>
+            <button onclick="clearAllInquiries()" class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider bg-red-600/80 hover:bg-red-500 text-white transition">
+              Clear Inbox
+            </button>
+          </div>
+          <div id="cms-inquiries-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 7: CONTACT & PASSWORD -->
+        <div id="cms-panel-settings" class="cms-panel hidden space-y-6">
+          <form onsubmit="handleSaveSettings(event)" class="holo-card-static rounded-2xl p-5 border border-slate-700/70 space-y-4">
+            <h4 class="text-lg font-bold text-white">Official Contact, Social Links &amp; Admin Credentials</h4>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Display Phone / WhatsApp</label>
+                <input id="set-phone" type="text" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">WhatsApp Digits (Country + Number, no +)</label>
+                <input id="set-wa-digits" type="text" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Official Email</label>
+                <input id="set-email" type="email" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Instagram Handle</label>
+                <input id="set-ig-handle" type="text" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Instagram URL</label>
+                <input id="set-ig-url" type="url" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">LinkedIn URL</label>
+                <input id="set-li-url" type="url" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">WhatsApp Community Invite URL</label>
+                <input id="set-community-url" type="url" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Admin Username</label>
+                <input id="set-admin-user" type="text" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs uppercase tracking-wider text-silverMid mb-1">Admin Password</label>
+                <input id="set-admin-pass" type="text" required class="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button type="submit" class="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">Save All Settings</button>
+              <button type="button" onclick="resetFactoryDefaults()" class="px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-red-900/60 border border-red-500/60 text-red-200 hover:bg-red-700 transition">
+                Reset Factory Defaults
+              </button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CERTIFICATE VIEW / PRINT / EXPORT MODAL ================= -->
+  <div id="certificate-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md">
+    <div class="holo-card-static w-full max-w-5xl max-h-[95vh] rounded-3xl border border-cyanAurora/50 flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-700/70 bg-abyss flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="text-sm sm:text-base font-bold silver-foil-text">Official Certificate Credential &mdash; <span id="modal-cert-id-title" class="text-cyanAurora"></span></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-download-png-btn" onclick="downloadCurrentCertificatePNG()" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-aurora">
+            Download PNG (1600&times;1100)
+          </button>
+          <button onclick="printCurrentCertificate()" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-silver-outline">
+            Print / Save PDF
+          </button>
+          <button onclick="copyVerifyLinkFromModal()" class="px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15 transition">
+            Copy Verify URL
+          </button>
+          <button onclick="closeCertViewModal()" class="px-3 py-2 rounded-lg text-xs font-bold bg-slateDark border border-slate-600 text-silverMid hover:text-white">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Certificate Sheet Preview (White, Deep Navy & Royal Blue Borders) -->
+      <div class="p-4 sm:p-8 overflow-y-auto bg-[#0b1020] flex justify-center">
+        <div id="modal-cert-paper" class="relative w-full max-w-[920px] bg-white text-[#0b1e3b] p-6 sm:p-10 shadow-2xl border-[10px] border-[#0b1e3b] outline outline-2 outline-[#1d4ed8] -outline-offset-[18px]">
+          <!-- Inner Royal Blue Frame -->
+          <div class="border-2 border-[#1d4ed8]/60 p-5 sm:p-8 relative">
+            <!-- Revoked Watermark -->
+            <div id="modal-cert-revoked-stamp" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+              <div class="border-8 border-red-600 text-red-600 text-5xl sm:text-7xl font-bold px-8 py-3 -rotate-12 opacity-80 bg-white/75 tracking-widest">
+                REVOKED
+              </div>
+            </div>
+
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-[#0b1e3b]/15 pb-5">
+              <div class="flex items-center gap-3.5">
+                <!-- Inline SVG Logo for Certificate -->
+                <svg class="w-16 h-16 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="certSilver" x1="15" y1="15" x2="65" y2="85" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#f8fafc"/>
+                      <stop offset="50%" stop-color="#cbd5e1"/>
+                      <stop offset="100%" stop-color="#64748b"/>
+                    </linearGradient>
+                    <linearGradient id="certBlue" x1="35" y1="20" x2="88" y2="80" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#38e8ff"/>
+                      <stop offset="100%" stop-color="#1d4ed8"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="45" fill="#0b1e3b" stroke="#1d4ed8" stroke-width="2.5"/>
+                  <ellipse cx="50" cy="50" rx="46" ry="20" transform="rotate(-24 50 50)" stroke="#38e8ff" stroke-opacity="0.7" stroke-width="1.5"/>
+                  <path d="M49 27C36.5 27 27 36.6 27 50C27 63.4 36.2 73 49.5 73C54.5 73 59 71.5 62 69V51H46.5V57.5H54.5V64.5C52.9 65.5 51.2 66 49.2 66C40.8 66 35 59.5 35 50C35 40.5 41 34 49.5 34C54.5 34 58.2 35.8 61 38.8L65.5 33.4C61.4 29.2 55.8 27 49 27Z" fill="url(#certSilver)"/>
+                  <path d="M51 31H75L57 62H75.5V69H46.5L64.5 38H51V31Z" fill="url(#certBlue)"/>
+                  <path d="M78 13L80.2 19.8L87 22L80.2 24.2L78 31L75.8 24.2L69 22L75.8 19.8L78 13Z" fill="#ffffff"/>
+                </svg>
+                <div class="text-center sm:text-left">
+                  <div class="text-2xl font-bold tracking-wider uppercase text-[#0b1e3b]">GenZ Ideology</div>
+                  <div class="text-xs uppercase tracking-[0.22em] text-[#1d4ed8] font-bold">From Conversation to Creation</div>
+                </div>
+              </div>
+              <div class="text-center sm:text-right">
+                <div class="text-xs uppercase tracking-widest text-slate-500 font-bold">Credential ID</div>
+                <div id="view-cert-id" class="text-lg font-bold text-[#1d4ed8]">GZI-2026-1001</div>
+                <div id="view-cert-status-pill" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-400">Active</div>
+              </div>
+            </div>
+
+            <!-- Body -->
+            <div class="text-center py-7 space-y-4">
+              <div class="text-xs sm:text-sm uppercase tracking-[0.32em] text-[#1d4ed8] font-bold">
+                Certificate of <span id="view-cert-category">Internship</span>
+              </div>
+              <p class="text-sm sm:text-base italic text-slate-600">This official credential is proudly conferred upon</p>
+              <h2 id="view-cert-student" class="text-3xl sm:text-5xl font-bold text-[#0b1e3b] border-b-2 border-[#1d4ed8]/30 inline-block px-6 pb-2">
+                Student Name
+              </h2>
+              <p class="text-sm sm:text-base text-slate-700 max-w-2xl mx-auto leading-relaxed">
+                for successfully completing the <strong id="view-cert-domain" class="text-[#0b1e3b]">Domain / Track</strong> program over a duration of <strong id="view-cert-duration" class="text-[#0b1e3b]">Duration</strong> with performance grade <strong id="view-cert-grade" class="text-[#1d4ed8]">A+</strong>.
+              </p>
+              <p id="view-cert-note" class="text-xs sm:text-sm italic text-slate-600 max-w-xl mx-auto">
+                Citation Note
+              </p>
+            </div>
+
+            <!-- Footer with Signature, Seal & Scannable QR -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-end pt-5 border-t-2 border-[#0b1e3b]/15">
+              <div class="text-center sm:text-left space-y-1">
+                <div class="text-xs uppercase tracking-widest text-slate-500">Date of Issue</div>
+                <div id="view-cert-date" class="text-base font-bold text-[#0b1e3b]">2026-08-15</div>
+                <div class="text-[11px] text-slate-500 pt-1">Registry: <span id="view-cert-verify-url" class="text-[#1d4ed8] break-all"></span></div>
+              </div>
+
+              <div class="text-center">
+                <div class="w-36 mx-auto border-b border-[#0b1e3b] pb-1 font-bold italic text-lg text-[#0b1e3b]">GenZ Ideology</div>
+                <div class="text-[11px] uppercase tracking-widest text-[#1d4ed8] font-bold mt-1">Authorized Signatory</div>
+                <div class="text-[10px] text-slate-500">Director &amp; Verification Board</div>
+              </div>
+
+              <div class="flex flex-col items-center sm:items-end gap-1">
+                <div id="modal-cert-qr" class="p-1.5 bg-white border-2 border-[#0b1e3b] rounded"></div>
+                <span class="text-[10px] uppercase tracking-widest text-[#1d4ed8] font-bold">Scan to Verify</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only Certificate Mirror -->
+  <div id="print-certificate-sheet"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="hidden fixed bottom-5 right-5 z-[60] px-5 py-3 rounded-xl bg-slateDark border border-cyanAurora/60 text-white text-sm font-semibold shadow-cyan-strong">
+    Notification
+  </div>
+
+  <!-- Offscreen QR helper container -->
+  <div id="offscreen-qr-helper" class="hidden" aria-hidden="true"></div>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------- STORAGE KEYS & FACTORY DEFAULTS ----------------
+      const STORAGE_KEY = 'genz_ideology_cms_state_v1';
+      const SESSION_KEY = 'genz_ideology_admin_session_v1';
+
+      const FACTORY_DEFAULTS = {
+        settings: {
+          phoneDisplay: '+91 90435 77343',
+          whatsappDigits: '919043577343',
+          email: 'genzideology786@gmail.com',
+          instagramHandle: '@genz_ideology_',
+          instagramUrl: 'https://www.instagram.com/genz_ideology_/',
+          linkedinUrl: 'https://www.linkedin.com/company/genz-ideology/',
+          communityUrl: 'https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2',
+          adminUser: 'admin',
+          adminPass: 'genz@2026'
+        },
+        services: [
+          {
+            id: 'srv-1',
+            tag: 'Academic Engineering',
+            title: 'Student Final-Year & Mini Projects',
+            description: 'End-to-end architecture, clean commented source code, live deployment, and dataset training tailored for CSE, IT, AI/ML, and Full-Stack domains.',
+            highlights: ['Full Source Code', 'Live Hosting Setup', 'Architecture Walkthrough', '100% Working Demo']
+          },
+          {
+            id: 'srv-2',
+            tag: 'Digital Luxury Web',
+            title: 'Modern Custom Websites',
+            description: 'Editorial-grade responsive websites, interactive portfolios, and business portals crafted with cinematic visuals and lightning-fast performance.',
+            highlights: ['Responsive UI/UX', 'SEO & Speed Tuned', 'Interactive Forms', 'Zero-Bloat Delivery']
+          },
+          {
+            id: 'srv-3',
+            tag: 'Research & Documentation',
+            title: 'IEEE Papers & Project Reports',
+            description: 'Publication-ready IEEE conference manuscripts, university project reports, UML/DFD architecture diagrams, and low-plagiarism technical writing.',
+            highlights: ['IEEE Format Ready', 'System Diagrams', 'Plagiarism Checked', 'Abstract to Conclusion']
+          },
+          {
+            id: 'srv-4',
+            tag: 'Defense Mastery',
+            title: '1-on-1 Viva & Review Coaching',
+            description: 'Personalized mock viva sessions, code-line explanations, slide deck structuring, and tough reviewer Q&A preparation before your final evaluation.',
+            highlights: ['Live Mock Reviews', 'Code Deep-Dive', 'PPT Deck Refinement', 'Confidence Coaching']
+          }
+        ],
+        programs: [
+          {
+            id: 'prog-1',
+            type: 'internship',
+            title: 'Full-Stack Web Engineering Internship',
+            duration: '6 Weeks',
+            mode: 'Remote • Beginner to Pro',
+            stack: ['HTML5', 'Tailwind CSS', 'JavaScript', 'Node.js', 'REST APIs'],
+            status: 'Applications Open',
+            description: 'Build and deploy real client-grade web interfaces with weekly mentor code reviews and an official QR-verified certificate.'
+          },
+          {
+            id: 'prog-2',
+            type: 'internship',
+            title: 'Applied AI & Machine Learning Internship',
+            duration: '8 Weeks',
+            mode: 'Remote • Project-Driven',
+            stack: ['Python', 'Scikit-Learn', 'Deep Learning', 'FastAPI', 'Model Eval'],
+            status: 'Applications Open',
+            description: 'Design, train, and serve end-to-end predictive ML pipelines with IEEE-style technical reporting.'
+          },
+          {
+            id: 'prog-3',
+            type: 'course',
+            title: 'Modern Frontend & Editorial UI Mastery',
+            duration: '4 Weeks',
+            mode: 'Live Cohort • Hands-On',
+            stack: ['Tailwind CSS', 'Canvas API', 'SVG Motion', 'Responsive UX'],
+            status: 'Applications Open',
+            description: 'Craft high-contrast luxury web applications and interactive visualizations without bloated frameworks.'
+          },
+          {
+            id: 'prog-4',
+            type: 'course',
+            title: 'Final-Year Research, IEEE & Viva Accelerator',
+            duration: '3 Weeks',
+            mode: 'Mentored • Fast-Track',
+            stack: ['IEEE LaTeX/Docs', 'System Design', 'UML', 'Viva Defense'],
+            status: 'Batch Full',
+            description: 'Master technical paper structuring, novelty framing, and confident panel defense for university projects.'
+          }
+        ],
+        careers: [
+          {
+            id: 'car-1',
+            title: 'Student Project Mentor',
+            type: 'Part-Time • Remote',
+            compensation: 'Project Stipend + Lead Badge',
+            description: 'Guide engineering students through Full-Stack, AI/ML, and Cloud project builds, code debugging, and review readiness.'
+          },
+          {
+            id: 'car-2',
+            title: 'Technical Documentation & IEEE Writer',
+            type: 'Flexible • Remote',
+            compensation: 'Per-Deliverable Honorarium',
+            description: 'Author crisp IEEE manuscripts, system architecture diagrams, and structured project reports with academic rigor.'
+          },
+          {
+            id: 'car-3',
+            title: 'Campus Ambassador',
+            type: 'Leadership • Hybrid',
+            compensation: 'Incentives + Verified Cert',
+            description: 'Represent GenZ Ideology at your college, coordinate workshops, and connect peers with project & internship cohorts.'
+          }
+        ],
+        certificates: [
+          {
+            id: 'GZI-2026-1001',
+            studentName: 'Aarav Krishnan',
+            category: 'Internship',
+            domain: 'Full-Stack Web & AI Systems',
+            duration: '8 Weeks (May - Jul 2026)',
+            issueDate: '2026-07-15',
+            grade: 'A+ (Distinction)',
+            note: 'For exemplary architectural execution, clean production code delivery, and leadership during the GenZ Ideology Summer Cohort.',
+            status: 'Active'
+          }
+        ],
+        inquiries: []
+      };
+
+      // ---------------- STATE MANAGEMENT ----------------
+      let appState = loadState();
+      let currentProgramFilter = 'all';
+      let currentModalCertId = null;
+      let pipelineStage = 1;
+      let pipelineAutoPlay = true;
+      let pipelineTimer = null;
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const init = deepClone(FACTORY_DEFAULTS);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+            return init;
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            settings: Object.assign(deepClone(FACTORY_DEFAULTS.settings), parsed.settings || {}),
+            services: Array.isArray(parsed.services) ? parsed.services : deepClone(FACTORY_DEFAULTS.services),
+            programs: Array.isArray(parsed.programs) ? parsed.programs : deepClone(FACTORY_DEFAULTS.programs),
+            careers: Array.isArray(parsed.careers) ? parsed.careers : deepClone(FACTORY_DEFAULTS.careers),
+            certificates: Array.isArray(parsed.certificates) ? parsed.certificates : deepClone(FACTORY_DEFAULTS.certificates),
+            inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : []
+          };
+        } catch (err) {
+          console.error('Failed to read localStorage, using defaults:', err);
+          return deepClone(FACTORY_DEFAULTS);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      function isAdminLoggedIn() {
+        return sessionStorage.getItem(SESSION_KEY) === 'true';
+      }
+
+      // ---------------- UTILITIES ----------------
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast-notification');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => {
+          el.classList.add('hidden');
+        }, 3200);
+      }
+
+      function getVerifyUrl(certId) {
+        const base = window.location.href.split('#')[0];
+        return base + '#verify=' + encodeURIComponent(certId);
+      }
+
+      function renderQrIntoElement(containerEl, text, size) {
+        if (!containerEl) return;
+        containerEl.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+          containerEl.innerHTML = '<div class="text-[10px] text-slate-600 p-2">QR Unavailable</div>';
+          return;
+        }
+        new QRCode(containerEl, {
+          text: text,
+          width: size || 96,
+          height: size || 96,
+          colorDark: '#0b1e3b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      function generateQRImagePromise(text, size) {
+        return new Promise((resolve) => {
+          const helper = document.getElementById('offscreen-qr-helper');
+          helper.innerHTML = '';
+          if (typeof QRCode === 'undefined') {
+            resolve(null);
+            return;
+          }
+          new QRCode(helper, {
+            text: text,
+            width: size,
+            height: size,
+            colorDark: '#0b1e3b',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+
+          setTimeout(() => {
+            const canvas = helper.querySelector('canvas');
+            const img = helper.querySelector('img');
+            if (canvas) {
+              const out = new Image();
+              out.onload = () => resolve(out);
+              out.onerror = () => resolve(null);
+              out.src = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+              const out = new Image();
+              out.onload = () => resolve(out);
+              out.onerror = () => resolve(null);
+              out.src = img.src;
+            } else {
+              resolve(null);
+            }
+          }, 80);
+        });
+      }
+
+      // ---------------- STARFIELD CONSTELLATION CANVAS ----------------
+      function initStarfieldCanvas() {
+        const canvas = document.getElementById('starfield-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        let nodes = [];
+        const mouse = { x: -9999, y: -9999 };
+
+        function resize() {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+          const count = Math.min(95, Math.max(40, Math.floor((width * height) / 18000)));
+          nodes = [];
+          for (let i = 0; i < count; i++) {
+            nodes.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              vx: (Math.random() - 0.5) * 0.35,
+              vy: (Math.random() - 0.5) * 0.35,
+              r: Math.random() * 1.6 + 0.7,
+              alpha: Math.random() * 0.55 + 0.35
+            });
+          }
+        }
+
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', (e) => {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', () => {
+          mouse.x = -9999;
+          mouse.y = -9999;
+        });
+
+        resize();
+
+        function animate() {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+
+            // Gentle attraction toward mouse
+            const dxm = mouse.x - n.x;
+            const dym = mouse.y - n.y;
+            const distM = Math.sqrt(dxm * dxm + dym * dym);
+            if (distM < 180 && distM > 1) {
+              n.x += (dxm / distM) * 0.18;
+              n.y += (dym / distM) * 0.18;
+            }
+
+            // Draw star node
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = i % 3 === 0 ? `rgba(56, 232, 255, ${n.alpha})` : `rgba(226, 232, 240, ${n.alpha})`;
+            ctx.fill();
+
+            // Connect nearby nodes
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const dx = n.x - m.x;
+              const dy = n.y - m.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 135) {
+                const opacity = (1 - dist / 135) * 0.22;
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = `rgba(56, 232, 255, ${opacity.toFixed(3)})`;
+                ctx.lineWidth = 0.75;
+                ctx.stroke();
+              }
+            }
+
+            // Connect to mouse pointer
+            if (distM < 170) {
+              const opacity = (1 - distM / 170) * 0.35;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(mouse.x, mouse.y);
+              ctx.strokeStyle = `rgba(56, 232, 255, ${opacity.toFixed(3)})`;
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+
+          requestAnimationFrame(animate);
+        }
+
+        animate();
+      }
+
+      // ---------------- CREATION ENGINE PIPELINE ----------------
+      function renderPipelineStage(stage) {
+        pipelineStage = stage;
+
+        // Stage Buttons Styling
+        [1, 2, 3].forEach((s) => {
+          const btn = document.getElementById('stage-btn-' + s);
+          if (!btn) return;
+          if (s === stage) {
+            btn.className = 'stage-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border transition btn-aurora border-cyanAurora';
+          } else {
+            btn.className = 'stage-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold tracking-wide border transition btn-silver-outline';
+          }
+        });
+
+        const inputCards = document.querySelectorAll('.pipeline-input-card');
+        const t1Beams = ['beam-t1-a', 'beam-t1-b', 'beam-t1-c', 'beam-t1-d', 'beam-t1-e'];
+        const t2Beams = ['beam-t2-a', 'beam-t2-b', 'beam-t2-c', 'beam-t2-d'];
+
+        const reactorLiq1 = document.getElementById('reactor-liquid-level');
+        const reactorLiq2 = document.getElementById('reactor-liquid-level-2');
+        const coreBadge = document.getElementById('core-status-badge');
+        const tier1Status = document.getElementById('tier1-status');
+        const tier3Status = document.getElementById('tier3-status');
+
+        if (stage === 1) {
+          inputCards.forEach((c) => c.classList.add('input-node-active'));
+          t1Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.9'); p.classList.add('energy-beam-active'); }
+          });
+          t2Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.22'); p.classList.remove('energy-beam-active'); }
+          });
+          reactorLiq1.style.height = '34%';
+          reactorLiq2.style.height = '26%';
+          coreBadge.textContent = 'Ingesting 5 Input Streams';
+          tier1Status.textContent = '5/5 Inputs Active';
+          tier3Status.textContent = 'Pods Primed at 25%';
+          setPodLevels([25, 25, 25, 25]);
+        } else if (stage === 2) {
+          inputCards.forEach((c) => c.classList.remove('input-node-active'));
+          t1Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.45'); p.classList.remove('energy-beam-active'); }
+          });
+          t2Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.6'); p.classList.add('energy-beam-active'); }
+          });
+          reactorLiq1.style.height = '88%';
+          reactorLiq2.style.height = '76%';
+          coreBadge.textContent = 'Synthesizing Architecture & Logic';
+          tier1Status.textContent = 'Inputs Buffered';
+          tier3Status.textContent = 'Synthesizing Outputs (62%)';
+          setPodLevels([62, 58, 65, 60]);
+        } else {
+          inputCards.forEach((c) => c.classList.remove('input-node-active'));
+          t1Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.3'); p.classList.remove('energy-beam-active'); }
+          });
+          t2Beams.forEach((id) => {
+            const p = document.getElementById(id);
+            if (p) { p.setAttribute('stroke-opacity', '0.95'); p.classList.add('energy-beam-active'); }
+          });
+          reactorLiq1.style.height = '58%';
+          reactorLiq2.style.height = '48%';
+          coreBadge.textContent = 'Deliverables Ready (100%)';
+          tier1Status.textContent = 'Cycle Complete';
+          tier3Status.textContent = 'All 4 Output Pods Filled (100%)';
+          setPodLevels([100, 100, 100, 100]);
+        }
+      }
+
+      function setPodLevels(levels) {
+        levels.forEach((val, idx) => {
+          const fill = document.getElementById('pod-fill-' + idx);
+          const pct = document.getElementById('pod-pct-' + idx);
+          const bar = document.getElementById('pod-bar-' + idx);
+          if (fill) fill.style.height = val + '%';
+          if (pct) pct.textContent = val + '%';
+          if (bar) bar.style.width = val + '%';
+        });
+      }
+
+      window.setPipelineStage = function (stage, fromUser) {
+        if (fromUser && pipelineAutoPlay) {
+          pipelineAutoPlay = false;
+          updateAutoPlayButtonUI();
+          clearInterval(pipelineTimer);
+        }
+        renderPipelineStage(stage);
+      };
+
+      function updateAutoPlayButtonUI() {
+        const label = document.getElementById('autoplay-label');
+        const dot = document.getElementById('autoplay-dot');
+        if (!label || !dot) return;
+        if (pipelineAutoPlay) {
+          label.textContent = 'Auto-Play Cycle: ON';
+          dot.classList.remove('hidden');
+        } else {
+          label.textContent = 'Auto-Play Cycle: OFF';
+          dot.classList.add('hidden');
+        }
+      }
+
+      function startPipelineTimer() {
+        clearInterval(pipelineTimer);
+        pipelineTimer = setInterval(() => {
+          if (!pipelineAutoPlay) return;
+          const next = (pipelineStage % 3) + 1;
+          renderPipelineStage(next);
+        }, 2800);
+      }
+
+      window.togglePipelineAutoPlay = function () {
+        pipelineAutoPlay = !pipelineAutoPlay;
+        updateAutoPlayButtonUI();
+        if (pipelineAutoPlay) {
+          const next = (pipelineStage % 3) + 1;
+          renderPipelineStage(next);
+          startPipelineTimer();
+        } else {
+          clearInterval(pipelineTimer);
+        }
+      };
+
+      // ---------------- RENDER PUBLIC SECTIONS ----------------
+      function renderContactBindings() {
+        const s = appState.settings;
+
+        const navComm = document.getElementById('nav-community-btn');
+        const mobComm = document.getElementById('mobile-community-btn');
+        const footComm = document.getElementById('footer-community-link');
+        [navComm, mobComm, footComm].forEach((el) => { if (el) el.href = s.communityUrl; });
+
+        const heroCall = document.getElementById('hero-call-pill');
+        const heroPhone = document.getElementById('hero-phone-text');
+        if (heroCall) heroCall.href = 'tel:' + s.phoneDisplay.replace(/\s+/g, '');
+        if (heroPhone) heroPhone.textContent = s.phoneDisplay;
+
+        const heroIg = document.getElementById('hero-ig-pill');
+        const heroIgText = document.getElementById('hero-ig-text');
+        if (heroIg) heroIg.href = s.instagramUrl;
+        if (heroIgText) heroIgText.textContent = s.instagramHandle;
+
+        const heroLi = document.getElementById('hero-li-pill');
+        if (heroLi) heroLi.href = s.linkedinUrl;
+
+        const consultDisplay = document.getElementById('consult-wa-display');
+        if (consultDisplay) consultDisplay.textContent = s.phoneDisplay;
+
+        const fWa = document.getElementById('footer-wa-link');
+        if (fWa) { fWa.href = 'https://wa.me/' + s.whatsappDigits; fWa.textContent = s.phoneDisplay; }
+        const fEmail = document.getElementById('footer-email-link');
+        if (fEmail) { fEmail.href = 'mailto:' + s.email; fEmail.textContent = s.email; }
+        const fIg = document.getElementById('footer-ig-link');
+        if (fIg) { fIg.href = s.instagramUrl; fIg.textContent = s.instagramHandle; }
+        const fLi = document.getElementById('footer-li-link');
+        if (fLi) { fLi.href = s.linkedinUrl; }
+      }
+
+      function renderServicesGrid() {
+        const grid = document.getElementById('services-grid');
+        if (!grid) return;
+        if (!appState.services.length) {
+          grid.innerHTML = '<div class="col-span-full text-center text-silverDim py-10 holo-card-static rounded-2xl">No services published yet.</div>';
+          return;
+        }
+        grid.innerHTML = appState.services.map((srv) => `
+          <article class="holo-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div class="inline-block px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/40 text-xs font-bold uppercase tracking-widest text-cyanAurora mb-4">
+                ${escapeHtml(srv.tag)}
+              </div>
+              <h3 class="text-2xl font-bold text-white mb-2.5">${escapeHtml(srv.title)}</h3>
+              <p class="text-sm sm:text-base text-silverDim leading-relaxed mb-5">${escapeHtml(srv.description)}</p>
+              <div class="flex flex-wrap gap-2">
+                ${(srv.highlights || []).map((h) => `
+                  <span class="px-3 py-1 rounded-lg bg-slateDark border border-slate-700/70 text-xs text-silverMid">&bull; ${escapeHtml(h)}</span>
+                `).join('')}
+              </div>
+            </div>
+            <div class="pt-4 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-silverDim">Free Consultation Included</span>
+              <button onclick="prefillConsultation('${escapeHtml(srv.title).replace(/'/g, "\\'")}')"
+                      class="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">
+                Consult Now
+              </button>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      window.setProgramFilter = function (filter) {
+        currentProgramFilter = filter;
+        renderProgramsGrid();
+      };
+
+      function renderProgramsGrid() {
+        ['all', 'internship', 'course'].forEach((f) => {
+          const btn = document.getElementById('filter-btn-' + f);
+          if (!btn) return;
+          if (f === currentProgramFilter) {
+            btn.className = 'program-filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-gradient-to-r from-cyanAurora to-electricBlue text-obsidian shadow-cyan-glow';
+          } else {
+            btn.className = 'program-filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-silverMid hover:text-white';
+          }
+        });
+
+        const grid = document.getElementById('programs-grid');
+        if (!grid) return;
+
+        const filtered = appState.programs.filter((p) => currentProgramFilter === 'all' || p.type === currentProgramFilter);
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full text-center text-silverDim py-10 holo-card-static rounded-2xl">No programs match this filter.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map((prog) => {
+          const isOpen = prog.status === 'Applications Open';
+          const badgeClass = isOpen
+            ? 'bg-emerald-950/70 text-emerald-300 border-emerald-400/50'
+            : 'bg-amber-950/70 text-amber-300 border-amber-400/50';
+          const typeLabel = prog.type === 'internship' ? 'Internship' : 'Industry Course';
+
+          return `
+            <article class="holo-card rounded-3xl p-6 flex flex-col justify-between gap-5">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest bg-cyanAurora/15 border border-cyanAurora/40 text-cyanAurora">
+                    ${typeLabel}
+                  </span>
+                  <span class="px-3 py-1 rounded-full text-[11px] font-bold border ${badgeClass}">
+                    ${escapeHtml(prog.status)}
+                  </span>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">${escapeHtml(prog.title)}</h3>
+                <div class="text-xs text-silverMid mb-3 flex flex-wrap gap-x-3 gap-y-1">
+                  <span>&#9201; ${escapeHtml(prog.duration)}</span>
+                  <span>&#9670; ${escapeHtml(prog.mode)}</span>
+                </div>
+                <p class="text-sm text-silverDim leading-relaxed mb-4">${escapeHtml(prog.description)}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(prog.stack || []).map((t) => `
+                    <span class="px-2.5 py-1 rounded-md bg-slateDark border border-slate-700/70 text-[11px] text-cyanAurora/90">${escapeHtml(t)}</span>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="pt-4 border-t border-slate-800">
+                <button onclick="prefillConsultation('${escapeHtml(typeLabel + ': ' + prog.title).replace(/'/g, "\\'")}')"
+                        class="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider ${isOpen ? 'btn-aurora' : 'btn-silver-outline'}">
+                  ${isOpen ? 'Instant Enroll / Apply' : 'Join Next Batch Waitlist'}
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderCareersList() {
+        const list = document.getElementById('careers-list');
+        if (!list) return;
+        if (!appState.careers.length) {
+          list.innerHTML = '<div class="holo-card-static rounded-2xl p-6 text-silverDim text-sm">No open roles at the moment. Send a general inquiry via the consultation form.</div>';
+          return;
+        }
+        list.innerHTML = appState.careers.map((car) => `
+          <div class="holo-card rounded-2xl p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-bold text-white">${escapeHtml(car.title)}</h3>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyanAurora/15 border border-cyanAurora/40 text-cyanAurora">
+                ${escapeHtml(car.type)}
+              </span>
+            </div>
+            <div class="text-xs text-silverMid font-semibold">${escapeHtml(car.compensation)}</div>
+            <p class="text-sm text-silverDim leading-relaxed">${escapeHtml(car.description)}</p>
+            <div class="pt-2">
+              <button onclick="prefillConsultation('Career Application: ${escapeHtml(car.title).replace(/'/g, "\\'")}')"
+                      class="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-silver-outline">
+                Apply for Role
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function populateConsultationDropdown() {
+        const select = document.getElementById('lead-interest');
+        if (!select) return;
+        const currentVal = select.value;
+        const options = ['Free Consultation'];
+        appState.services.forEach((s) => options.push(s.title));
+        appState.programs.forEach((p) => options.push((p.type === 'internship' ? 'Internship: ' : 'Course: ') + p.title));
+        appState.careers.forEach((c) => options.push('Career Application: ' + c.title));
+        options.push('Other / Custom Requirement');
+
+        select.innerHTML = options.map((opt) => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+        if (currentVal && options.includes(currentVal)) {
+          select.value = currentVal;
+        }
+      }
+
+      window.prefillConsultation = function (interestTitle) {
+        const select = document.getElementById('lead-interest');
+        const contactEl = document.getElementById('contact');
+        const nameInput = document.getElementById('lead-name');
+        if (select) {
+          let found = false;
+          for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === interestTitle) {
+              select.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found) {
+            const opt = document.createElement('option');
+            opt.value = interestTitle;
+            opt.textContent = interestTitle;
+            select.insertBefore(opt, select.firstChild);
+            select.value = interestTitle;
+          }
+        }
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        setTimeout(() => { if (nameInput) nameInput.focus(); }, 450);
+      };
+
+      window.handleConsultationSubmit = function (e) {
+        e.preventDefault();
+        const name = document.getElementById('lead-name').value.trim();
+        const phone = document.getElementById('lead-phone').value.trim();
+        const email = document.getElementById('lead-email').value.trim();
+        const interest = document.getElementById('lead-interest').value;
+        const message = document.getElementById('lead-message').value.trim();
+
+        const inquiry = {
+          id: 'inq-' + Date.now(),
+          name,
+          phone,
+          email: email || 'Not provided',
+          interest,
+          message,
+          timestamp: new Date().toLocaleString()
+        };
+
+        appState.inquiries.unshift(inquiry);
+        saveState();
+        renderCmsInquiries();
+
+        const banner = document.getElementById('consultation-success-banner');
+        if (banner) banner.classList.remove('hidden');
+
+        const waText = [
+          'Hello GenZ Ideology Studio,',
+          'I would like to book a consultation / inquiry:',
+          'Name: ' + name,
+          'Phone: ' + phone,
+          'Email: ' + (email || 'N/A'),
+          'Interest: ' + interest,
+          'Message: ' + message
+        ].join('\n');
+
+        const waUrl = 'https://wa.me/' + appState.settings.whatsappDigits + '?text=' + encodeURIComponent(waText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        e.target.reset();
+        showToast('Consultation saved & WhatsApp opened!');
+      };
+
+      // ---------------- CERTIFICATE VERIFICATION PORTAL ----------------
+      window.quickVerifySample = function () {
+        const input = document.getElementById('verify-cert-input');
+        if (input) {
+          input.value = 'GZI-2026-1001';
+          verifyCertificateById('GZI-2026-1001');
+        }
+      };
+
+      window.handlePublicVerifySubmit = function (e) {
+        e.preventDefault();
+        const raw = document.getElementById('verify-cert-input').value.trim().toUpperCase();
+        if (!raw) return;
+        verifyCertificateById(raw);
+      };
+
+      function verifyCertificateById(certId) {
+        const box = document.getElementById('verify-result-box');
+        if (!box) return;
+        const cleanId = certId.trim().toUpperCase();
+        const cert = appState.certificates.find((c) => c.id.toUpperCase() === cleanId);
+
+        box.classList.remove('hidden');
+
+        if (!cert) {
+          box.innerHTML = `
+            <div class="rounded-2xl p-6 bg-red-950/50 border border-red-500/50 text-center space-y-2">
+              <div class="text-xl font-bold text-red-300">&#10007; Credential Not Found</div>
+              <p class="text-sm text-red-200/80">No certificate matching ID <span class="font-bold text-white">${escapeHtml(cleanId)}</span> exists in the GenZ Ideology registry.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const isActive = cert.status === 'Active';
+        const statusBanner = isActive
+          ? `<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/80 border border-emerald-400/60 text-emerald-300 text-xs font-bold uppercase tracking-widest">&#10003; Verified Authentic Credential</div>`
+          : `<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-950/80 border border-red-400/60 text-red-300 text-xs font-bold uppercase tracking-widest">&#9888; Credential Revoked</div>`;
+
+        box.innerHTML = `
+          <div class="rounded-2xl p-6 sm:p-8 bg-slateDark/90 border ${isActive ? 'border-emerald-400/45' : 'border-red-500/50'} space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/70 pb-4">
+              <div class="space-y-2">
+                ${statusBanner}
+                <h3 class="text-2xl sm:text-3xl font-bold text-white">${escapeHtml(cert.studentName)}</h3>
+                <p class="text-sm text-cyanAurora font-semibold">${escapeHtml(cert.category)} &bull; ${escapeHtml(cert.domain)}</p>
+              </div>
+              <div class="flex flex-col items-center gap-1">
+                <div id="verify-result-qr" class="p-1.5 bg-white rounded border border-cyanAurora/60"></div>
+                <span class="text-[11px] text-silverDim">${escapeHtml(cert.id)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+              <div class="p-3 rounded-xl bg-abyss/80 border border-slate-800">
+                <div class="text-xs text-silverDim">Certificate ID</div>
+                <div class="font-bold text-white mt-0.5">${escapeHtml(cert.id)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-abyss/80 border border-slate-800">
+                <div class="text-xs text-silverDim">Status</div>
+                <div class="font-bold mt-0.5 ${isActive ? 'text-emerald-400' : 'text-red-400'}">${escapeHtml(cert.status)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-abyss/80 border border-slate-800">
+                <div class="text-xs text-silverDim">Duration</div>
+                <div class="font-bold text-white mt-0.5">${escapeHtml(cert.duration)}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-abyss/80 border border-slate-800">
+                <div class="text-xs text-silverDim">Performance Grade</div>
+                <div class="font-bold text-cyanAurora mt-0.5">${escapeHtml(cert.grade)}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="text-xs text-silverDim">Issued On: <span class="text-white font-semibold">${escapeHtml(cert.issueDate)}</span> &bull; ${escapeHtml(cert.note)}</div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="openCertViewModal('${escapeHtml(cert.id)}')" class="px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">
+                  View / Download Certificate
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const qrEl = document.getElementById('verify-result-qr');
+        renderQrIntoElement(qrEl, getVerifyUrl(cert.id), 88);
+      }
+
+      function checkVerifyHash() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/^#verify=(.+)$/i);
+        if (match && match[1]) {
+          const id = decodeURIComponent(match[1]).trim().toUpperCase();
+          const input = document.getElementById('verify-cert-input');
+          if (input) input.value = id;
+          verifyCertificateById(id);
+          const sec = document.getElementById('verify-cert');
+          if (sec) {
+            setTimeout(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+          }
+        }
+      }
+
+      // ---------------- NAVIGATION & AUTH ----------------
+      window.toggleMobileDrawer = function () {
+        document.getElementById('mobile-drawer').classList.toggle('hidden');
+      };
+      window.closeMobileDrawer = function () {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+      };
+
+      function syncAuthUI() {
+        const loggedIn = isAdminLoggedIn();
+        const banner = document.getElementById('admin-active-banner');
+        const navAdmin = document.getElementById('nav-admin-btn');
+        const navLogout = document.getElementById('nav-logout-btn');
+        const mobAdmin = document.getElementById('mobile-admin-btn');
+        const mobLogout = document.getElementById('mobile-logout-btn');
+
+        if (loggedIn) {
+          banner.classList.remove('hidden');
+          navAdmin.textContent = 'CMS Studio';
+          navLogout.classList.remove('hidden');
+          mobAdmin.textContent = 'CMS Studio';
+          mobLogout.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+          navAdmin.textContent = 'Admin Login';
+          navLogout.classList.add('hidden');
+          mobAdmin.textContent = 'Admin Login';
+          mobLogout.classList.add('hidden');
+        }
+      }
+
+      window.handleAdminNavClick = function () {
+        if (isAdminLoggedIn()) {
+          openCmsModal();
+        } else {
+          document.getElementById('login-error-msg').classList.add('hidden');
+          document.getElementById('admin-login-modal').classList.remove('hidden');
+        }
+      };
+
+      window.closeLoginModal = function () {
+        document.getElementById('admin-login-modal').classList.add('hidden');
+      };
+
+      window.autoFillAdminLogin = function () {
+        document.getElementById('login-username').value = appState.settings.adminUser;
+        document.getElementById('login-password').value = appState.settings.adminPass;
+      };
+
+      window.handleAdminLogin = function (e) {
+        e.preventDefault();
+        const u = document.getElementById('login-username').value.trim();
+        const p = document.getElementById('login-password').value;
+        if (u === appState.settings.adminUser && p === appState.settings.adminPass) {
+          sessionStorage.setItem(SESSION_KEY, 'true');
+          closeLoginModal();
+          syncAuthUI();
+          openCmsModal();
+          showToast('Welcome to GenZ Ideology CMS Studio');
+        } else {
+          document.getElementById('login-error-msg').classList.remove('hidden');
+        }
+      };
+
+      window.adminLogout = function () {
+        sessionStorage.removeItem(SESSION_KEY);
+        closeCmsModal();
+        syncAuthUI();
+        showToast('Logged out of Admin Studio');
+      };
+
+      // ---------------- ADMIN CMS MODAL & TABS ----------------
+      window.openCmsModal = function () {
+        if (!isAdminLoggedIn()) {
+          handleAdminNavClick();
+          return;
+        }
+        document.getElementById('admin-cms-modal').classList.remove('hidden');
+        renderAllCmsPanels();
+        switchCmsTab('certificates');
+      };
+
+      window.closeCmsModal = function () {
+        document.getElementById('admin-cms-modal').classList.add('hidden');
+      };
+
+      window.switchCmsTab = function (tabName) {
+        document.querySelectorAll('.cms-panel').forEach((p) => p.classList.add('hidden'));
+        const target = document.getElementById('cms-panel-' + tabName);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.cms-tab-btn').forEach((btn) => {
+          btn.className = 'cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition bg-slateDark text-silverMid border border-slate-700/70 hover:text-white';
+        });
+        const activeBtn = document.getElementById('cms-tab-btn-' + tabName);
+        if (activeBtn) {
+          activeBtn.className = 'cms-tab-btn px-3.5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition btn-aurora border border-cyanAurora';
+        }
+      };
+
+      function renderAllCmsPanels() {
+        initNextCertificateDefaults();
+        renderCmsCertificates();
+        renderCmsPrograms('internship');
+        renderCmsPrograms('course');
+        renderCmsServices();
+        renderCmsCareers();
+        renderCmsInquiries();
+        populateSettingsForm();
+      }
+
+      // ---------------- CERTIFICATE ISSUANCE & MANAGEMENT ----------------
+      function getNextCertificateId() {
+        const year = new Date().getFullYear();
+        let maxSeq = 1000;
+        const prefix = 'GZI-' + year + '-';
+        appState.certificates.forEach((c) => {
+          if (c.id.startsWith(prefix)) {
+            const num = parseInt(c.id.slice(prefix.length), 10);
+            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+          }
+        });
+        return prefix + (maxSeq + 1);
+      }
+
+      function initNextCertificateDefaults() {
+        const nextId = getNextCertificateId();
+        const badge = document.getElementById('next-cert-id-preview');
+        if (badge) badge.textContent = 'Next ID: ' + nextId;
+        const dateEl = document.getElementById('cert-issue-date');
+        if (dateEl && !dateEl.value) {
+          dateEl.value = new Date().toISOString().split('T')[0];
+        }
+        updateLiveCertPreview();
+      }
+
+      window.updateLiveCertPreview = function () {
+        const nextId = getNextCertificateId();
+        const name = document.getElementById('cert-student-name').value.trim() || 'Student Full Name';
+        const cat = document.getElementById('cert-category').value || 'Internship';
+        const domain = document.getElementById('cert-domain').value.trim() || 'Domain / Track';
+        const duration = document.getElementById('cert-duration').value.trim() || 'Duration';
+        const grade = document.getElementById('cert-grade').value.trim() || 'A+ (Distinction)';
+
+        document.getElementById('next-cert-id-preview').textContent = 'Next ID: ' + nextId;
+        document.getElementById('draft-cert-id').textContent = nextId;
+        document.getElementById('draft-cert-cat').textContent = cat;
+        document.getElementById('draft-cert-name').textContent = name;
+        document.getElementById('draft-cert-domain').textContent = domain;
+        document.getElementById('draft-cert-duration').textContent = duration;
+        document.getElementById('draft-cert-grade').textContent = grade;
+        document.getElementById('draft-cert-verify-id').textContent = nextId;
+
+        renderQrIntoElement(document.getElementById('draft-qr-container'), getVerifyUrl(nextId), 72);
+      };
+
+      window.handleIssueCertificate = function (e) {
+        e.preventDefault();
+        const id = getNextCertificateId();
+        const cert = {
+          id,
+          studentName: document.getElementById('cert-student-name').value.trim(),
+          category: document.getElementById('cert-category').value,
+          domain: document.getElementById('cert-domain').value.trim(),
+          duration: document.getElementById('cert-duration').value.trim(),
+          issueDate: document.getElementById('cert-issue-date').value,
+          grade: document.getElementById('cert-grade').value.trim(),
+          note: document.getElementById('cert-note').value.trim(),
+          status: 'Active'
+        };
+
+        appState.certificates.unshift(cert);
+        saveState();
+        e.target.reset();
+        document.getElementById('cert-grade').value = 'A+ (Distinction)';
+        document.getElementById('cert-note').value = 'For exemplary dedication, architectural rigor, and successful delivery of verified engineering milestones under GenZ Ideology.';
+        initNextCertificateDefaults();
+        renderCmsCertificates();
+        showToast('Certificate ' + id + ' issued successfully!');
+      };
+
+      function renderCmsCertificates() {
+        const list = document.getElementById('cms-certificates-list');
+        if (!list) return;
+        if (!appState.certificates.length) {
+          list.innerHTML = '<div class="text-sm text-silverDim p-4 rounded-xl bg-slateDark/60 border border-slate-800">No certificates issued yet.</div>';
+          return;
+        }
+        list.innerHTML = appState.certificates.map((c) => {
+          const isActive = c.status === 'Active';
+          return `
+            <div class="holo-card-static rounded-2xl p-4 border border-slate-700/70 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-cyanAurora text-sm">${escapeHtml(c.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isActive ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' : 'bg-red-950 text-red-300 border border-red-500/40'}">${escapeHtml(c.status)}</span>
+                  <span class="text-xs text-silverDim">&bull; ${escapeHtml(c.category)}</span>
+                </div>
+                <div class="text-base font-bold text-white">${escapeHtml(c.studentName)} &mdash; <span class="text-silverMid font-normal">${escapeHtml(c.domain)}</span></div>
+                <div class="text-xs text-silverDim">Issued: ${escapeHtml(c.issueDate)} &bull; Duration: ${escapeHtml(c.duration)} &bull; Grade: ${escapeHtml(c.grade)}</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openCertViewModal('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-silver-outline">View</button>
+                <button onclick="downloadCertificatePNGById('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora">Download PNG</button>
+                <button onclick="printCertificateById('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-600 text-silverMid hover:text-white">Print / PDF</button>
+                <button onclick="copyVerifyUrl('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15">Copy URL</button>
+                <button onclick="toggleCertificateStatus('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${isActive ? 'border-amber-500/50 text-amber-300 hover:bg-amber-950/60' : 'border-emerald-500/50 text-emerald-300 hover:bg-emerald-950/60'}">
+                  ${isActive ? 'Revoke' : 'Activate'}
+                </button>
+                <button onclick="deleteCertificate('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900/60 border border-red-500/50 text-red-200 hover:bg-red-700">Delete</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.toggleCertificateStatus = function (id) {
+        const cert = appState.certificates.find((c) => c.id === id);
+        if (!cert) return;
+        cert.status = cert.status === 'Active' ? 'Revoked' : 'Active';
+        saveState();
+        renderCmsCertificates();
+        const curInput = document.getElementById('verify-cert-input');
+        if (curInput && curInput.value.trim().toUpperCase() === id.toUpperCase()) {
+          verifyCertificateById(id);
+        }
+        showToast(id + ' marked as ' + cert.status);
+      };
+
+      window.deleteCertificate = function (id) {
+        appState.certificates = appState.certificates.filter((c) => c.id !== id);
+        saveState();
+        initNextCertificateDefaults();
+        renderCmsCertificates();
+        showToast('Certificate ' + id + ' deleted');
+      };
+
+      window.copyVerifyUrl = function (id) {
+        const url = getVerifyUrl(id);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Verify URL copied!')).catch(() => showToast(url));
+        } else {
+          showToast(url);
+        }
+      };
+
+      // ---------------- CERTIFICATE VIEW, PRINT & 1600x1100 PNG EXPORT ----------------
+      window.openCertViewModal = function (id) {
+        const cert = appState.certificates.find((c) => c.id === id);
+        if (!cert) return;
+        currentModalCertId = id;
+
+        document.getElementById('modal-cert-id-title').textContent = cert.id;
+        document.getElementById('view-cert-id').textContent = cert.id;
+        document.getElementById('view-cert-category').textContent = cert.category;
+        document.getElementById('view-cert-student').textContent = cert.studentName;
+        document.getElementById('view-cert-domain').textContent = cert.domain;
+        document.getElementById('view-cert-duration').textContent = cert.duration;
+        document.getElementById('view-cert-grade').textContent = cert.grade;
+        document.getElementById('view-cert-note').textContent = cert.note;
+        document.getElementById('view-cert-date').textContent = cert.issueDate;
+        document.getElementById('view-cert-verify-url').textContent = '#verify=' + cert.id;
+
+        const pill = document.getElementById('view-cert-status-pill');
+        const stamp = document.getElementById('modal-cert-revoked-stamp');
+        if (cert.status === 'Active') {
+          pill.textContent = 'Active';
+          pill.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-400';
+          stamp.classList.add('hidden');
+        } else {
+          pill.textContent = 'Revoked';
+          pill.className = 'inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-red-100 text-red-800 border border-red-400';
+          stamp.classList.remove('hidden');
+        }
+
+        renderQrIntoElement(document.getElementById('modal-cert-qr'), getVerifyUrl(cert.id), 94);
+        document.getElementById('certificate-view-modal').classList.remove('hidden');
+      };
+
+      window.closeCertViewModal = function () {
+        document.getElementById('certificate-view-modal').classList.add('hidden');
+      };
+
+      window.copyVerifyLinkFromModal = function () {
+        if (currentModalCertId) copyVerifyUrl(currentModalCertId);
+      };
+
+      window.printCertificateById = function (id) {
+        openCertViewModal(id);
+        setTimeout(() => printCurrentCertificate(), 200);
+      };
+
+      window.printCurrentCertificate = function () {
+        const paper = document.getElementById('modal-cert-paper');
+        const printSheet = document.getElementById('print-certificate-sheet');
+        if (!paper || !printSheet) return;
+        printSheet.innerHTML = '';
+        const clone = paper.cloneNode(true);
+        clone.style.maxWidth = '100%';
+        clone.style.width = '100%';
+        printSheet.appendChild(clone);
+        window.print();
+      };
+
+      window.downloadCurrentCertificatePNG = function () {
+        if (currentModalCertId) downloadCertificatePNGById(currentModalCertId);
+      };
+
+      function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const words = String(text).split(/\s+/);
+        let line = '';
+        let curY = y;
+        for (let n = 0; n < words.length; n++) {
+          const testLine = line + words[n] + ' ';
+          const metrics = ctx.measureText(testLine);
+          if (metrics.width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, curY);
+            line = words[n] + ' ';
+            curY += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line.trim()) ctx.fillText(line.trim(), x, curY);
+        return curY;
+      }
+
+      function drawGzLogoOnCanvas(ctx, cx, cy, radius) {
+        ctx.save();
+        // Outer navy medallion
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b1e3b';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.stroke();
+
+        // Cyan orbital ellipse
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.4);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.04, radius * 0.42, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Silver G + Electric Blue Z monogram inside medallion
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${Math.round(radius * 0.92)}px "Times New Roman", Times, Georgia, serif`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText('G', cx - radius * 0.23, cy + 2);
+
+        const zGrad = ctx.createLinearGradient(cx, cy - radius * 0.4, cx + radius * 0.5, cy + radius * 0.4);
+        zGrad.addColorStop(0, '#38e8ff');
+        zGrad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = zGrad;
+        ctx.fillText('Z', cx + radius * 0.25, cy + 2);
+
+        // 4-point star sparkle top-right
+        const sx = cx + radius * 0.65;
+        const sy = cy - radius * 0.65;
+        const sr = radius * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - sr);
+        ctx.lineTo(sx + sr * 0.28, sy - sr * 0.28);
+        ctx.lineTo(sx + sr, sy);
+        ctx.lineTo(sx + sr * 0.28, sy + sr * 0.28);
+        ctx.lineTo(sx, sy + sr);
+        ctx.lineTo(sx - sr * 0.28, sy + sr * 0.28);
+        ctx.lineTo(sx - sr, sy);
+        ctx.lineTo(sx - sr * 0.28, sy - sr * 0.28);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      window.downloadCertificatePNGById = async function (id) {
+        const cert = appState.certificates.find((c) => c.id === id);
+        if (!cert) return;
+
+        showToast('Rendering 1600×1100 High-Res Certificate...');
+        const W = 1600;
+        const H = 1100;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Crisp White Background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle Center Watermark Emblem
+        ctx.save();
+        ctx.globalAlpha = 0.045;
+        drawGzLogoOnCanvas(ctx, W / 2, H / 2 + 20, 230);
+        ctx.restore();
+
+        // Deep Navy Outer Border
+        ctx.strokeStyle = '#0b1e3b';
+        ctx.lineWidth = 22;
+        ctx.strokeRect(30, 30, W - 60, H - 60);
+
+        // Royal Blue Inner Double Borders
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(56, 56, W - 112, H - 112);
+
+        ctx.strokeStyle = 'rgba(29, 78, 216, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(70, 70, W - 140, H - 140);
+
+        // Corner Accents
+        const corners = [
+          [70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]
+        ];
+        ctx.fillStyle = '#0b1e3b';
+        corners.forEach(([cx, cy]) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Header Logo & Brand Title
+        drawGzLogoOnCanvas(ctx, 185, 168, 56);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0b1e3b';
+        ctx.font = 'bold 42px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('GENZ IDEOLOGY', 265, 162);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 19px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('FROM CONVERSATION TO CREATION  |  FROM IDEAS TO INNOVATION', 265, 196);
+
+        // Top-Right Credential ID & Status
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('CREDENTIAL ID', W - 120, 142);
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 30px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText(cert.id, W - 120, 178);
+
+        ctx.fillStyle = cert.status === 'Active' ? '#047857' : '#b91c1c';
+        ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('STATUS: ' + cert.status.toUpperCase(), W - 120, 206);
+
+        // Horizontal Header Rule
+        ctx.strokeStyle = 'rgba(11, 30, 59, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, 248);
+        ctx.lineTo(W - 120, 248);
+        ctx.stroke();
+
+        // Main Certificate Body
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 26px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('OFFICIAL CERTIFICATE OF ' + cert.category.toUpperCase(), W / 2, 325);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 26px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('This credential is proudly conferred upon', W / 2, 385);
+
+        // Student Name
+        ctx.fillStyle = '#0b1e3b';
+        ctx.font = 'bold 74px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText(cert.studentName, W / 2, 478);
+
+        // Name Underline
+        const nameWidth = Math.min(920, Math.max(460, ctx.measureText(cert.studentName).width + 80));
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - nameWidth / 2, 502);
+        ctx.lineTo(W / 2 + nameWidth / 2, 502);
+        ctx.stroke();
+
+        // Program & Grade Summary
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '28px "Times New Roman", Times, Georgia, serif';
+        const bodySummary = `for successfully completing the ${cert.domain} (${cert.duration}) with performance grade ${cert.grade}.`;
+        const lastY = wrapCanvasText(ctx, bodySummary, W / 2, 566, 1180, 40);
+
+        // Citation Note
+        ctx.fillStyle = '#475569';
+        ctx.font = 'italic 23px "Times New Roman", Times, Georgia, serif';
+        wrapCanvasText(ctx, cert.note, W / 2, lastY + 56, 1120, 34);
+
+        // Footer Divider
+        ctx.strokeStyle = 'rgba(11, 30, 59, 0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, 815);
+        ctx.lineTo(W - 120, 815);
+        ctx.stroke();
+
+        // Left Footer: Issue Date & Verify URL
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('DATE OF ISSUE', 125, 868);
+
+        ctx.fillStyle = '#0b1e3b';
+        ctx.font = 'bold 28px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText(cert.issueDate, 125, 906);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '18px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('Verify Online: #verify=' + cert.id, 125, 952);
+        ctx.fillText(appState.settings.email + '  •  ' + appState.settings.phoneDisplay, 125, 982);
+
+        // Center Footer: Signatory
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0b1e3b';
+        ctx.font = 'italic bold 36px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('GenZ Ideology', W / 2, 912);
+
+        ctx.strokeStyle = '#0b1e3b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 165, 928);
+        ctx.lineTo(W / 2 + 165, 928);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('AUTHORIZED SIGNATORY', W / 2, 956);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '16px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('Director & Credential Verification Board', W / 2, 982);
+
+        // Right Footer: Scannable QR Code
+        const qrImg = await generateQRImagePromise(getVerifyUrl(cert.id), 156);
+        const qrX = W - 285;
+        const qrY = 838;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(qrX - 8, qrY - 8, 166, 166);
+        ctx.strokeStyle = '#0b1e3b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(qrX - 8, qrY - 8, 166, 166);
+        if (qrImg) {
+          ctx.drawImage(qrImg, qrX, qrY, 150, 150);
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+        ctx.fillText('SCAN TO VERIFY', qrX + 75, qrY + 180);
+
+        // Revoked Stamp if Revoked
+        if (cert.status !== 'Active') {
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate(-0.22);
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.85)';
+          ctx.lineWidth = 14;
+          ctx.strokeRect(-260, -70, 520, 140);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
+          ctx.font = 'bold 88px "Times New Roman", Times, Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('REVOKED', 0, 0);
+          ctx.restore();
+        }
+
+        const link = document.createElement('a');
+        link.download = `GenZ-Ideology-${cert.id}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('High-Res PNG downloaded!');
+      };
+
+      // ---------------- CMS: PROGRAMS (INTERNSHIPS & COURSES) ----------------
+      window.handleAddProgram = function (e, type) {
+        e.preventDefault();
+        const p = type === 'internship' ? 'intern' : 'course';
+        const title = document.getElementById(p + '-title').value.trim();
+        const duration = document.getElementById(p + '-duration').value.trim();
+        const mode = document.getElementById(p + '-mode').value.trim();
+        const stackRaw = document.getElementById(p + '-stack').value;
+        const status = document.getElementById(p + '-status').value;
+        const description = document.getElementById(p + '-desc').value.trim();
+
+        const stack = stackRaw.split(',').map((s) => s.trim()).filter(Boolean);
+        appState.programs.unshift({
+          id: 'prog-' + Date.now(),
+          type,
+          title,
+          duration,
+          mode,
+          stack,
+          status,
+          description
+        });
+
+        saveState();
+        e.target.reset();
+        renderProgramsGrid();
+        populateConsultationDropdown();
+        renderCmsPrograms(type);
+        showToast((type === 'internship' ? 'Internship' : 'Course') + ' published!');
+      };
+
+      function renderCmsPrograms(type) {
+        const list = document.getElementById(type === 'internship' ? 'cms-internships-list' : 'cms-courses-list');
+        if (!list) return;
+        const items = appState.programs.filter((p) => p.type === type);
+        if (!items.length) {
+          list.innerHTML = '<div class="text-sm text-silverDim p-4 rounded-xl bg-slateDark/60 border border-slate-800">No items published.</div>';
+          return;
+        }
+        list.innerHTML = items.map((p) => {
+          const isOpen = p.status === 'Applications Open';
+          return `
+            <div class="holo-card-static rounded-2xl p-4 border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white">${escapeHtml(p.title)}</div>
+                <div class="text-xs text-silverDim">${escapeHtml(p.duration)} &bull; ${escapeHtml(p.mode)} &bull; <span class="${isOpen ? 'text-emerald-400' : 'text-amber-400'} font-semibold">${escapeHtml(p.status)}</span></div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="toggleProgramStatus('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15">
+                  Toggle Open/Full
+                </button>
+                <button onclick="deleteProgram('${escapeHtml(p.id)}', '${type}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900/60 border border-red-500/50 text-red-200 hover:bg-red-700">
+                  Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.toggleProgramStatus = function (id) {
+        const item = appState.programs.find((p) => p.id === id);
+        if (!item) return;
+        item.status = item.status === 'Applications Open' ? 'Batch Full' : 'Applications Open';
+        saveState();
+        renderProgramsGrid();
+        renderCmsPrograms(item.type);
+        showToast('Status updated to ' + item.status);
+      };
+
+      window.deleteProgram = function (id, type) {
+        appState.programs = appState.programs.filter((p) => p.id !== id);
+        saveState();
+        renderProgramsGrid();
+        populateConsultationDropdown();
+        renderCmsPrograms(type);
+        showToast('Program removed');
+      };
+
+      // ---------------- CMS: SERVICES ----------------
+      window.handleAddService = function (e) {
+        e.preventDefault();
+        const title = document.getElementById('service-title').value.trim();
+        const tag = document.getElementById('service-tag').value.trim();
+        const highlights = document.getElementById('service-highlights').value.split(',').map((s) => s.trim()).filter(Boolean);
+        const description = document.getElementById('service-desc').value.trim();
+
+        appState.services.unshift({
+          id: 'srv-' + Date.now(),
+          tag,
+          title,
+          description,
+          highlights
+        });
+        saveState();
+        e.target.reset();
+        renderServicesGrid();
+        populateConsultationDropdown();
+        renderCmsServices();
+        showToast('Service added!');
+      };
+
+      function renderCmsServices() {
+        const list = document.getElementById('cms-services-list');
+        if (!list) return;
+        list.innerHTML = appState.services.map((s) => `
+          <div class="holo-card-static rounded-2xl p-4 border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-cyanAurora uppercase font-bold">${escapeHtml(s.tag)}</div>
+              <div class="font-bold text-white">${escapeHtml(s.title)}</div>
+            </div>
+            <button onclick="deleteService('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900/60 border border-red-500/50 text-red-200 hover:bg-red-700 self-start sm:self-center">
+              Delete
+            </button>
+          </div>
+        `).join('') || '<div class="text-sm text-silverDim">No services listed.</div>';
+      }
+
+      window.deleteService = function (id) {
+        appState.services = appState.services.filter((s) => s.id !== id);
+        saveState();
+        renderServicesGrid();
+        populateConsultationDropdown();
+        renderCmsServices();
+        showToast('Service deleted');
+      };
+
+      // ---------------- CMS: CAREERS ----------------
+      window.handleAddCareer = function (e) {
+        e.preventDefault();
+        appState.careers.unshift({
+          id: 'car-' + Date.now(),
+          title: document.getElementById('career-title').value.trim(),
+          type: document.getElementById('career-type').value.trim(),
+          compensation: document.getElementById('career-comp').value.trim(),
+          description: document.getElementById('career-desc').value.trim()
+        });
+        saveState();
+        e.target.reset();
+        renderCareersList();
+        populateConsultationDropdown();
+        renderCmsCareers();
+        showToast('Career role published!');
+      };
+
+      function renderCmsCareers() {
+        const list = document.getElementById('cms-careers-list');
+        if (!list) return;
+        list.innerHTML = appState.careers.map((c) => `
+          <div class="holo-card-static rounded-2xl p-4 border border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-white">${escapeHtml(c.title)}</div>
+              <div class="text-xs text-silverDim">${escapeHtml(c.type)} &bull; ${escapeHtml(c.compensation)}</div>
+            </div>
+            <button onclick="deleteCareer('${escapeHtml(c.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-900/60 border border-red-500/50 text-red-200 hover:bg-red-700 self-start sm:self-center">
+              Delete
+            </button>
+          </div>
+        `).join('') || '<div class="text-sm text-silverDim">No open roles published.</div>';
+      }
+
+      window.deleteCareer = function (id) {
+        appState.careers = appState.careers.filter((c) => c.id !== id);
+        saveState();
+        renderCareersList();
+        populateConsultationDropdown();
+        renderCmsCareers();
+        showToast('Career role deleted');
+      };
+
+      // ---------------- CMS: INQUIRIES ----------------
+      function renderCmsInquiries() {
+        const badge = document.getElementById('inquiry-count-badge');
+        if (badge) badge.textContent = appState.inquiries.length;
+
+        const list = document.getElementById('cms-inquiries-list');
+        if (!list) return;
+        if (!appState.inquiries.length) {
+          list.innerHTML = '<div class="text-sm text-silverDim p-5 rounded-xl bg-slateDark/60 border border-slate-800">No consultation inquiries yet.</div>';
+          return;
+        }
+        list.innerHTML = appState.inquiries.map((inq) => `
+          <div class="holo-card-static rounded-2xl p-4 border border-slate-700/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-white text-base">${escapeHtml(inq.name)}</span>
+                <span class="text-xs text-cyanAurora ml-2 font-semibold">${escapeHtml(inq.interest)}</span>
+              </div>
+              <span class="text-xs text-silverDim">${escapeHtml(inq.timestamp)}</span>
+            </div>
+            <div class="text-xs text-silverMid">Phone: <span class="text-white">${escapeHtml(inq.phone)}</span> &bull; Email: <span class="text-white">${escapeHtml(inq.email)}</span></div>
+            <p class="text-sm text-silverDim bg-abyss/80 p-3 rounded-xl border border-slate-800">${escapeHtml(inq.message)}</p>
+          </div>
+        `).join('');
+      }
+
+      window.clearAllInquiries = function () {
+        appState.inquiries = [];
+        saveState();
+        renderCmsInquiries();
+        showToast('Inquiry inbox cleared');
+      };
+
+      // ---------------- CMS: CONTACT & PASSWORD SETTINGS ----------------
+      function populateSettingsForm() {
+        const s = appState.settings;
+        document.getElementById('set-phone').value = s.phoneDisplay;
+        document.getElementById('set-wa-digits').value = s.whatsappDigits;
+        document.getElementById('set-email').value = s.email;
+        document.getElementById('set-ig-handle').value = s.instagramHandle;
+        document.getElementById('set-ig-url').value = s.instagramUrl;
+        document.getElementById('set-li-url').value = s.linkedinUrl;
+        document.getElementById('set-community-url').value = s.communityUrl;
+        document.getElementById('set-admin-user').value = s.adminUser;
+        document.getElementById('set-admin-pass').value = s.adminPass;
+      }
+
+      window.handleSaveSettings = function (e) {
+        e.preventDefault();
+        appState.settings = {
+          phoneDisplay: document.getElementById('set-phone').value.trim(),
+          whatsappDigits: document.getElementById('set-wa-digits').value.trim().replace(/\D/g, ''),
+          email: document.getElementById('set-email').value.trim(),
+          instagramHandle: document.getElementById('set-ig-handle').value.trim(),
+          instagramUrl: document.getElementById('set-ig-url').value.trim(),
+          linkedinUrl: document.getElementById('set-li-url').value.trim(),
+          communityUrl: document.getElementById('set-community-url').value.trim(),
+          adminUser: document.getElementById('set-admin-user').value.trim(),
+          adminPass: document.getElementById('set-admin-pass').value
+        };
+        saveState();
+        renderContactBindings();
+        showToast('Contact links & Admin credentials updated!');
+      };
+
+      window.resetFactoryDefaults = function () {
+        if (!confirm('Reset all services, courses, internships, careers, certificates, inquiries, and settings back to factory defaults?')) {
+          return;
+        }
+        appState = deepClone(FACTORY_DEFAULTS);
+        saveState();
+        renderContactBindings();
+        renderServicesGrid();
+        renderProgramsGrid();
+        renderCareersList();
+        populateConsultationDropdown();
+        renderAllCmsPanels();
+        showToast('Factory defaults restored!');
+      };
+
+      // ---------------- BOOTSTRAP ----------------
+      document.addEventListener('DOMContentLoaded', () => {
+        initStarfieldCanvas();
+        renderContactBindings();
+        renderServicesGrid();
+        renderProgramsGrid();
+        renderCareersList();
+        populateConsultationDropdown();
+        syncAuthUI();
+
+        // Start Creation Engine in Stage 1 with Auto-Play Cycle
+        renderPipelineStage(1);
+        updateAutoPlayButtonUI();
+        startPipelineTimer();
+
+        // Check #verify=<ID> on initial load & hash changes
+        checkVerifyHash();
+        window.addEventListener('hashchange', checkVerifyHash);
+      });
+    })();
+  </script>
+</body>
+</html>

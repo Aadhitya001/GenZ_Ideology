@@ -1,0 +1,335 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { apiRequest, getToken, setToken } from './utils/api';
+import StarfieldCanvas from './components/StarfieldCanvas';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import CreationEngine from './components/CreationEngine';
+import ServicesSection from './components/ServicesSection';
+import ProgramsSection from './components/ProgramsSection';
+import VerifyCertSection from './components/VerifyCertSection';
+import CareersAndContactSection from './components/CareersAndContactSection';
+import CertificateModal from './components/CertificateModal';
+import PaymentCheckoutModal from './components/PaymentCheckoutModal';
+import StudentPortalModal from './components/StudentPortalModal';
+import AdminLoginModal from './components/AdminLoginModal';
+import AdminCmsModal from './components/AdminCmsModal';
+import GzLogo from './components/GzLogo';
+
+const ENROLLMENTS_KEY = 'genz_ideology_unlocked_enrollments_v1';
+
+const FALLBACK_SETTINGS = {
+  phoneDisplay: '+91 90435 77343',
+  whatsappDigits: '919043577343',
+  email: 'genzideology786@gmail.com',
+  instagramHandle: '@genz_ideology_',
+  instagramUrl: 'https://www.instagram.com/genz_ideology_/',
+  linkedinUrl: 'https://www.linkedin.com/company/genz-ideology/',
+  communityUrl: 'https://chat.whatsapp.com/LCQTBr852j1JpjtyvFbocA?s=sw&p=a&iam=2'
+};
+
+export default function App() {
+  const [settings, setSettings] = useState(FALLBACK_SETTINGS);
+  const [upiId, setUpiId] = useState('9043577343@ybl');
+  const [services, setServices] = useState([]);
+  const [programs, setPrograms] = useState([]);
+  const [careers, setCareers] = useState([]);
+  const [apiError, setApiError] = useState('');
+
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [cmsOpen, setCmsOpen] = useState(false);
+  const [activeCertModal, setActiveCertModal] = useState(null);
+  const [checkoutProgram, setCheckoutProgram] = useState(null);
+  const [portalOpen, setPortalOpen] = useState(false);
+  const [enrollments, setEnrollments] = useState(() => {
+    try {
+      const raw = localStorage.getItem(ENROLLMENTS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [selectedInterest, setSelectedInterest] = useState('Free Consultation');
+  const [toast, setToast] = useState('');
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(''), 3400);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const updateEnrollmentsState = useCallback((nextList) => {
+    setEnrollments(nextList);
+    try {
+      localStorage.setItem(ENROLLMENTS_KEY, JSON.stringify(nextList));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, []);
+
+  const fetchBootstrap = useCallback(async () => {
+    try {
+      const data = await apiRequest('/api/bootstrap');
+      if (data.settings) setSettings(data.settings);
+      if (data.upiId) setUpiId(data.upiId);
+      setServices(data.services || []);
+      setPrograms(data.programs || []);
+      setCareers(data.careers || []);
+      setApiError('');
+    } catch (err) {
+      setApiError(err.message || 'Unable to connect to Express API.');
+    }
+  }, []);
+
+  const navigateToSection = useCallback((hash) => {
+    const cleanHash = hash.startsWith('#') ? hash : `#${hash}`;
+    const targetId = cleanHash.slice(1);
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.location.hash !== cleanHash) {
+        window.history.replaceState(null, '', cleanHash);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchBootstrap().then(() => {
+      const hash = window.location.hash || '';
+      if (hash && !hash.startsWith('#verify=')) {
+        setTimeout(() => {
+          const el = document.getElementById(hash.slice(1));
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 180);
+      }
+    });
+    if (getToken()) {
+      apiRequest('/api/auth/me')
+        .then(() => setIsAdmin(true))
+        .catch(() => {
+          setToken('');
+          setIsAdmin(false);
+        });
+    }
+  }, [fetchBootstrap]);
+
+  const handleBookConsultation = (interestTitle) => {
+    setSelectedInterest(interestTitle);
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const handleOpenAdmin = () => {
+    if (isAdmin) {
+      setCmsOpen(true);
+    } else {
+      setLoginOpen(true);
+    }
+  };
+
+  const handleLogout = () => {
+    setToken('');
+    setIsAdmin(false);
+    setCmsOpen(false);
+    showToast('Logged out of Admin Studio');
+  };
+
+  const handleProgramUnlocked = (enrollment) => {
+    setCheckoutProgram(null);
+    const merged = [enrollment, ...enrollments.filter((e) => e._id !== enrollment._id)];
+    updateEnrollmentsState(merged);
+    setPortalOpen(true);
+  };
+
+  const unlockedProgramIds = enrollments.filter((e) => e.unlocked).map((e) => String(e.programId));
+
+  return (
+    <div className="relative min-h-screen bg-obsidian text-slate-200">
+      <StarfieldCanvas />
+
+      <div className="aurora-orb w-[520px] h-[520px] -top-40 -left-40 bg-electricBlue/15 no-print" />
+      <div className="aurora-orb w-[460px] h-[460px] top-1/3 -right-40 bg-cyanAurora/10 no-print" />
+
+      <Navbar
+        settings={settings}
+        isAdmin={isAdmin}
+        unlockedCount={enrollments.length}
+        onOpenPortal={() => setPortalOpen(true)}
+        onOpenAdmin={handleOpenAdmin}
+        onLogout={handleLogout}
+        onNavigateSection={navigateToSection}
+      />
+
+      {apiError && (
+        <div className="relative z-30 max-w-4xl mx-auto mt-4 px-4 no-print">
+          <div className="rounded-xl bg-amber-950/70 border border-amber-400/60 px-4 py-3 text-xs sm:text-sm text-amber-200 flex items-center justify-between gap-3">
+            <span>Backend connection notice: {apiError}. Ensure the Express server (`npm run dev`) is running.</span>
+            <button onClick={fetchBootstrap} className="px-3 py-1 rounded bg-amber-400 text-obsidian font-bold shrink-0">
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main className="relative z-10 no-print">
+        <Hero
+          settings={settings}
+          onBookConsultation={handleBookConsultation}
+          onNavigateSection={navigateToSection}
+        />
+        <div className="luxury-divider max-w-6xl mx-auto" />
+        <CreationEngine />
+        <div className="luxury-divider max-w-6xl mx-auto" />
+        <ServicesSection services={services} onConsult={handleBookConsultation} />
+        <div className="luxury-divider max-w-6xl mx-auto" />
+        <ProgramsSection
+          programs={programs}
+          unlockedProgramIds={unlockedProgramIds}
+          onPayAndUnlock={setCheckoutProgram}
+          onJoinWaitlist={handleBookConsultation}
+          onOpenPortal={() => setPortalOpen(true)}
+        />
+        <div className="luxury-divider max-w-6xl mx-auto" />
+        <VerifyCertSection onViewCertificate={setActiveCertModal} />
+        <div className="luxury-divider max-w-6xl mx-auto" />
+        <CareersAndContactSection
+          careers={careers}
+          services={services}
+          programs={programs}
+          settings={settings}
+          selectedInterest={selectedInterest}
+          onSelectInterest={setSelectedInterest}
+          onToast={showToast}
+        />
+      </main>
+
+      <footer className="relative z-10 border-t border-slate-800/80 bg-abyss/90 mt-12 no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                <GzLogo className="w-9 h-9" />
+                <div>
+                  <h3 className="text-lg font-bold silver-foil-text">GenZ Ideology</h3>
+                  <p className="text-xs text-cyanAurora">From Conversation to Creation</p>
+                </div>
+              </div>
+              <p className="text-xs sm:text-sm text-silverDim leading-relaxed">
+                From Ideas to Innovation. Engineering student projects, modern custom websites, IEEE documentation, and verified career credentials.
+              </p>
+            </div>
+
+            <div className="space-y-2 text-sm">
+              <h4 className="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold mb-3">Official Channels</h4>
+              <p className="text-silverMid">
+                Phone / WhatsApp:{' '}
+                <a href={`https://wa.me/${settings.whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
+                  {settings.phoneDisplay}
+                </a>
+              </p>
+              <p className="text-silverMid">
+                Email:{' '}
+                <a href={`mailto:${settings.email}`} className="text-white hover:text-cyanAurora underline">
+                  {settings.email}
+                </a>
+              </p>
+              <p className="text-silverMid">
+                Instagram:{' '}
+                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
+                  {settings.instagramHandle}
+                </a>
+              </p>
+              <p className="text-silverMid">
+                LinkedIn:{' '}
+                <a href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
+                  GenZ Ideology
+                </a>
+              </p>
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <h4 className="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold">Community &amp; Portal</h4>
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href={settings.communityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider btn-silver-outline"
+                >
+                  WhatsApp Community
+                </a>
+                <button
+                  onClick={() => setPortalOpen(true)}
+                  className="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/10 transition"
+                >
+                  Student Portal
+                </button>
+              </div>
+              <p className="text-xs text-silverDim pt-2">&copy; 2026 GenZ Ideology. All Rights Reserved.</p>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <PaymentCheckoutModal
+        program={checkoutProgram}
+        upiId={upiId}
+        onClose={() => setCheckoutProgram(null)}
+        onUnlocked={handleProgramUnlocked}
+        onToast={showToast}
+      />
+
+      <StudentPortalModal
+        isOpen={portalOpen}
+        onClose={() => setPortalOpen(false)}
+        enrollments={enrollments}
+        onUpdateEnrollments={updateEnrollmentsState}
+        onOpenCertificate={(cert) => {
+          setPortalOpen(false);
+          setActiveCertModal(cert);
+        }}
+        onToast={showToast}
+      />
+
+      <AdminLoginModal
+        isOpen={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onSuccess={() => {
+          setLoginOpen(false);
+          setIsAdmin(true);
+          setCmsOpen(true);
+          showToast('Welcome to GenZ Ideology CMS Studio');
+        }}
+      />
+
+      <AdminCmsModal
+        isOpen={cmsOpen}
+        onClose={() => setCmsOpen(false)}
+        onLogout={handleLogout}
+        settings={settings}
+        services={services}
+        programs={programs}
+        careers={careers}
+        onRefreshPublic={fetchBootstrap}
+        onViewCertificate={setActiveCertModal}
+        onToast={showToast}
+      />
+
+      <CertificateModal
+        certificate={activeCertModal}
+        settings={settings}
+        onClose={() => setActiveCertModal(null)}
+        onToast={showToast}
+      />
+
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-[60] px-5 py-3 rounded-xl bg-slateDark border border-cyanAurora/60 text-white text-sm font-semibold shadow-cyan-strong no-print">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

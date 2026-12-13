@@ -1,0 +1,212 @@
+const express = require('express');
+const dataStore = require('../config/dataStore');
+const {
+  sendInquiryEmails,
+  sendEnrollmentUnlockEmails,
+  sendCertificateIssuedEmails
+} = require('../config/mailer');
+
+const router = express.Router();
+
+function sanitizeSettings(doc) {
+  if (!doc) return null;
+  return {
+    phoneDisplay: doc.phoneDisplay,
+    whatsappDigits: doc.whatsappDigits,
+    email: doc.email,
+    instagramHandle: doc.instagramHandle,
+    instagramUrl: doc.instagramUrl,
+    linkedinUrl: doc.linkedinUrl,
+    communityUrl: doc.communityUrl
+  };
+}
+
+// GET /api/bootstrap
+router.get('/bootstrap', async (req, res) => {
+  try {
+    const [settingsDoc, services, programs, careers] = await Promise.all([
+      dataStore.getSettings(),
+      dataStore.listServices(),
+      dataStore.listPrograms(),
+      dataStore.listCareers()
+    ]);
+
+    return res.json({
+      mode: dataStore.getMode(),
+      settings: sanitizeSettings(settingsDoc),
+      upiId: process.env.UPI_ID || '9043577343@ybl',
+      services,
+      programs,
+      careers
+    });
+  } catch (err) {
+    console.error('Bootstrap error:', err);
+    return res.status(500).json({ message: 'Failed to load site data.' });
+  }
+});
+
+// GET /api/certificates/verify/:certId
+router.get('/certificates/verify/:certId', async (req, res) => {
+  try {
+    const certId = decodeURIComponent(req.params.certId || '').trim().toUpperCase();
+    if (!certId) {
+      return res.status(400).json({ message: 'Certificate ID is required.' });
+    }
+
+    const cert = await dataStore.findCertificateByCertId(certId);
+    if (!cert) {
+      return res.status(404).json({ found: false, message: `No certificate matching ${certId} found.` });
+    }
+
+    return res.json({ found: true, certificate: cert });
+  } catch (err) {
+    console.error('Verify certificate error:', err);
+    return res.status(500).json({ message: 'Failed to verify certificate.' });
+  }
+});
+
+// POST /api/inquiries - Consultation, Job, Internship & Course inquiry + Email dispatch
+router.post('/inquiries', async (req, res) => {
+  try {
+    const { name, phone, email, interest, message } = req.body || {};
+    if (!name || !phone || !interest || !message) {
+      return res.status(400).json({ message: 'Name, phone, interest, and message are required.' });
+    }
+
+    const inquiry = await dataStore.createInquiry({
+      name: String(name).trim(),
+      phone: String(phone).trim(),
+      email: email ? String(email).trim() : 'Not provided',
+      interest: String(interest).trim(),
+      message: String(message).trim()
+    });
+
+    const settings = await dataStore.getSettings();
+    const emailStatus = await sendInquiryEmails(inquiry, settings);
+
+    return res.status(201).json({ inquiry, emailStatus });
+  } catch (err) {
+    console.error('Inquiry submission error:', err);
+    return res.status(500).json({ message: 'Failed to save inquiry.' });
+  }
+});
+
+// POST /api/enrollments/checkout - Pay to Unlock Internship / Course + Email Receipt
+router.post('/enrollments/checkout', async (req, res) => {
+  try {
+    const { programId, studentName, studentEmail, studentPhone, paymentMethod, transactionId } = req.body || {};
+    if (!programId || !studentName || !studentEmail || !studentPhone) {
+      return res.status(400).json({ message: 'Student name, email, phone, and program are required.' });
+    }
+
+    const program = await dataStore.findProgramById(programId);
+    if (!program) {
+      return res.status(404).json({ message: 'Selected internship or course not found.' });
+    }
+
+    const cleanTx =
+      transactionId && String(transactionId).trim()
+        ? String(transactionId).trim().toUpperCase()
+        : `GZI-PAY-${Date.now().toString().slice(-8)}`;
+
+    const modules = (program.modules || []).map((title) => ({ title, completed: false }));
+
+    const enrollment = await dataStore.createEnrollment({
+      programId: String(program._id),
+      programTitle: program.title,
+      programType: program.type,
+      duration: program.duration,
+      studentName: String(studentName).trim(),
+      studentEmail: String(studentEmail).trim().toLowerCase(),
+      studentPhone: String(studentPhone).trim(),
+      amountPaid: Number(program.fee || 1499),
+      paymentMethod: paymentMethod || 'UPI / QR Instant Checkout',
+      transactionId: cleanTx,
+      paymentStatus: 'Paid',
+      unlocked: true,
+      modules,
+      completed: false,
+      completedAt: '',
+      certificateId: ''
+    });
+
+    const settings = await dataStore.getSettings();
+    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
+
+    return res.status(201).json({ enrollment, emailStatus });
+  } catch (err) {
+    console.error('Checkout error:', err);
+    return res.status(500).json({ message: 'Failed to process payment and unlock program.' });
+  }
+});
+
+// GET /api/enrollments/lookup?query=email_or_enrId
+router.get('/enrollments/lookup', async (req, res) => {
+  try {
+    const q = String(req.query.query || '').trim();
+    if (!q) {
+      return res.status(400).json({ message: 'Enter your registered email or Enrollment ID.' });
+    }
+    const enrollments = await dataStore.findEnrollmentsByLookup(q);
+    return res.json({ enrollments });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to look up enrollments.' });
+  }
+});
+
+// PATCH /api/enrollments/:id/modules/:idx
+router.patch('/enrollments/:id/modules/:idx', async (req, res) => {
+  try {
+    const idx = parseInt(req.params.idx, 10);
+    const { completed } = req.body || {};
+    const enrollment = await dataStore.updateEnrollmentModule(req.params.id, idx, completed);
+    if (!enrollment) {
+      return res.status(404).json({ message: 'Enrollment or module not found.' });
+    }
+    return res.json({ enrollment });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update module progress.' });
+  }
+});
+
+// POST /api/enrollments/:id/complete - Complete program & Auto-generate Certificate + Email
+router.post('/enrollments/:id/complete', async (req, res) => {
+  try {
+    const existing = await dataStore.findEnrollmentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: 'Enrollment not found.' });
+    }
+    if (!existing.unlocked || existing.paymentStatus !== 'Paid') {
+      return res.status(403).json({ message: 'Payment is required before completing this program.' });
+    }
+
+    if (existing.certificateId) {
+      const existingCert = await dataStore.findCertificateByCertId(existing.certificateId);
+      return res.json({ enrollment: existing, certificate: existingCert, emailStatus: { skipped: true } });
+    }
+
+    const category = existing.programType === 'internship' ? 'Internship' : 'Course';
+    const today = new Date().toISOString().split('T')[0];
+
+    const certificate = await dataStore.createCertificate({
+      studentName: existing.studentName,
+      category,
+      domain: existing.programTitle,
+      duration: existing.duration,
+      issueDate: today,
+      grade: 'A+ (Distinction)',
+      note: `Successfully completed all verified modules and assessments in ${existing.programTitle} under GenZ Ideology.`
+    });
+
+    const enrollment = await dataStore.markEnrollmentCompleted(req.params.id, certificate.certId);
+    const settings = await dataStore.getSettings();
+    const emailStatus = await sendCertificateIssuedEmails(certificate, enrollment, settings);
+
+    return res.status(201).json({ enrollment, certificate, emailStatus });
+  } catch (err) {
+    console.error('Complete program error:', err);
+    return res.status(500).json({ message: 'Failed to complete program and issue certificate.' });
+  }
+});
+
+module.exports = router;

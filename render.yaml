@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: genz-ideology
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run install:all && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SMTP_USER
+        value: genzideology786@gmail.com
+      - key: SMTP_PASS
+        sync: false
+      - key: UPI_ID
+        value: 9043577343@ybl
+      - key: PUBLIC_APP_URL
+        sync: false
