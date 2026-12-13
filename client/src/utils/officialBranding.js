@@ -2,34 +2,34 @@ export const MSME_REG_NO = 'UDYAM-TN-20-0268169';
 
 const OFFER_TYPE_PRESENTATION = {
   Job: {
-    headline: 'OFFER OF EMPLOYMENT / APPOINTMENT LETTER',
+    headline: 'EMPLOYMENT OFFER LETTER',
     categoryLabel: 'Employment / Job Offer',
     roleLabel: 'Designation / Role',
-    dateLabel: 'Joining / Reporting Date',
-    durationLabel: 'Employment Tenure',
+    dateLabel: 'Joining Date',
+    durationLabel: 'Employment Type',
     perksLabel: 'Compensation & Benefits',
     closingClause:
-      'Please retain this official letter for your employment verification records. Joining confirmation and onboarding documentation must be completed on or before the reporting date specified above.'
+      'Please sign and return a copy of this letter or reply via email to confirm your acceptance on or before your joining date.'
   },
   Course: {
-    headline: 'OFFICIAL COURSE ADMISSION & OFFER LETTER',
+    headline: 'COURSE ADMISSION OFFER LETTER',
     categoryLabel: 'Course Enrollment Offer',
     roleLabel: 'Course Program',
-    dateLabel: 'Batch Start Date',
-    durationLabel: 'Program Duration',
+    dateLabel: 'Start Date',
+    durationLabel: 'Duration',
     perksLabel: 'Curriculum & Benefits',
     closingClause:
-      'Upon successful completion of all guided modules and assessments, GenZ Ideology will confer an official QR-verified Course Completion Certificate carrying our MSME seal.'
+      'Upon completing all guided modules and assessments, GenZ Ideology will issue an official QR-verified Course Certificate.'
   },
   Internship: {
-    headline: 'OFFICIAL INTERNSHIP OFFER LETTER',
-    categoryLabel: 'Mentored Internship Offer',
+    headline: 'INTERNSHIP OFFER LETTER',
+    categoryLabel: 'Mentored Internship',
     roleLabel: 'Internship Track',
-    dateLabel: 'Commencement Date',
-    durationLabel: 'Internship Duration',
+    dateLabel: 'Start Date',
+    durationLabel: 'Duration',
     perksLabel: 'Deliverables & Perks',
     closingClause:
-      'Upon satisfactory completion of assigned engineering milestones and mentor evaluations, GenZ Ideology will award an official QR-verified Internship Certificate bearing our MSME seal.'
+      'Upon completing your assigned milestones and evaluations, GenZ Ideology will award an official QR-verified Internship Certificate.'
   }
 };
 
@@ -87,39 +87,25 @@ export function drawFourPointStar(ctx, cx, cy, r) {
 }
 
 /**
- * Draws /gz-seal.jpg cleanly as an authentic circular MSME rubber stamp.
+ * Draws the transparent navy or silver-cyan MSME circular stamp cleanly on Canvas.
  */
 export function drawOfficialSealImage(ctx, sealImg, cx, cy, radius, mode = 'dark') {
   ctx.save();
   if (sealImg) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.closePath();
-    if (mode === 'dark') {
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#38e8ff';
-      ctx.stroke();
-    }
-    ctx.clip();
-    if (mode === 'light') {
-      ctx.globalCompositeOperation = 'multiply';
-    }
-    const d = radius * 2.12;
+    const d = radius * 2;
     ctx.drawImage(sealImg, cx - d / 2, cy - d / 2, d, d);
     ctx.restore();
     return;
   }
 
-  ctx.strokeStyle = mode === 'dark' ? '#38e8ff' : '#1e3a8a';
+  ctx.strokeStyle = mode === 'dark' ? '#38e8ff' : '#0a204a';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = mode === 'dark' ? '#38e8ff' : '#1e3a8a';
+  ctx.fillStyle = mode === 'dark' ? '#38e8ff' : '#0a204a';
   ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('GENZ IDEOLOGY', cx, cy - 12);
   ctx.font = 'bold 11px "Times New Roman", Times, Georgia, serif';
@@ -128,20 +114,19 @@ export function drawOfficialSealImage(ctx, sealImg, cx, cy, radius, mode = 'dark
 }
 
 /**
- * Draws the official State Emblem of India + Ministry of MSME Udyam registration badge on Canvas.
+ * Draws the clean State Emblem of India + Ministry of MSME Udyam registration lockup on Canvas.
  */
 export function drawMsmeGovBadge(ctx, emblemImg, x, y, w, h, mode = 'dark') {
   ctx.save();
   const isLight = mode === 'light';
 
-  ctx.fillStyle = isLight ? '#ffffff' : 'rgba(7, 20, 48, 0.94)';
-  ctx.strokeStyle = isLight ? '#1e3a8a' : '#38e8ff';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = isLight ? 'rgba(248, 250, 252, 0.92)' : 'rgba(7, 20, 48, 0.6)';
+  ctx.strokeStyle = isLight ? '#cbd5e1' : 'rgba(56, 232, 255, 0.35)';
+  ctx.lineWidth = 1.5;
   ctx.fillRect(x, y, w, h);
   ctx.strokeRect(x, y, w, h);
 
-  // Real State Emblem of India PNG
-  const padY = h * 0.1;
+  const padY = h * 0.12;
   const imgH = h - padY * 2;
   const imgW = imgH * (164 / 280);
   if (emblemImg) {
@@ -153,25 +138,20 @@ export function drawMsmeGovBadge(ctx, emblemImg, x, y, w, h, mode = 'dark') {
   ctx.textBaseline = 'alphabetic';
 
   ctx.fillStyle = isLight ? '#1e3a8a' : '#38e8ff';
-  ctx.font = `bold ${Math.round(h * 0.155)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText('GOVT. OF INDIA • MSME REG.', tx, y + h * 0.31);
+  ctx.font = `bold ${Math.round(h * 0.16)}px "Times New Roman", Times, Georgia, serif`;
+  ctx.fillText('GOVT. OF INDIA • MSME', tx, y + h * 0.34);
 
   ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
-  ctx.font = `bold ${Math.round(h * 0.2)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText(MSME_REG_NO, tx, y + h * 0.59);
+  ctx.font = `bold ${Math.round(h * 0.20)}px "Times New Roman", Times, Georgia, serif`;
+  ctx.fillText(MSME_REG_NO, tx, y + h * 0.62);
 
-  // Tricolor hairline
-  const barY = y + h * 0.72;
+  const barY = y + h * 0.76;
   ctx.fillStyle = '#f97316';
-  ctx.fillRect(tx, barY, 24, 3);
+  ctx.fillRect(tx, barY, 20, 3);
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(tx + 26, barY, 24, 3);
+  ctx.fillRect(tx + 22, barY, 20, 3);
   ctx.fillStyle = '#16a34a';
-  ctx.fillRect(tx + 52, barY, 24, 3);
-
-  ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-  ctx.font = `${Math.round(h * 0.14)}px "Times New Roman", Times, Georgia, serif`;
-  ctx.fillText('UDYAM REGISTERED', tx + 82, barY + 5);
+  ctx.fillRect(tx + 44, barY, 20, 3);
 
   ctx.restore();
 }

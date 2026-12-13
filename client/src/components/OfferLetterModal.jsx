@@ -13,12 +13,12 @@ function OfferLetterSheet({ offer, settings }) {
   return (
     <div
       data-doc-sheet="offer-a4-portrait"
-      className="relative shrink-0 w-full max-w-[794px] sm:aspect-[210/297] flex flex-col bg-white text-slate-900 p-3.5 sm:p-5 shadow-[0_28px_90px_rgba(0,0,0,0.88)] border-4 border-[#07122b] overflow-hidden print:w-[210mm] print:h-[297mm] print:max-w-none print:shadow-none"
+      className="relative shrink-0 w-full max-w-[794px] sm:aspect-[210/297] flex flex-col bg-white text-slate-900 p-4 sm:p-5 shadow-[0_28px_90px_rgba(0,0,0,0.88)] border-2 border-[#07122b] overflow-hidden print:w-[210mm] print:h-[297mm] print:max-w-none print:shadow-none"
     >
-      <div className="relative border border-[#0284c7] overflow-hidden flex-1 flex flex-col">
-        {/* Subtle Center Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.045] z-0">
-          <img src="/gz-seal.jpg" alt="" className="w-[420px] h-[420px] object-contain rounded-full" />
+      <div className="relative border border-slate-300 overflow-hidden flex-1 flex flex-col">
+        {/* Faint Centered Stamp Watermark */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.035] z-0">
+          <img src="/gz-seal-navy.png" alt="" className="w-[380px] h-[380px] object-contain" />
         </div>
 
         {!isActive && (
@@ -29,128 +29,103 @@ function OfferLetterSheet({ offer, settings }) {
           </div>
         )}
 
-        {/* Executive Navy Letterhead Banner */}
-        <div className="relative z-10 bg-[#07122b] text-white px-4 sm:px-7 py-3.5 border-b-4 border-cyanAurora flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 mix-blend-screen">
+        {/* Executive Single-Row Navy Letterhead */}
+        <div className="relative z-10 bg-[#07122b] text-white px-5 sm:px-7 py-4 border-b-[3px] border-cyanAurora flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 mix-blend-screen">
               <GzLogo variant="full" className="w-full h-full" />
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase text-white">GenZ Ideology</div>
-              <div className="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-cyanAurora font-semibold">
-                From Conversation to Creation &bull; Ideas to Innovation
+              <div className="text-lg sm:text-xl font-bold tracking-[0.14em] uppercase text-white leading-none">
+                GenZ Ideology
               </div>
-              <div className="text-[11px] text-slate-300 mt-1">
-                Attur, Salem, Tamil Nadu &bull; {settings?.phoneDisplay || '+91 90435 77343'} &bull;{' '}
-                {settings?.email || 'genzideology786@gmail.com'}
+              <div className="text-[9.5px] uppercase tracking-[0.18em] text-cyanAurora font-semibold mt-1">
+                From Conversation to Creation
+              </div>
+              <div className="text-[10.5px] text-slate-300 mt-0.5">
+                Attur, Salem, Tamil Nadu &bull; {settings?.phoneDisplay || '+91 90435 77343'}
               </div>
             </div>
           </div>
 
-          <div className="flex justify-start lg:justify-end">
-            <MsmeGovBadge theme="dark" />
-          </div>
+          <MsmeGovBadge theme="dark" className="self-start sm:self-center shrink-0" />
         </div>
 
-        {/* Letter Content Body */}
-        <div className="relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between gap-2.5 bg-white/95">
-          {/* Reference / Date Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-200 pb-2">
-            <div className="space-y-0.5">
-              <div className="font-bold text-[#07122b] tracking-wide">REF NO: {offer.offerId}</div>
-              <div className="text-slate-600">Date of Issue: {offer.issueDate}</div>
-            </div>
-            <div className="text-left sm:text-right space-y-1">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                  isActive
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-400'
-                    : 'bg-red-50 text-red-700 border-red-400'
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-600' : 'bg-red-600'}`} />
-                {offer.status} Document
-              </span>
-              <div className="text-[11px] font-bold text-blue-900">MSME Reg: {MSME_REG_NO}</div>
-            </div>
+        {/* Clean Letter Body */}
+        <div className="relative z-10 px-6 sm:px-9 py-6 flex-1 flex flex-col justify-between gap-4 bg-white/95">
+          {/* Minimal Ref & Date Line */}
+          <div className="flex items-center justify-between text-xs text-slate-600 border-b border-slate-200 pb-2.5">
+            <span>
+              <strong className="text-[#07122b]">Ref:</strong> {offer.offerId}
+            </span>
+            <span>
+              <strong className="text-[#07122b]">Date:</strong> {offer.issueDate}
+            </span>
           </div>
 
-          {/* Document Formal Headline */}
-          <div className="text-center space-y-1.5 pt-1">
-            <div className="text-[10px] uppercase tracking-[0.26em] text-blue-900 font-bold">
-              Strictly Private &amp; Official
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-wider uppercase text-[#07122b]">
+          {/* Crisp Single-Line Title */}
+          <div className="text-center space-y-1.5">
+            <h2 className="text-lg sm:text-2xl font-bold tracking-[0.12em] uppercase text-[#07122b]">
               {pres.headline}
             </h2>
-            <div className="w-56 h-[2px] bg-[#0284c7] mx-auto" />
+            <div className="w-36 h-[2px] bg-[#0284c7] mx-auto" />
           </div>
 
-          {/* Recipient Block */}
-          <div className="rounded-xl bg-slate-50/90 border border-slate-200 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Issued To</div>
-              <div className="text-lg sm:text-xl font-bold text-[#07122b]">{offer.studentName}</div>
-              <div className="text-xs sm:text-sm text-slate-600">
-                {offer.studentEmail}
-                {offer.studentPhone ? ` • ${offer.studentPhone}` : ''}
-              </div>
-            </div>
-            <div className="sm:text-right">
-              <div className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Subject</div>
-              <div className="text-xs sm:text-sm font-bold text-blue-900">{offer.programTitle}</div>
+          {/* Clean Corporate Recipient Block */}
+          <div className="space-y-0.5 text-sm">
+            <div className="text-xs uppercase tracking-widest text-slate-500 font-bold">To,</div>
+            <div className="text-base sm:text-lg font-bold text-[#07122b]">{offer.studentName}</div>
+            <div className="text-xs text-slate-600">
+              {offer.studentEmail}
+              {offer.studentPhone ? ` • ${offer.studentPhone}` : ''}
             </div>
           </div>
 
-          {/* Formal Executive Body */}
-          <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-slate-800">
+          {/* Concise Executive Body */}
+          <div className="space-y-3 text-sm leading-relaxed text-slate-700">
             <p className="font-bold text-[#07122b]">Dear {offer.studentName},</p>
             <p>
-              Following our review of your profile, we are pleased to formally extend this offer for{' '}
-              <strong className="text-blue-900">{offer.programTitle}</strong> ({pres.categoryLabel}) at{' '}
-              <strong>GenZ Ideology</strong>, a Government of India MSME-registered enterprise (
-              <strong>{MSME_REG_NO}</strong>).
+              We are pleased to extend an official offer for{' '}
+              <strong className="text-[#07122b]">{offer.programTitle}</strong> ({pres.categoryLabel}) at{' '}
+              <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}).
             </p>
             <p>{offer.note}</p>
           </div>
 
-          {/* Structured Engagement & Compensation Schedule */}
-          <div className="rounded-xl border border-slate-300 overflow-hidden shadow-sm">
-            <div className="bg-[#07122b] text-cyanAurora px-4 py-2.5 text-xs font-bold uppercase tracking-[0.18em]">
-              Schedule of Engagement &amp; Offer Terms
+          {/* Minimal 5-Row Offer Schedule */}
+          <div className="rounded-lg border border-slate-300 overflow-hidden">
+            <div className="bg-[#07122b] text-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em]">
+              Offer Summary
             </div>
             <div className="divide-y divide-slate-200 text-xs sm:text-sm">
               {[
                 [pres.roleLabel, offer.programTitle],
-                ['Offer Category', pres.categoryLabel],
                 [pres.durationLabel, offer.duration],
-                ['Work / Delivery Mode', offer.mode],
+                ['Mode / Schedule', offer.mode],
                 [pres.dateLabel, offer.startDate],
-                [pres.perksLabel, offer.stipendOrPerks],
-                ['Verification Authority', `GenZ Ideology • MSME ${MSME_REG_NO}`]
+                [pres.perksLabel, offer.stipendOrPerks]
               ].map(([k, v], i) => (
-                <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-1.5 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
-                  <div className="font-bold text-slate-600">{k}</div>
+                <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-2 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
+                  <div className="font-semibold text-slate-500">{k}</div>
                   <div className="sm:col-span-2 font-bold text-[#07122b]">{v}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{pres.closingClause}</p>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pres.closingClause}</p>
 
-          {/* Footer: Authorized Signatory, Candidate Acceptance, Official Seal & Dual Verification QR */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center pt-3 mt-auto border-t border-slate-300">
-            <div className="text-center sm:text-left space-y-2.5">
+          {/* Clean Uncluttered Footer */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-end pt-4 mt-auto border-t border-slate-200">
+            <div className="text-center sm:text-left space-y-3">
               <div>
-                <div className="w-40 mx-auto sm:mx-0 border-b-2 border-[#0284c7] pb-0.5 font-bold italic text-xl text-[#07122b]">
+                <div className="w-40 mx-auto sm:mx-0 border-b border-[#0284c7] pb-0.5 font-bold italic text-xl text-[#07122b]">
                   GenZ Ideology
                 </div>
-                <div className="text-[10.5px] uppercase tracking-[0.16em] text-blue-900 font-bold mt-1">
+                <div className="text-[10px] uppercase tracking-[0.16em] text-blue-900 font-bold mt-1">
                   Authorized Signatory
                 </div>
-                <div className="text-[10px] text-slate-600">Director &amp; Verification Board</div>
-                <div className="text-[9.5px] text-slate-500">Attur, Salem &bull; {MSME_REG_NO}</div>
+                <div className="text-[10px] text-slate-500">Director, GenZ Ideology</div>
               </div>
 
               <div>
@@ -158,25 +133,25 @@ function OfferLetterSheet({ offer, settings }) {
                   {offer.studentName}
                 </div>
                 <div className="text-[9.5px] uppercase tracking-wider text-slate-500 font-semibold mt-0.5">
-                  Candidate Acceptance &amp; Date
+                  Candidate Acceptance
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-1">
-              <OfficialGzSeal theme="light" sizeClass="w-24 h-24 sm:w-24 sm:h-24" />
-              <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-600">
-                Official MSME Seal
+            <div className="flex flex-col items-center justify-center gap-1">
+              <OfficialGzSeal theme="light" sizeClass="w-24 h-24" />
+              <span className="text-[8.5px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                Official Seal
               </span>
             </div>
 
             <div className="flex items-end justify-center sm:justify-end gap-2.5">
-              <MsmeQrBadge theme="light" sizeClass="w-16 h-16" />
+              <MsmeQrBadge theme="light" sizeClass="w-14 h-14" />
               <div className="flex flex-col items-center gap-1">
-                <div className="p-1 bg-white rounded-lg border-2 border-[#0284c7]">
-                  <QrCodeBox value={offerUrl} size={64} />
+                <div className="p-1 bg-white rounded-md border border-slate-300">
+                  <QrCodeBox value={offerUrl} size={56} />
                 </div>
-                <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-blue-900">
+                <span className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-blue-900">
                   Offer QR
                 </span>
               </div>
@@ -192,7 +167,7 @@ export default function OfferLetterModal({ offer, settings, onClose, onToast }) 
   if (!offer) return null;
 
   const handleDownload = async () => {
-    onToast('Rendering High-Res A4 Offer Letter PNG...');
+    onToast('Rendering A4 Portrait Offer Letter PNG...');
     await downloadOfferLetterPNG(offer, settings);
     onToast('Offer Letter PNG downloaded!');
   };

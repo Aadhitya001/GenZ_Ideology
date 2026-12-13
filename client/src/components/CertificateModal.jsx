@@ -27,158 +27,131 @@ function CertificateSheet({ certificate }) {
   return (
     <div
       data-doc-sheet="cert-a4-landscape"
-      className="relative shrink-0 w-full max-w-[980px] md:aspect-[297/210] flex flex-col bg-gradient-to-br from-[#030616] via-[#07112b] to-[#030616] text-slate-100 p-3 sm:p-5 shadow-[0_30px_90px_rgba(0,0,0,0.85)] border-2 border-slate-400/50 overflow-hidden print:w-[297mm] print:h-[210mm] print:max-w-none print:shadow-none"
+      className="relative shrink-0 w-full max-w-[980px] md:aspect-[297/210] flex flex-col bg-gradient-to-br from-[#030716] via-[#07122d] to-[#030716] text-slate-100 p-3.5 sm:p-5 shadow-[0_30px_90px_rgba(0,0,0,0.85)] border border-slate-400/40 overflow-hidden print:w-[297mm] print:h-[210mm] print:max-w-none print:shadow-none"
     >
-      {/* Subtle Background Orbital Guilloche & Starfield Glow */}
-      <div className="absolute -top-28 -left-28 w-80 h-80 rounded-full bg-[#0072ff]/20 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-28 -right-28 w-80 h-80 rounded-full bg-[#38e8ff]/15 blur-3xl pointer-events-none" />
+      {/* Ambient Subtle Glow */}
+      <div className="absolute -top-28 -left-28 w-72 h-72 rounded-full bg-[#0072ff]/15 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-28 -right-28 w-72 h-72 rounded-full bg-[#38e8ff]/12 blur-3xl pointer-events-none" />
 
-      <svg
-        className="absolute inset-0 w-full h-full opacity-[0.09] pointer-events-none"
-        viewBox="0 0 960 660"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <ellipse cx="480" cy="330" rx="430" ry="155" transform="rotate(-14 480 330)" stroke="#38e8ff" strokeWidth="1.5" />
-        <ellipse cx="480" cy="330" rx="350" ry="115" transform="rotate(-14 480 330)" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="6 6" />
-        <circle cx="480" cy="330" r="190" stroke="#38e8ff" strokeWidth="0.8" strokeDasharray="4 8" />
-      </svg>
+      {/* Outer Cyan & Inner Hairline Double Frame */}
+      <div className="relative border border-cyanAurora/45 p-1.5 sm:p-2 bg-[#04091b]/70 flex-1 flex flex-col">
+        <div className="relative border border-slate-300/20 px-6 sm:px-9 py-5 sm:py-6 flex-1 flex flex-col justify-between">
+          <FourPointStar className="w-4 h-4 absolute -top-2 -left-2" />
+          <FourPointStar className="w-4 h-4 absolute -top-2 -right-2" />
+          <FourPointStar className="w-4 h-4 absolute -bottom-2 -left-2" />
+          <FourPointStar className="w-4 h-4 absolute -bottom-2 -right-2" />
 
-      {/* Inner Cyan-Aurora & Metallic Silver Double Border */}
-      <div className="relative border border-cyanAurora/50 p-1.5 sm:p-2 bg-[#04081a]/60 backdrop-blur-sm flex-1 flex flex-col">
-        <div className="relative border border-slate-300/25 p-4 sm:p-5 flex-1 flex flex-col justify-between">
-          {/* 4-Point Star Corner Ornaments */}
-          <FourPointStar className="w-5 h-5 absolute -top-2.5 -left-2.5 drop-shadow-[0_0_8px_#38e8ff]" />
-          <FourPointStar className="w-5 h-5 absolute -top-2.5 -right-2.5 drop-shadow-[0_0_8px_#38e8ff]" />
-          <FourPointStar className="w-5 h-5 absolute -bottom-2.5 -left-2.5 drop-shadow-[0_0_8px_#38e8ff]" />
-          <FourPointStar className="w-5 h-5 absolute -bottom-2.5 -right-2.5 drop-shadow-[0_0_8px_#38e8ff]" />
-
-          {/* Revoked Watermark */}
           {!isActive && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-              <div className="border-8 border-red-500 text-red-400 text-5xl sm:text-7xl font-bold px-8 py-3 -rotate-12 bg-[#030616]/85 tracking-widest shadow-2xl">
+              <div className="border-8 border-red-500 text-red-400 text-5xl sm:text-7xl font-bold px-8 py-3 -rotate-12 bg-[#030616]/88 tracking-widest shadow-2xl">
                 REVOKED
               </div>
             </div>
           )}
 
-          {/* Header Bar */}
-          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-cyanAurora/25 pb-3">
-            <div className="flex items-center gap-3.5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center mix-blend-screen">
+          {/* Balanced 3-Column Header */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-12 items-center gap-3 border-b border-cyanAurora/20 pb-3.5">
+            <div className="sm:col-span-5 flex items-center justify-center sm:justify-start gap-3">
+              <div className="w-14 h-14 shrink-0 mix-blend-screen">
                 <GzLogo variant="full" className="w-full h-full" />
               </div>
-              <div className="text-center sm:text-left">
-                <div className="text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase silver-foil-text">
+              <div>
+                <div className="text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase silver-foil-text leading-none">
                   GenZ Ideology
                 </div>
-                <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-cyanAurora font-semibold mt-0.5">
-                  From Conversation to Creation &bull; Ideas to Innovation
+                <div className="text-[10px] uppercase tracking-[0.2em] text-cyanAurora/90 font-semibold mt-1">
+                  From Conversation to Creation
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-3.5">
+            <div className="sm:col-span-4 flex justify-center">
               <MsmeGovBadge theme="dark" />
-              <div className="text-center sm:text-right space-y-1">
-                <div className="text-[10px] uppercase tracking-[0.26em] text-silverDim font-bold">
-                  Credential Serial
-                </div>
-                <div className="text-lg sm:text-xl font-bold text-white tracking-wider">
-                  {certificate.certId}
-                </div>
-                <div
-                  className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                    isActive
-                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-400/60'
-                      : 'bg-red-950/80 text-red-300 border-red-400/60'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-red-400'}`} />
-                  {certificate.status}
-                </div>
+            </div>
+
+            <div className="sm:col-span-3 text-center sm:text-right">
+              <div className="text-[9.5px] uppercase tracking-[0.22em] text-silverDim font-bold">Serial No.</div>
+              <div className="text-base sm:text-lg font-bold text-white tracking-wider leading-tight">
+                {certificate.certId}
+              </div>
+              <div className={`text-[10.5px] font-bold uppercase tracking-wider mt-0.5 ${isActive ? 'text-emerald-400' : 'text-red-400'}`}>
+                &#9679; {certificate.status}
               </div>
             </div>
           </div>
 
-          {/* Centerpiece Recipient Section */}
-          <div className="relative z-10 text-center py-2 sm:py-3 space-y-2 my-auto">
-            <div className="inline-flex items-center gap-3 text-[11px] sm:text-xs uppercase tracking-[0.32em] text-cyanAurora font-bold">
-              <span className="w-8 h-[1px] bg-gradient-to-r from-transparent to-cyanAurora hidden sm:inline-block" />
-              <span>Certificate of {certificate.category}</span>
-              <span className="w-8 h-[1px] bg-gradient-to-l from-transparent to-cyanAurora hidden sm:inline-block" />
+          {/* Spacious Recipient Centerpiece */}
+          <div className="relative z-10 text-center py-3 space-y-3 my-auto">
+            <div className="text-xs sm:text-sm uppercase tracking-[0.34em] text-cyanAurora font-bold">
+              Certificate of {certificate.category}
             </div>
 
-            <p className="text-xs sm:text-sm italic text-silverMid/85">
+            <p className="text-xs sm:text-sm italic text-silverMid/80">
               This prestigious credential is proudly conferred upon
             </p>
 
             <div className="space-y-1.5">
-              <h2 className="text-2xl sm:text-4xl font-bold silver-foil-text tracking-wide px-4">
+              <h2 className="text-3xl sm:text-5xl font-bold silver-foil-text tracking-wide px-4">
                 {certificate.studentName}
               </h2>
-              <div className="flex items-center justify-center gap-3 max-w-md mx-auto">
-                <span className="flex-1 h-[1px] bg-gradient-to-r from-transparent via-cyanAurora/70 to-cyanAurora" />
-                <FourPointStar className="w-3.5 h-3.5" />
-                <span className="flex-1 h-[1px] bg-gradient-to-l from-transparent via-cyanAurora/70 to-cyanAurora" />
+              <div className="flex items-center justify-center gap-3 max-w-sm mx-auto">
+                <span className="flex-1 h-[1px] bg-gradient-to-r from-transparent to-cyanAurora/80" />
+                <FourPointStar className="w-3 h-3" />
+                <span className="flex-1 h-[1px] bg-gradient-to-l from-transparent to-cyanAurora/80" />
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-200 max-w-2xl mx-auto leading-relaxed">
-              in recognition of exemplary mastery and verified completion of{' '}
+            <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed">
+              for exemplary mastery and verified completion of{' '}
               <strong className="text-cyanAurora font-bold">{certificate.domain}</strong>.
             </p>
 
-            {/* Structured Credential Value Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl mx-auto pt-1">
+            {/* Clean Divider Strip (No Heavy Boxes) */}
+            <div className="max-w-3xl mx-auto pt-2 pb-1 grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/15 border-y border-white/10">
               {[
                 { label: 'Program Track', value: certificate.category },
                 { label: 'Duration', value: certificate.duration },
                 { label: 'Performance', value: certificate.grade, accent: true },
                 { label: 'Issued On', value: certificate.issueDate }
               ].map((cell) => (
-                <div
-                  key={cell.label}
-                  className="rounded-xl bg-[#07102a]/85 border border-white/10 px-2.5 py-2 text-center"
-                >
-                  <div className="text-[9.5px] uppercase tracking-[0.16em] text-silverDim">{cell.label}</div>
-                  <div className={`text-xs font-bold mt-0.5 ${cell.accent ? 'text-cyanAurora' : 'text-white'}`}>
+                <div key={cell.label} className="px-3 py-2 text-center">
+                  <div className="text-[9.5px] uppercase tracking-[0.18em] text-silverDim">{cell.label}</div>
+                  <div className={`text-xs sm:text-sm font-bold mt-0.5 ${cell.accent ? 'text-cyanAurora' : 'text-white'}`}>
                     {cell.value}
                   </div>
                 </div>
               ))}
             </div>
 
-            <p className="text-[11px] sm:text-xs italic text-silverMid/80 max-w-2xl mx-auto">
+            <p className="text-[11px] sm:text-xs italic text-silverMid/75 max-w-xl mx-auto">
               &ldquo;{certificate.note}&rdquo;
             </p>
           </div>
 
-          {/* Footer: Signatory, Official MSME Seal & Dual QR Verification */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3 border-t border-cyanAurora/25">
+          {/* Balanced Clean Footer */}
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3.5 border-t border-cyanAurora/20">
             <div className="text-center sm:text-left">
-              <div className="w-40 mx-auto sm:mx-0 border-b border-cyanAurora/50 pb-0.5 font-bold italic text-lg silver-foil-text">
+              <div className="w-40 mx-auto sm:mx-0 border-b border-cyanAurora/50 pb-0.5 font-bold italic text-xl silver-foil-text">
                 GenZ Ideology
               </div>
               <div className="text-[10px] uppercase tracking-[0.18em] text-cyanAurora font-bold mt-1">
                 Authorized Signatory
               </div>
               <div className="text-[9.5px] text-silverDim">Director &amp; Verification Board</div>
-              <div className="text-[9.5px] text-silverDim/90">MSME: UDYAM-TN-20-0268169</div>
             </div>
 
             <div className="flex justify-center">
-              <OfficialGzSeal theme="dark" sizeClass="w-20 h-20" />
+              <OfficialGzSeal theme="dark" sizeClass="w-24 h-24" />
             </div>
 
-            <div className="flex items-end justify-center sm:justify-end gap-3">
-              <MsmeQrBadge theme="dark" sizeClass="w-[60px] h-[60px]" />
+            <div className="flex items-end justify-center sm:justify-end gap-3.5">
+              <MsmeQrBadge theme="dark" sizeClass="w-[58px] h-[58px]" />
               <div className="flex flex-col items-center gap-1">
-                <div className="p-1 bg-white rounded-lg border-2 border-cyanAurora shadow-[0_0_20px_rgba(56,232,255,0.28)]">
-                  <QrCodeBox value={verifyUrl} size={60} />
+                <div className="p-1 bg-white rounded-md border border-cyanAurora/60">
+                  <QrCodeBox value={verifyUrl} size={58} />
                 </div>
-                <div className="text-[8.5px] uppercase tracking-[0.12em] text-cyanAurora font-bold">
-                  Cert QR &bull; {certificate.certId}
+                <div className="text-[8.5px] uppercase tracking-[0.12em] text-cyanAurora/90 font-bold">
+                  Verify QR
                 </div>
               </div>
             </div>
@@ -193,9 +166,9 @@ export default function CertificateModal({ certificate, settings, onClose, onToa
   if (!certificate) return null;
 
   const handleDownload = async () => {
-    onToast('Rendering 1600×1100 High-Res PNG...');
+    onToast('Rendering A4 Landscape PNG (1754×1240)...');
     await downloadCertificatePNG(certificate, settings);
-    onToast('High-Res PNG downloaded!');
+    onToast('High-Res A4 PNG downloaded!');
   };
 
   const handleCopy = async () => {
