@@ -1,5 +1,6 @@
 import React from 'react';
 import GzLogo from './GzLogo';
+import { InstagramIcon, LinkedInIcon } from './SocialIcons';
 
 const METRICS = [
   { metric: '100%', label: 'Working Code & Live Demo' },
@@ -76,18 +77,24 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
               href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cyanAurora transition"
+              aria-label="Instagram"
+              title="Instagram"
+              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
             >
-              Instagram {settings.instagramHandle}
+              <InstagramIcon className="w-4 h-4 text-cyanAurora" />
+              <span>{settings.instagramHandle}</span>
             </a>
             <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
               href={settings.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cyanAurora transition"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
             >
-              LinkedIn /genz-ideology
+              <LinkedInIcon className="w-4 h-4 text-cyanAurora" />
+              <span>/genz-ideology</span>
             </a>
           </div>
         </div>

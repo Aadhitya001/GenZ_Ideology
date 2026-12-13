@@ -14,6 +14,7 @@ import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
 import AdminCmsModal from './components/AdminCmsModal';
 import GzLogo from './components/GzLogo';
+import { InstagramIcon, LinkedInIcon } from './components/SocialIcons';
 
 const ENROLLMENTS_KEY = 'genz_ideology_unlocked_enrollments_v1';
 
@@ -236,18 +237,30 @@ export default function App() {
                   {settings.email}
                 </a>
               </p>
-              <p className="text-silverMid">
-                Instagram:{' '}
-                <a href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
-                  {settings.instagramHandle}
+              <div className="flex items-center gap-4 pt-1">
+                <a
+                  href={settings.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="inline-flex items-center gap-1.5 text-white hover:text-cyanAurora transition"
+                >
+                  <InstagramIcon className="w-4 h-4 text-cyanAurora" />
+                  <span>{settings.instagramHandle}</span>
                 </a>
-              </p>
-              <p className="text-silverMid">
-                LinkedIn:{' '}
-                <a href={settings.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
-                  GenZ Ideology
+                <a
+                  href={settings.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                  className="inline-flex items-center gap-1.5 text-white hover:text-cyanAurora transition"
+                >
+                  <LinkedInIcon className="w-4 h-4 text-cyanAurora" />
+                  <span>/genz-ideology</span>
                 </a>
-              </p>
+              </div>
             </div>
 
             <div className="space-y-3 text-sm">
