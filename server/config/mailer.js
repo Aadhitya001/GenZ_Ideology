@@ -739,9 +739,81 @@ async function sendTestEmail(toEmail) {
   }
 }
 
+async function sendOfferLetterEmails(offer, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  const offerLink = `${appUrl}/#offer=${encodeURIComponent(offer.offerId)}`;
+  const typeLabel = offer.programType === 'Course' ? 'Course' : 'Internship';
+
+  const studentHtml = buildEmailShell({
+    badgeText: 'OFFER ISSUED',
+    subtitle: 'Official Offer Letter • MSME Reg: UDYAM-TN-20-0268169',
+    title: `Official ${typeLabel} Offer Letter`,
+    refCode: offer.offerId,
+    greetingName: offer.studentName,
+    introHtml: `<p style="margin:0;">Congratulations! You are officially offered a seat for <strong>${escapeHtml(offer.programTitle)}</strong> at GenZ Ideology. Your signed &amp; MSME-sealed Offer Letter is ready to view and download.</p>`,
+    spotlightLabel: `${typeLabel} Offer`,
+    spotlightValue: offer.programTitle,
+    detailPairs: [
+      { label: 'Offer Ref ID', value: offer.offerId },
+      { label: 'Program Type', value: typeLabel },
+      { label: 'Duration', value: offer.duration },
+      { label: 'Start Date', value: offer.startDate }
+    ],
+    noteLabel: 'Offer Terms & Highlights',
+    noteValue: offer.stipendOrPerks || offer.note,
+    ctaPrimary: { label: 'View & Download Offer Letter', href: offerLink },
+    settings
+  });
+
+  const adminHtml = buildEmailShell({
+    badgeText: 'OFFER ISSUED',
+    badgeBg: '#0c2247',
+    badgeBorder: '#38bdf8',
+    badgeColor: '#7dd3fc',
+    subtitle: 'Offer Letter Registry Update',
+    title: `Offer Letter ${offer.offerId} Issued`,
+    refCode: offer.offerId,
+    spotlightLabel: typeLabel,
+    spotlightValue: offer.programTitle,
+    detailPairs: [
+      { label: 'Student Name', value: offer.studentName },
+      { label: 'Student Email', value: offer.studentEmail }
+    ],
+    ctaPrimary: { label: 'View Offer Letter', href: offerLink },
+    settings
+  });
+
+  const sRes = isValidEmail(offer.studentEmail)
+    ? await sendMailSafe({
+        to: offer.studentEmail,
+        replyTo: adminEmail,
+        subject: `Official ${typeLabel} Offer Letter (${offer.offerId}) — GenZ Ideology`,
+        text: `Dear ${offer.studentName}, your official ${typeLabel} Offer Letter (${offer.offerId}) for ${offer.programTitle} is ready: ${offerLink}`,
+        html: studentHtml
+      })
+    : { sent: false, reason: 'INVALID_STUDENT_EMAIL' };
+
+  const aRes = await sendMailSafe({
+    to: adminEmail,
+    replyTo: offer.studentEmail,
+    subject: `[Offer Letter ${offer.offerId}] ${offer.studentName} — ${offer.programTitle}`,
+    text: `Offer Letter ${offer.offerId} issued to ${offer.studentName} (${offer.studentEmail}) for ${offer.programTitle}.`,
+    html: adminHtml
+  });
+
+  return {
+    studentSent: sRes.sent,
+    adminSent: aRes.sent,
+    studentReason: sRes.reason || null,
+    adminReason: aRes.reason || null
+  };
+}
+
 module.exports = {
   sendInquiryEmails,
   sendEnrollmentUnlockEmails,
   sendCertificateIssuedEmails,
+  sendOfferLetterEmails,
   sendTestEmail
 };

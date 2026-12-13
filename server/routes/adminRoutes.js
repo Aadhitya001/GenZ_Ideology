@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { protectAdmin } = require('../middleware/authMiddleware');
 const dataStore = require('../config/dataStore');
-const { sendCertificateIssuedEmails, sendTestEmail } = require('../config/mailer');
+const { sendCertificateIssuedEmails, sendOfferLetterEmails, sendTestEmail } = require('../config/mailer');
 
 const router = express.Router();
 
@@ -95,6 +95,96 @@ router.delete('/certificates/:id', async (req, res) => {
     return res.json({ message: 'Certificate deleted.', nextCertId });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to delete certificate.' });
+  }
+});
+
+// ---------- OFFER LETTERS (INTERNSHIPS & COURSES) ----------
+router.get('/offer-letters', async (req, res) => {
+  try {
+    const [offerLetters, nextOfferId] = await Promise.all([
+      dataStore.listOfferLetters(),
+      dataStore.computeNextOfferId()
+    ]);
+    return res.json({ offerLetters, nextOfferId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load offer letters.' });
+  }
+});
+
+router.post('/offer-letters', async (req, res) => {
+  try {
+    const {
+      studentName,
+      studentEmail,
+      studentPhone,
+      programType,
+      programTitle,
+      duration,
+      mode,
+      startDate,
+      issueDate,
+      stipendOrPerks,
+      note,
+      sendEmail
+    } = req.body || {};
+
+    if (!studentName || !studentEmail || !programTitle || !duration || !startDate || !issueDate) {
+      return res.status(400).json({
+        message: 'Student name, email, program title, duration, start date, and issue date are required.'
+      });
+    }
+
+    const offerLetter = await dataStore.createOfferLetter({
+      studentName: String(studentName).trim(),
+      studentEmail: String(studentEmail).trim().toLowerCase(),
+      studentPhone: String(studentPhone || '').trim(),
+      programType: programType === 'Course' ? 'Course' : 'Internship',
+      programTitle: String(programTitle).trim(),
+      duration: String(duration).trim(),
+      mode: String(mode || 'Remote • Mentored').trim(),
+      startDate: String(startDate).trim(),
+      issueDate: String(issueDate).trim(),
+      stipendOrPerks: String(
+        stipendOrPerks || 'Hands-on Capstone Project, Mentor Code Reviews & MSME QR-Verified Certificate'
+      ).trim(),
+      note: String(
+        note ||
+          'We are pleased to extend this official offer to join GenZ Ideology (MSME Reg: UDYAM-TN-20-0268169). You will collaborate on practical engineering deliverables with mentor reviews and earn a verified credential upon completion.'
+      ).trim()
+    });
+
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendOfferLetterEmails(offerLetter, settings);
+    }
+
+    const nextOfferId = await dataStore.computeNextOfferId();
+    return res.status(201).json({ offerLetter, nextOfferId, emailStatus });
+  } catch (err) {
+    console.error('Create offer letter error:', err);
+    return res.status(500).json({ message: 'Failed to issue offer letter.' });
+  }
+});
+
+router.patch('/offer-letters/:id/status', async (req, res) => {
+  try {
+    const offerLetter = await dataStore.toggleOfferStatus(req.params.id);
+    if (!offerLetter) return res.status(404).json({ message: 'Offer letter not found.' });
+    return res.json({ offerLetter });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update offer letter status.' });
+  }
+});
+
+router.delete('/offer-letters/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteOfferLetter(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Offer letter not found.' });
+    const nextOfferId = await dataStore.computeNextOfferId();
+    return res.json({ message: 'Offer letter deleted.', nextOfferId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete offer letter.' });
   }
 });
 

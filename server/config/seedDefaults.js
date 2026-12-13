@@ -6,6 +6,7 @@ const Career = require('../models/Career');
 const Certificate = require('../models/Certificate');
 const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
+const OfferLetter = require('../models/OfferLetter');
 
 const DEFAULT_SETTINGS = {
   singletonKey: 'primary',
@@ -160,6 +161,24 @@ const DEFAULT_CERTIFICATES = [
   }
 ];
 
+const DEFAULT_OFFER_LETTERS = [
+  {
+    offerId: 'GZI-OFR-2026-1001',
+    studentName: 'Karthik Raja',
+    studentEmail: 'genzideology786@gmail.com',
+    studentPhone: '+91 98765 43210',
+    programType: 'Internship',
+    programTitle: 'Full-Stack Web Engineering Internship',
+    duration: '6 Weeks',
+    mode: 'Remote • Beginner to Pro',
+    startDate: '2026-12-15',
+    issueDate: '2026-12-13',
+    stipendOrPerks: 'Live Client Architecture, Mentor Code Reviews & MSME QR-Verified Certificate',
+    note: 'We are delighted to offer you a mentored Internship seat with GenZ Ideology (MSME Reg: UDYAM-TN-20-0268169). Complete your project milestones to receive your official QR-verified completion certificate.',
+    status: 'Active'
+  }
+];
+
 async function ensureSeeded() {
   const existingSettings = await SiteSettings.findOne({ singletonKey: 'primary' });
   if (!existingSettings) {
@@ -190,6 +209,9 @@ async function ensureSeeded() {
   if ((await Certificate.countDocuments()) === 0) {
     await Certificate.insertMany(DEFAULT_CERTIFICATES);
   }
+  if ((await OfferLetter.countDocuments()) === 0) {
+    await OfferLetter.insertMany(DEFAULT_OFFER_LETTERS);
+  }
 }
 
 async function resetDatabaseToDefaults() {
@@ -199,6 +221,7 @@ async function resetDatabaseToDefaults() {
     Program.deleteMany({}),
     Career.deleteMany({}),
     Certificate.deleteMany({}),
+    OfferLetter.deleteMany({}),
     Inquiry.deleteMany({}),
     Enrollment.deleteMany({})
   ]);
@@ -211,6 +234,7 @@ module.exports = {
   DEFAULT_PROGRAMS,
   DEFAULT_CAREERS,
   DEFAULT_CERTIFICATES,
+  DEFAULT_OFFER_LETTERS,
   ensureSeeded,
   resetDatabaseToDefaults
 };

@@ -40,7 +40,7 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
           ? `Payment verified! ${program.title} unlocked & email sent to ${email}.`
           : `Payment verified! ${program.title} is now unlocked.`
       );
-      onUnlocked(data.enrollment);
+      onUnlocked(data.enrollment, data.offerLetter);
     } catch (err) {
       setError(err.message || 'Payment failed. Please try again.');
     } finally {

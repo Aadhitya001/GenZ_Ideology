@@ -1,0 +1,406 @@
+import React, { useMemo, useState } from 'react';
+import { downloadOfferLetterPNG, getOfferUrl } from '../../utils/offerLetterCanvas';
+import { MSME_REG_NO, MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from '../MsmeGovBadge';
+import QrCodeBox from '../QrCodeBox';
+import { AdminEmptyState, AdminSearchInput, CertIcon, ConfirmDeleteButton } from './AdminUi';
+
+export default function AdminOfferLettersTab({
+  offerLetters,
+  nextOfferId,
+  offerForm,
+  setOfferForm,
+  programs,
+  settings,
+  onIssueOffer,
+  onToggleStatus,
+  onDeleteOffer,
+  onCopyUrl,
+  onViewOffer,
+  onToast
+}) {
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('All');
+  const [showComposer, setShowComposer] = useState(true);
+
+  const matchingPrograms = useMemo(
+    () => programs.filter((p) => (offerForm.programType === 'Course' ? p.type === 'course' : p.type === 'internship')),
+    [programs, offerForm.programType]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return offerLetters.filter((o) => {
+      if (typeFilter !== 'All' && o.programType !== typeFilter) return false;
+      if (!q) return true;
+      return (
+        (o.offerId || '').toLowerCase().includes(q) ||
+        (o.studentName || '').toLowerCase().includes(q) ||
+        (o.studentEmail || '').toLowerCase().includes(q) ||
+        (o.programTitle || '').toLowerCase().includes(q)
+      );
+    });
+  }, [offerLetters, search, typeFilter]);
+
+  const handleSelectProgramPreset = (title) => {
+    const match = programs.find((p) => p.title === title);
+    if (!match) return;
+    setOfferForm((prev) => ({
+      ...prev,
+      programTitle: match.title,
+      duration: match.duration || prev.duration,
+      mode: match.mode || prev.mode
+    }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 className="text-xl font-bold text-white">Student Offer Letters (Internships &amp; Courses)</h4>
+          <p className="text-xs text-silverDim">
+            Issue MSME-sealed Offer Letters ({MSME_REG_NO}) with Govt. of India MSME emblem, Seal &amp; Dual QR verification.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowComposer((p) => !p)}
+          className="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/10 transition"
+        >
+          {showComposer ? 'Hide Offer Composer' : '+ Issue Offer Letter'}
+        </button>
+      </div>
+
+      {showComposer && (
+        <div className="grid lg:grid-cols-12 gap-5 items-start">
+          <form onSubmit={onIssueOffer} className="lg:col-span-7 rounded-2xl p-5 border border-slate-700/75 bg-[#060d20]/90 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h5 className="text-base font-bold text-white">Issue New Offer Letter</h5>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/50 text-cyanAurora">
+                Next Ref: {nextOfferId}
+              </span>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Student Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={offerForm.studentName}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, studentName: e.target.value }))}
+                  placeholder="e.g., Priya Nair"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Student Email *</label>
+                <input
+                  type="email"
+                  required
+                  value={offerForm.studentEmail}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, studentEmail: e.target.value }))}
+                  placeholder="student@gmail.com"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Phone / WhatsApp</label>
+                <input
+                  type="tel"
+                  value={offerForm.studentPhone}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, studentPhone: e.target.value }))}
+                  placeholder="+91 98765 43210"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Offer Category *</label>
+                <select
+                  value={offerForm.programType}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, programType: e.target.value }))}
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                >
+                  <option value="Internship">Internship Offer Letter</option>
+                  <option value="Course">Course Offer Letter</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Quick Pick from Catalog</label>
+                <select
+                  value=""
+                  onChange={(e) => handleSelectProgramPreset(e.target.value)}
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                >
+                  <option value="">Select {offerForm.programType} preset...</option>
+                  {matchingPrograms.map((p) => (
+                    <option key={p._id} value={p.title}>
+                      {p.title} ({p.duration})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Program Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={offerForm.programTitle}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, programTitle: e.target.value }))}
+                  placeholder="e.g., Full-Stack Web Engineering Internship"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Duration *</label>
+                <input
+                  type="text"
+                  required
+                  value={offerForm.duration}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, duration: e.target.value }))}
+                  placeholder="e.g., 6 Weeks"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-3 gap-3.5">
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Mode / Schedule *</label>
+                <input
+                  type="text"
+                  required
+                  value={offerForm.mode}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, mode: e.target.value }))}
+                  placeholder="Remote • Mentored"
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Start Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={offerForm.startDate}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, startDate: e.target.value }))}
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Issue Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={offerForm.issueDate}
+                  onChange={(e) => setOfferForm((p) => ({ ...p, issueDate: e.target.value }))}
+                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Deliverables / Stipend / Perks *</label>
+              <input
+                type="text"
+                required
+                value={offerForm.stipendOrPerks}
+                onChange={(e) => setOfferForm((p) => ({ ...p, stipendOrPerks: e.target.value }))}
+                className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Formal Offer Note *</label>
+              <textarea
+                rows="2"
+                required
+                value={offerForm.note}
+                onChange={(e) => setOfferForm((p) => ({ ...p, note: e.target.value }))}
+                className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-silverMid cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={offerForm.sendEmail}
+                onChange={(e) => setOfferForm((p) => ({ ...p, sendEmail: e.target.checked }))}
+                className="w-4 h-4 accent-cyan-400"
+              />
+              <span>Automatically email Offer Letter link to Student&apos;s inbox</span>
+            </label>
+
+            <button type="submit" className="w-full py-3 rounded-xl text-sm font-bold uppercase tracking-wider btn-aurora">
+              Issue Offer Letter &amp; Seal Document
+            </button>
+          </form>
+
+          {/* Live Offer Letter Preview Card */}
+          <div className="lg:col-span-5 rounded-2xl p-5 border border-cyanAurora/35 bg-[#060d20]/90 space-y-4">
+            <div className="flex items-center justify-between">
+              <h5 className="text-xs uppercase tracking-[0.2em] text-cyanAurora font-bold">Live MSME Offer Preview</h5>
+              <span className="text-[11px] text-silverDim">{nextOfferId}</span>
+            </div>
+
+            <div className="bg-white text-slate-900 rounded-xl overflow-hidden border-2 border-[#07122b] shadow-xl">
+              <div className="bg-[#07122b] px-4 py-3 border-b-2 border-cyanAurora flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <img src="/logo-genz.jpg" alt="GZ" className="w-7 h-7 object-contain mix-blend-screen" />
+                  <div>
+                    <div className="text-xs font-bold tracking-wider uppercase text-white">GenZ Ideology</div>
+                    <div className="text-[9px] text-cyanAurora uppercase">Official {offerForm.programType} Offer</div>
+                  </div>
+                </div>
+                <MsmeGovBadge theme="dark" className="scale-[0.82] origin-right" />
+              </div>
+
+              <div className="p-4 space-y-2.5 text-xs">
+                <div className="text-center font-bold text-[#07122b] uppercase tracking-wider border-b border-slate-200 pb-2">
+                  Official {offerForm.programType} Offer Letter
+                </div>
+                <div>
+                  <span className="text-slate-500">To:</span>{' '}
+                  <strong className="text-[#07122b]">{offerForm.studentName || 'Student Full Name'}</strong>
+                </div>
+                <div className="text-slate-700 leading-relaxed">
+                  Program: <strong className="text-blue-900">{offerForm.programTitle || 'Program Title'}</strong> ({offerForm.duration || 'Duration'})
+                </div>
+                <div className="flex items-center justify-between pt-3 border-t border-slate-200">
+                  <OfficialGzSeal theme="light" sizeClass="w-16 h-16" />
+                  <div className="flex items-center gap-2">
+                    <MsmeQrBadge theme="light" sizeClass="w-12 h-12" />
+                    <div className="p-1 bg-white border border-blue-900 rounded">
+                      <QrCodeBox value={getOfferUrl(nextOfferId)} size={48} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Registry Search & Filter */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h5 className="text-base font-bold text-white">
+            Issued Offer Letters <span className="text-xs font-normal text-silverDim">({filtered.length} of {offerLetters.length})</span>
+          </h5>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <AdminSearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search Offer ID, student name, email, or program..."
+            />
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="luxury-input px-3 py-2 rounded-xl text-xs"
+            >
+              <option value="All">All Offers</option>
+              <option value="Internship">Internships</option>
+              <option value="Course">Courses</option>
+            </select>
+          </div>
+        </div>
+
+        {!filtered.length ? (
+          <AdminEmptyState
+            icon={CertIcon}
+            title={offerLetters.length ? 'No matching offer letters' : 'No offer letters issued yet'}
+            subtitle={offerLetters.length ? 'Adjust your search keyword or type filter.' : 'Issue your first MSME-sealed Internship or Course Offer Letter above.'}
+          />
+        ) : (
+          <div className="space-y-3">
+            {filtered.map((o) => {
+              const isActive = o.status === 'Active';
+              return (
+                <div
+                  key={o._id}
+                  className="rounded-2xl p-4 border border-slate-700/70 bg-[#050c1d]/85 hover:border-cyanAurora/40 transition flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-cyanAurora text-sm">{o.offerId}</span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          isActive
+                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40'
+                            : 'bg-red-950 text-red-300 border border-red-500/40'
+                        }`}
+                      >
+                        {o.status}
+                      </span>
+                      <span className="text-xs text-silverDim">&bull; {o.programType} Offer</span>
+                    </div>
+                    <div className="text-base font-bold text-white">
+                      {o.studentName} &mdash; <span className="text-silverMid font-normal">{o.programTitle}</span>
+                    </div>
+                    <div className="text-xs text-silverDim">
+                      {o.studentEmail} &bull; Start: {o.startDate} &bull; Duration: {o.duration}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onViewOffer(o)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold btn-silver-outline"
+                    >
+                      View Letter
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        onToast('Rendering High-Res A4 Offer Letter PNG...');
+                        await downloadOfferLetterPNG(o, settings);
+                        onToast('Offer Letter PNG downloaded!');
+                      }}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora"
+                    >
+                      PNG
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onViewOffer(o);
+                        setTimeout(() => window.print(), 250);
+                      }}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-600 text-silverMid hover:text-white"
+                    >
+                      Print
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onCopyUrl(o.offerId)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15"
+                    >
+                      Copy URL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleStatus(o)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                        isActive
+                          ? 'border-amber-500/50 text-amber-300 hover:bg-amber-950/60'
+                          : 'border-emerald-500/50 text-emerald-300 hover:bg-emerald-950/60'
+                      }`}
+                    >
+                      {isActive ? 'Revoke' : 'Activate'}
+                    </button>
+                    <ConfirmDeleteButton onConfirm={() => onDeleteOffer(o)} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

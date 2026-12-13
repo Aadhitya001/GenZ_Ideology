@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
 import { getVerifyUrl } from '../utils/certificateCanvas';
+import { getOfferUrl } from '../utils/offerLetterCanvas';
 import GzLogo from './GzLogo';
 import AdminOverviewTab from './admin/AdminOverviewTab';
 import AdminCertificatesTab from './admin/AdminCertificatesTab';
+import AdminOfferLettersTab from './admin/AdminOfferLettersTab';
 import AdminProgramsTab from './admin/AdminProgramsTab';
 import { AdminCareersTab, AdminServicesTab } from './admin/AdminServicesCareersTab';
 import { AdminEnrollmentsTab, AdminInquiriesTab } from './admin/AdminLeadsTab';
@@ -26,6 +28,27 @@ import {
 const DEFAULT_CERT_NOTE =
   'For exemplary dedication, architectural rigor, and successful delivery of verified engineering milestones under GenZ Ideology.';
 
+const DEFAULT_OFFER_NOTE =
+  'We are pleased to extend this official offer to join GenZ Ideology (MSME Reg: UDYAM-TN-20-0268169). You will collaborate on practical engineering deliverables with mentor reviews and earn a QR-verified credential upon completion.';
+
+const INITIAL_OFFER_FORM = () => {
+  const today = new Date().toISOString().split('T')[0];
+  return {
+    studentName: '',
+    studentEmail: '',
+    studentPhone: '',
+    programType: 'Internship',
+    programTitle: '',
+    duration: '',
+    mode: 'Remote • Mentored',
+    startDate: today,
+    issueDate: today,
+    stipendOrPerks: 'Hands-on Capstone Project, Mentor Code Reviews & MSME QR-Verified Certificate',
+    note: DEFAULT_OFFER_NOTE,
+    sendEmail: true
+  };
+};
+
 const INITIAL_PROGRAM_FORM = (fee) => ({
   title: '',
   duration: '',
@@ -47,11 +70,14 @@ export default function AdminCmsModal({
   careers,
   onRefreshPublic,
   onViewCertificate,
+  onViewOfferLetter,
   onToast
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [certificates, setCertificates] = useState([]);
   const [nextCertId, setNextCertId] = useState(`GZI-${new Date().getFullYear()}-1002`);
+  const [offerLetters, setOfferLetters] = useState([]);
+  const [nextOfferId, setNextOfferId] = useState(`GZI-OFR-${new Date().getFullYear()}-1002`);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [storageStats, setStorageStats] = useState(null);
@@ -66,6 +92,7 @@ export default function AdminCmsModal({
     grade: 'A+ (Distinction)',
     note: DEFAULT_CERT_NOTE
   });
+  const [offerForm, setOfferForm] = useState(() => INITIAL_OFFER_FORM());
 
   const [internForm, setInternForm] = useState(() => INITIAL_PROGRAM_FORM('1499'));
   const [courseForm, setCourseForm] = useState(() => INITIAL_PROGRAM_FORM('999'));
@@ -95,8 +122,9 @@ export default function AdminCmsModal({
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, inqRes, setRes, enrRes, storageRes] = await Promise.all([
+      const [certRes, offerRes, inqRes, setRes, enrRes, storageRes] = await Promise.all([
         apiRequest('/api/admin/certificates'),
+        apiRequest('/api/admin/offer-letters'),
         apiRequest('/api/admin/inquiries'),
         apiRequest('/api/admin/settings'),
         apiRequest('/api/admin/enrollments'),
@@ -104,6 +132,8 @@ export default function AdminCmsModal({
       ]);
       setCertificates(certRes.certificates || []);
       if (certRes.nextCertId) setNextCertId(certRes.nextCertId);
+      setOfferLetters(offerRes.offerLetters || []);
+      if (offerRes.nextOfferId) setNextOfferId(offerRes.nextOfferId);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
       if (storageRes?.storage) setStorageStats(storageRes.storage);
@@ -181,6 +211,80 @@ export default function AdminCmsModal({
     } catch (err) {
       onToast(err.message);
     }
+  };
+
+  const handleIssueOffer = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/offer-letters', {
+        method: 'POST',
+        body: JSON.stringify(offerForm)
+      });
+      setOfferLetters((prev) => [res.offerLetter, ...prev]);
+      if (res.nextOfferId) setNextOfferId(res.nextOfferId);
+      setOfferForm(INITIAL_OFFER_FORM());
+      refreshStorageOnly();
+      onToast(
+        res.emailStatus?.studentSent
+          ? `Offer Letter ${res.offerLetter.offerId} issued & emailed to ${res.offerLetter.studentEmail}!`
+          : `Offer Letter ${res.offerLetter.offerId} issued & sealed!`
+      );
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleOfferStatus = async (offer) => {
+    try {
+      const res = await apiRequest(`/api/admin/offer-letters/${offer._id}/status`, { method: 'PATCH' });
+      setOfferLetters((prev) => prev.map((o) => (o._id === offer._id ? res.offerLetter : o)));
+      onToast(`${res.offerLetter.offerId} marked as ${res.offerLetter.status}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteOffer = async (offer) => {
+    try {
+      const res = await apiRequest(`/api/admin/offer-letters/${offer._id}`, { method: 'DELETE' });
+      setOfferLetters((prev) => prev.filter((o) => o._id !== offer._id));
+      if (res.nextOfferId) setNextOfferId(res.nextOfferId);
+      refreshStorageOnly();
+      onToast(`Offer Letter ${offer.offerId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handlePrepareOfferFromInquiry = (inq) => {
+    const raw = String(inq.interest || '');
+    const isCourse = raw.toLowerCase().startsWith('course:');
+    const cleanTitle = raw.replace(/^(internship|course|career application|waitlist notify request):\s*/i, '').trim();
+    const match = programs.find((p) => p.title.toLowerCase() === cleanTitle.toLowerCase());
+    setOfferForm({
+      ...INITIAL_OFFER_FORM(),
+      studentName: inq.name || '',
+      studentEmail: inq.email || '',
+      studentPhone: inq.phone || '',
+      programType: isCourse || match?.type === 'course' ? 'Course' : 'Internship',
+      programTitle: match?.title || cleanTitle || 'Full-Stack Web Engineering Internship',
+      duration: match?.duration || '6 Weeks',
+      mode: match?.mode || 'Remote • Mentored'
+    });
+    setActiveTab('offerLetters');
+  };
+
+  const handlePrepareOfferFromEnrollment = (enr) => {
+    setOfferForm({
+      ...INITIAL_OFFER_FORM(),
+      studentName: enr.studentName || '',
+      studentEmail: enr.studentEmail || '',
+      studentPhone: enr.studentPhone || '',
+      programType: enr.programType === 'course' ? 'Course' : 'Internship',
+      programTitle: enr.programTitle || '',
+      duration: enr.duration || '6 Weeks'
+    });
+    setActiveTab('offerLetters');
   };
 
   const handleAddProgram = async (e, type) => {
@@ -332,7 +436,10 @@ export default function AdminCmsModal({
     },
     {
       heading: 'Credentials',
-      items: [{ id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon }]
+      items: [
+        { id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon },
+        { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon }
+      ]
     },
     {
       heading: 'Catalog',
@@ -511,6 +618,7 @@ export default function AdminCmsModal({
             {activeTab === 'overview' && (
               <AdminOverviewTab
                 certificates={certificates}
+                offerLetters={offerLetters}
                 programs={programs}
                 services={services}
                 careers={careers}
@@ -520,6 +628,23 @@ export default function AdminCmsModal({
                 storageStats={storageStats}
                 onRefreshStorage={refreshStorageOnly}
                 onSelectTab={setActiveTab}
+              />
+            )}
+
+            {activeTab === 'offerLetters' && (
+              <AdminOfferLettersTab
+                offerLetters={offerLetters}
+                nextOfferId={nextOfferId}
+                offerForm={offerForm}
+                setOfferForm={setOfferForm}
+                programs={programs}
+                settings={settings}
+                onIssueOffer={handleIssueOffer}
+                onToggleStatus={handleToggleOfferStatus}
+                onDeleteOffer={handleDeleteOffer}
+                onCopyUrl={(offerId) => copyWithToast(getOfferUrl(offerId), 'Offer Letter URL')}
+                onViewOffer={onViewOfferLetter}
+                onToast={onToast}
               />
             )}
 
@@ -588,6 +713,7 @@ export default function AdminCmsModal({
                 inquiries={inquiries}
                 onClearInquiries={handleClearInquiries}
                 onCopyText={copyWithToast}
+                onPrepareOfferFromInquiry={handlePrepareOfferFromInquiry}
               />
             )}
 
@@ -595,6 +721,7 @@ export default function AdminCmsModal({
               <AdminEnrollmentsTab
                 enrollments={enrollments}
                 onCompleteEnrollment={handleCompleteEnrollmentAdmin}
+                onPrepareOfferFromEnrollment={handlePrepareOfferFromEnrollment}
               />
             )}
 

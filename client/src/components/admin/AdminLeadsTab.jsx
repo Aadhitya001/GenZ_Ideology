@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AdminEmptyState, AdminSearchInput, ConfirmDeleteButton, InboxIcon, RevenueIcon } from './AdminUi';
 
-export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText }) {
+export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText, onPrepareOfferFromInquiry }) {
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
@@ -97,6 +97,15 @@ export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText }) {
                   >
                     Copy Email
                   </button>
+                  {onPrepareOfferFromInquiry && (
+                    <button
+                      type="button"
+                      onClick={() => onPrepareOfferFromInquiry(inq)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora transition"
+                    >
+                      Issue Offer Letter &rarr;
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -107,7 +116,7 @@ export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText }) {
   );
 }
 
-export function AdminEnrollmentsTab({ enrollments, onCompleteEnrollment }) {
+export function AdminEnrollmentsTab({ enrollments, onCompleteEnrollment, onPrepareOfferFromEnrollment }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
 
@@ -210,7 +219,16 @@ export function AdminEnrollmentsTab({ enrollments, onCompleteEnrollment }) {
                   </div>
                 </div>
 
-                <div className="shrink-0">
+                <div className="flex flex-wrap gap-2 shrink-0">
+                  {onPrepareOfferFromEnrollment && (
+                    <button
+                      type="button"
+                      onClick={() => onPrepareOfferFromEnrollment(enr)}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold btn-silver-outline"
+                    >
+                      Issue Offer Letter
+                    </button>
+                  )}
                   {enr.certificateId ? (
                     <span className="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-bold bg-cyanAurora/15 border border-cyanAurora/45 text-cyanAurora">
                       Cert Issued: {enr.certificateId}

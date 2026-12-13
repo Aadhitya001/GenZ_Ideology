@@ -1,47 +1,16 @@
 import QRCode from 'qrcode';
+import {
+  drawFourPointStar,
+  drawMsmeGovBadge,
+  drawOfficialSealImage,
+  loadImage,
+  MSME_REG_NO,
+  wrapCanvasText
+} from './officialBranding';
 
 export function getVerifyUrl(certId) {
   const base = window.location.href.split('#')[0];
   return `${base}#verify=${encodeURIComponent(certId)}`;
-}
-
-function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = String(text || '').split(/\s+/);
-  let line = '';
-  let curY = y;
-  for (let n = 0; n < words.length; n += 1) {
-    const testLine = `${line}${words[n]} `;
-    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, curY);
-      line = `${words[n]} `;
-      curY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line.trim()) ctx.fillText(line.trim(), x, curY);
-  return curY;
-}
-
-function drawFourPointStar(ctx, cx, cy, r) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - r);
-  ctx.lineTo(cx + r * 0.26, cy - r * 0.26);
-  ctx.lineTo(cx + r, cy);
-  ctx.lineTo(cx + r * 0.26, cy + r * 0.26);
-  ctx.lineTo(cx, cy + r);
-  ctx.lineTo(cx - r * 0.26, cy + r * 0.26);
-  ctx.lineTo(cx - r, cy);
-  ctx.lineTo(cx - r * 0.26, cy - r * 0.26);
-  ctx.closePath();
-  const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  g.addColorStop(0, '#ffffff');
-  g.addColorStop(0.6, '#38e8ff');
-  g.addColorStop(1, '#0072ff');
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.restore();
 }
 
 function drawFallbackGzLogo(ctx, cx, cy, radius) {
@@ -80,65 +49,6 @@ function drawFallbackGzLogo(ctx, cx, cy, radius) {
   ctx.restore();
 }
 
-function drawOfficialSeal(ctx, cx, cy, r) {
-  ctx.save();
-  const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-  grad.addColorStop(0, '#ffffff');
-  grad.addColorStop(0.5, '#38e8ff');
-  grad.addColorStop(1, '#0072ff');
-
-  ctx.setLineDash([5, 5]);
-  ctx.strokeStyle = grad;
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = '#040a1f';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r - 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = grad;
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.36);
-  ctx.beginPath();
-  ctx.ellipse(0, 0, r - 14, (r - 14) * 0.36, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(56, 232, 255, 0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'bold 11px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY', cx, cy - 28);
-
-  ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('VERIFIED', cx, cy + 2);
-
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 10px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFICIAL SEAL', cx, cy + 32);
-  ctx.restore();
-}
-
-function loadImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = src;
-  });
-}
-
 export async function downloadCertificatePNG(cert, settings) {
   const W = 1600;
   const H = 1100;
@@ -147,7 +57,7 @@ export async function downloadCertificatePNG(cert, settings) {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Deep Cosmic Obsidian-Navy Gradient Background (matched to exact brand logo)
+  // Deep Cosmic Obsidian-Navy Gradient Background
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, '#030616');
   bgGrad.addColorStop(0.5, '#07112b');
@@ -184,7 +94,7 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.stroke();
   ctx.restore();
 
-  // Outer Metallic Silver Border
+  // Outer Metallic Silver + Inner Electric Cyan Frames
   const silverFrame = ctx.createLinearGradient(0, 0, W, H);
   silverFrame.addColorStop(0, '#ffffff');
   silverFrame.addColorStop(0.5, '#94a3b8');
@@ -193,7 +103,6 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.lineWidth = 5;
   ctx.strokeRect(28, 28, W - 56, H - 56);
 
-  // Inner Electric Cyan Border
   const cyanFrame = ctx.createLinearGradient(0, 0, W, 0);
   cyanFrame.addColorStop(0, '#0072ff');
   cyanFrame.addColorStop(0.5, '#38e8ff');
@@ -212,98 +121,115 @@ export async function downloadCertificatePNG(cert, settings) {
   drawFourPointStar(ctx, 64, H - 64, 18);
   drawFourPointStar(ctx, W - 64, H - 64, 18);
 
-  // Header Exact Brand Logo (composited via screen blend so #030616 blends seamlessly)
-  const logoImg = await loadImage('/logo-genz.jpg');
+  // Load Brand Logo, Official Seal & MSME QR concurrently
+  const qrDataUrl = await QRCode.toDataURL(getVerifyUrl(cert.certId), {
+    width: 156,
+    margin: 1,
+    color: { dark: '#030616', light: '#ffffff' },
+    errorCorrectionLevel: 'H'
+  });
+
+  const [logoImg, sealImg, msmeQrImg, verifyQrImg] = await Promise.all([
+    loadImage('/logo-genz.jpg'),
+    loadImage('/gz-seal.jpg'),
+    loadImage('/msme-qr.png'),
+    loadImage(qrDataUrl)
+  ]);
+
+  // Header Brand Logo
   if (logoImg) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
-    ctx.drawImage(logoImg, 108, 86, 156, 156);
+    ctx.drawImage(logoImg, 102, 86, 146, 146);
     ctx.restore();
   } else {
-    drawFallbackGzLogo(ctx, 186, 164, 62);
+    drawFallbackGzLogo(ctx, 175, 159, 58);
   }
 
   // Brand Title & Tagline
   ctx.textAlign = 'left';
-  const titleGrad = ctx.createLinearGradient(280, 120, 720, 175);
+  const titleGrad = ctx.createLinearGradient(260, 120, 720, 175);
   titleGrad.addColorStop(0, '#ffffff');
   titleGrad.addColorStop(0.6, '#e2e8f0');
   titleGrad.addColorStop(1, '#94a3b8');
   ctx.fillStyle = titleGrad;
-  ctx.font = 'bold 44px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY', 284, 156);
+  ctx.font = 'bold 42px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GENZ IDEOLOGY', 262, 150);
 
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('FROM CONVERSATION TO CREATION  •  FROM IDEAS TO INNOVATION', 284, 192);
+  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('FROM CONVERSATION TO CREATION  •  IDEAS TO INNOVATION', 262, 184);
+
+  // Official Govt. of India / Ministry of MSME Badge
+  drawMsmeGovBadge(ctx, W - 610, 110, 275, 88, 'dark');
 
   // Top-Right Credential Serial & Status
   ctx.textAlign = 'right';
   ctx.fillStyle = '#94a3b8';
-  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('CREDENTIAL SERIAL', W - 115, 134);
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('CREDENTIAL SERIAL', W - 110, 130);
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 30px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(cert.certId, W - 115, 172);
+  ctx.font = 'bold 28px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(cert.certId, W - 110, 166);
 
   ctx.fillStyle = cert.status === 'Active' ? '#34d399' : '#f87171';
-  ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`● STATUS: ${cert.status.toUpperCase()}`, W - 115, 204);
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`● STATUS: ${cert.status.toUpperCase()}`, W - 110, 196);
 
   // Header Divider
   ctx.strokeStyle = 'rgba(56, 232, 255, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(115, 250);
-  ctx.lineTo(W - 115, 250);
+  ctx.moveTo(110, 246);
+  ctx.lineTo(W - 110, 246);
   ctx.stroke();
 
   // Certificate Headline
   ctx.textAlign = 'center';
   ctx.fillStyle = '#38e8ff';
   ctx.font = 'bold 26px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`OFFICIAL CERTIFICATE OF ${cert.category.toUpperCase()}`, W / 2, 318);
+  ctx.fillText(`OFFICIAL CERTIFICATE OF ${cert.category.toUpperCase()}`, W / 2, 312);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = 'italic 24px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('This prestigious credential is proudly conferred upon', W / 2, 368);
+  ctx.fillText('This prestigious credential is proudly conferred upon', W / 2, 362);
 
   // Student Name in Silver-Foil Gradient
-  const nameGrad = ctx.createLinearGradient(W / 2 - 360, 410, W / 2 + 360, 480);
+  const nameGrad = ctx.createLinearGradient(W / 2 - 360, 405, W / 2 + 360, 475);
   nameGrad.addColorStop(0, '#ffffff');
   nameGrad.addColorStop(0.5, '#e2e8f0');
   nameGrad.addColorStop(1, '#cbd5e1');
   ctx.fillStyle = nameGrad;
-  ctx.font = 'bold 76px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(cert.studentName, W / 2, 456);
+  ctx.font = 'bold 74px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(cert.studentName, W / 2, 450);
 
   // Glowing Underline + Center 4-Point Star
   const lineHalf = 270;
-  const ulGrad = ctx.createLinearGradient(W / 2 - lineHalf, 482, W / 2 + lineHalf, 482);
+  const ulGrad = ctx.createLinearGradient(W / 2 - lineHalf, 476, W / 2 + lineHalf, 476);
   ulGrad.addColorStop(0, 'rgba(56,232,255,0)');
   ulGrad.addColorStop(0.5, '#38e8ff');
   ulGrad.addColorStop(1, 'rgba(56,232,255,0)');
   ctx.strokeStyle = ulGrad;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(W / 2 - lineHalf, 482);
-  ctx.lineTo(W / 2 - 22, 482);
-  ctx.moveTo(W / 2 + 22, 482);
-  ctx.lineTo(W / 2 + lineHalf, 482);
+  ctx.moveTo(W / 2 - lineHalf, 476);
+  ctx.lineTo(W / 2 - 22, 476);
+  ctx.moveTo(W / 2 + 22, 476);
+  ctx.lineTo(W / 2 + lineHalf, 476);
   ctx.stroke();
-  drawFourPointStar(ctx, W / 2, 482, 11);
+  drawFourPointStar(ctx, W / 2, 476, 11);
 
   // Domain Summary
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = '26px "Times New Roman", Times, Georgia, serif';
+  ctx.font = '25px "Times New Roman", Times, Georgia, serif';
   wrapCanvasText(
     ctx,
     `in recognition of exemplary mastery and verified completion of ${cert.domain}.`,
     W / 2,
-    538,
+    532,
     1180,
-    38
+    36
   );
 
   // 4-Cell Value Grid
@@ -316,8 +242,8 @@ export async function downloadCertificatePNG(cert, settings) {
   const gridW = 1180;
   const startX = (W - gridW) / 2;
   const cellW = (gridW - 45) / 4;
-  const cellY = 602;
-  const cellH = 88;
+  const cellY = 594;
+  const cellH = 86;
 
   cells.forEach((cell, idx) => {
     const cx = startX + idx * (cellW + 15);
@@ -334,68 +260,72 @@ export async function downloadCertificatePNG(cert, settings) {
 
     ctx.fillStyle = cell.accent ? '#38e8ff' : '#ffffff';
     ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(cell.value, cx + cellW / 2, cellY + 62);
+    ctx.fillText(cell.value, cx + cellW / 2, cellY + 60);
   });
 
   // Citation Note
   ctx.textAlign = 'center';
   ctx.fillStyle = '#cbd5e1';
-  ctx.font = 'italic 21px "Times New Roman", Times, Georgia, serif';
-  wrapCanvasText(ctx, `"${cert.note}"`, W / 2, 742, 1140, 30);
+  ctx.font = 'italic 20px "Times New Roman", Times, Georgia, serif';
+  wrapCanvasText(ctx, `"${cert.note}"`, W / 2, 732, 1140, 28);
 
   // Footer Divider
   ctx.strokeStyle = 'rgba(56, 232, 255, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(115, 810);
-  ctx.lineTo(W - 115, 810);
+  ctx.moveTo(110, 800);
+  ctx.lineTo(W - 110, 800);
   ctx.stroke();
 
   // Left Footer: Authorized Signatory
   ctx.textAlign = 'left';
   ctx.fillStyle = '#f8fafc';
-  ctx.font = 'italic bold 38px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GenZ Ideology', 120, 898);
+  ctx.font = 'italic bold 36px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GenZ Ideology', 115, 886);
 
   ctx.strokeStyle = 'rgba(56, 232, 255, 0.6)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(120, 916);
-  ctx.lineTo(420, 916);
+  ctx.moveTo(115, 904);
+  ctx.lineTo(410, 904);
   ctx.stroke();
 
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('AUTHORIZED SIGNATORY', 120, 946);
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('AUTHORIZED SIGNATORY', 115, 934);
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`Director & Verification Board  •  ${settings.email}`, 120, 974);
+  ctx.font = '15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`MSME Reg: ${MSME_REG_NO}  •  ${settings?.email || 'genzideology786@gmail.com'}`, 115, 962);
 
-  // Center Footer: Embossed Official Verification Seal
-  drawOfficialSeal(ctx, W / 2, 915, 76);
+  // Center Footer: Authentic Uploaded Circular Seal (/gz-seal.jpg)
+  drawOfficialSealImage(ctx, sealImg, W / 2 - 40, 912, 82, 'dark');
 
-  // Right Footer: Crisp White-Framed Scannable QR Code
-  const qrDataUrl = await QRCode.toDataURL(getVerifyUrl(cert.certId), {
-    width: 156,
-    margin: 1,
-    color: { dark: '#030616', light: '#ffffff' },
-    errorCorrectionLevel: 'H'
-  });
-  const qrImg = await loadImage(qrDataUrl);
-
-  const qrX = W - 275;
-  const qrY = 834;
+  // Right Footer: Dual QR (MSME Registered QR + Credential Verify QR)
+  const msmeX = W - 455;
+  const qrY = 828;
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(qrX - 8, qrY - 8, 162, 162);
+  ctx.fillRect(msmeX - 6, qrY - 6, 146, 146);
   ctx.strokeStyle = '#38e8ff';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(qrX - 8, qrY - 8, 162, 162);
-  if (qrImg) ctx.drawImage(qrImg, qrX, qrY, 146, 146);
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(msmeX - 6, qrY - 6, 146, 146);
+  if (msmeQrImg) ctx.drawImage(msmeQrImg, msmeX, qrY, 134, 134);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`SCAN TO VERIFY • ${cert.certId}`, qrX + 73, qrY + 176);
+  ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('MSME REG QR', msmeX + 67, qrY + 162);
+
+  const qrX = W - 265;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(qrX - 6, qrY - 6, 146, 146);
+  ctx.strokeStyle = '#38e8ff';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(qrX - 6, qrY - 6, 146, 146);
+  if (verifyQrImg) ctx.drawImage(verifyQrImg, qrX, qrY, 134, 134);
+
+  ctx.fillStyle = '#38e8ff';
+  ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`CERT • ${cert.certId}`, qrX + 67, qrY + 162);
 
   // Revoked Watermark Overlay
   if (cert.status !== 'Active') {

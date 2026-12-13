@@ -9,6 +9,7 @@ import ProgramsSection from './components/ProgramsSection';
 import VerifyCertSection from './components/VerifyCertSection';
 import CareersAndContactSection from './components/CareersAndContactSection';
 import CertificateModal from './components/CertificateModal';
+import OfferLetterModal from './components/OfferLetterModal';
 import PaymentCheckoutModal from './components/PaymentCheckoutModal';
 import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
@@ -40,6 +41,8 @@ export default function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [cmsOpen, setCmsOpen] = useState(false);
   const [activeCertModal, setActiveCertModal] = useState(null);
+  const [activeOfferModal, setActiveOfferModal] = useState(null);
+  const [offerLetters, setOfferLetters] = useState([]);
   const [checkoutProgram, setCheckoutProgram] = useState(null);
   const [portalOpen, setPortalOpen] = useState(false);
   const [enrollments, setEnrollments] = useState(() => {
@@ -124,6 +127,16 @@ export default function App() {
 
     fetchBootstrap().then(() => {
       const hash = window.location.hash || '';
+      const offerMatch = hash.match(/^#offer=(.+)$/i);
+      if (offerMatch && offerMatch[1]) {
+        const offerId = decodeURIComponent(offerMatch[1]).trim().toUpperCase();
+        apiRequest(`/api/offer-letters/verify/${encodeURIComponent(offerId)}`)
+          .then((res) => {
+            if (res.offerLetter) setActiveOfferModal(res.offerLetter);
+          })
+          .catch(() => showToast(`Offer letter ${offerId} could not be loaded.`));
+        return;
+      }
       if (hash && !hash.startsWith('#verify=') && hash !== '#/admin') {
         setTimeout(() => {
           const el = document.getElementById(hash.slice(1));
@@ -163,10 +176,13 @@ export default function App() {
     showToast('Logged out of Admin Studio');
   };
 
-  const handleProgramUnlocked = (enrollment) => {
+  const handleProgramUnlocked = (enrollment, offerLetter) => {
     setCheckoutProgram(null);
     const merged = [enrollment, ...enrollments.filter((e) => e._id !== enrollment._id)];
     updateEnrollmentsState(merged);
+    if (offerLetter) {
+      setOfferLetters((prev) => [offerLetter, ...prev.filter((o) => o.offerId !== offerLetter.offerId)]);
+    }
     setPortalOpen(true);
   };
 
@@ -337,10 +353,16 @@ export default function App() {
         isOpen={portalOpen}
         onClose={() => setPortalOpen(false)}
         enrollments={enrollments}
+        offerLetters={offerLetters}
         onUpdateEnrollments={updateEnrollmentsState}
+        onUpdateOfferLetters={setOfferLetters}
         onOpenCertificate={(cert) => {
           setPortalOpen(false);
           setActiveCertModal(cert);
+        }}
+        onOpenOfferLetter={(ofr) => {
+          setPortalOpen(false);
+          setActiveOfferModal(ofr);
         }}
         onToast={showToast}
       />
@@ -369,6 +391,7 @@ export default function App() {
         careers={careers}
         onRefreshPublic={fetchBootstrap}
         onViewCertificate={setActiveCertModal}
+        onViewOfferLetter={setActiveOfferModal}
         onToast={showToast}
       />
 
@@ -376,6 +399,13 @@ export default function App() {
         certificate={activeCertModal}
         settings={settings}
         onClose={() => setActiveCertModal(null)}
+        onToast={showToast}
+      />
+
+      <OfferLetterModal
+        offer={activeOfferModal}
+        settings={settings}
+        onClose={() => setActiveOfferModal(null)}
         onToast={showToast}
       />
 

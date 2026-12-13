@@ -11,12 +11,14 @@ const Career = require('../models/Career');
 const Certificate = require('../models/Certificate');
 const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
+const OfferLetter = require('../models/OfferLetter');
 const {
   DEFAULT_SETTINGS,
   DEFAULT_SERVICES,
   DEFAULT_PROGRAMS,
   DEFAULT_CAREERS,
   DEFAULT_CERTIFICATES,
+  DEFAULT_OFFER_LETTERS,
   ensureSeeded,
   resetDatabaseToDefaults
 } = require('./seedDefaults');
@@ -61,6 +63,7 @@ async function createSeededLocalData() {
     programs: DEFAULT_PROGRAMS.map((p) => ({ ...p, _id: makeId(), createdAt: now })),
     careers: DEFAULT_CAREERS.map((c) => ({ ...c, _id: makeId(), createdAt: now })),
     certificates: DEFAULT_CERTIFICATES.map((c) => ({ ...c, _id: makeId(), createdAt: now })),
+    offerLetters: DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now })),
     inquiries: [],
     enrollments: []
   };
@@ -81,6 +84,10 @@ async function initLocalStore() {
       const loaded = JSON.parse(fs.readFileSync(LOCAL_DB_PATH, 'utf8'));
       // Migrate older local-db files cleanly
       if (!Array.isArray(loaded.enrollments)) loaded.enrollments = [];
+      if (!Array.isArray(loaded.offerLetters)) {
+        const now = new Date().toISOString();
+        loaded.offerLetters = DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now }));
+      }
       if (Array.isArray(loaded.programs)) {
         loaded.programs = loaded.programs.map((p, idx) => {
           const def = DEFAULT_PROGRAMS[idx];
@@ -317,6 +324,90 @@ async function deleteCertificate(id) {
   return localData.certificates.length < before;
 }
 
+// -------- OFFER LETTERS --------
+async function computeNextOfferId() {
+  const year = new Date().getFullYear();
+  const prefix = `GZI-OFR-${year}-`;
+  const rows =
+    activeMode === 'mongodb'
+      ? await OfferLetter.find({ offerId: { $regex: `^${prefix}` } }).select('offerId').lean()
+      : (localData.offerLetters || []).filter((o) => o.offerId.startsWith(prefix));
+
+  let maxSeq = 1000;
+  rows.forEach((r) => {
+    const num = parseInt(r.offerId.slice(prefix.length), 10);
+    if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+  });
+  return `${prefix}${maxSeq + 1}`;
+}
+
+async function listOfferLetters() {
+  if (activeMode === 'mongodb') {
+    return OfferLetter.find().sort({ createdAt: -1 }).lean();
+  }
+  return [...(localData.offerLetters || [])];
+}
+
+async function findOfferByOfferId(offerId) {
+  const clean = String(offerId || '').trim().toUpperCase();
+  if (activeMode === 'mongodb') {
+    return OfferLetter.findOne({ offerId: clean }).lean();
+  }
+  return (localData.offerLetters || []).find((o) => o.offerId.toUpperCase() === clean) || null;
+}
+
+async function findOfferLettersByLookup(query) {
+  const clean = String(query || '').trim().toLowerCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') {
+    return OfferLetter.find({
+      $or: [{ studentEmail: clean }, { offerId: clean.toUpperCase() }]
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+  return (localData.offerLetters || []).filter(
+    (o) =>
+      (o.studentEmail || '').toLowerCase() === clean || (o.offerId || '').toLowerCase() === clean
+  );
+}
+
+async function createOfferLetter(payload) {
+  const offerId = await computeNextOfferId();
+  if (activeMode === 'mongodb') {
+    return (await OfferLetter.create({ ...payload, offerId, status: 'Active' })).toObject();
+  }
+  const item = { ...payload, offerId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
+  localData.offerLetters.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function toggleOfferStatus(id) {
+  if (activeMode === 'mongodb') {
+    const doc = await OfferLetter.findById(id);
+    if (!doc) return null;
+    doc.status = doc.status === 'Active' ? 'Revoked' : 'Active';
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.offerLetters || []).find((o) => o._id === id);
+  if (!item) return null;
+  item.status = item.status === 'Active' ? 'Revoked' : 'Active';
+  saveLocal();
+  return item;
+}
+
+async function deleteOfferLetter(id) {
+  if (activeMode === 'mongodb') {
+    return OfferLetter.findByIdAndDelete(id);
+  }
+  const before = (localData.offerLetters || []).length;
+  localData.offerLetters = (localData.offerLetters || []).filter((o) => o._id !== id);
+  saveLocal();
+  return localData.offerLetters.length < before;
+}
+
 // -------- INQUIRIES --------
 async function listInquiries() {
   if (activeMode === 'mongodb') {
@@ -456,6 +547,7 @@ async function getStorageStats() {
 
   const collectionSpecs = [
     { key: 'certificates', label: 'Certificates', model: Certificate },
+    { key: 'offerLetters', label: 'Offer Letters', model: OfferLetter },
     { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
     { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
     { key: 'programs', label: 'Internships & Courses', model: Program },
@@ -521,6 +613,7 @@ async function getStorageStats() {
 
   const collections = [
     { key: 'certificates', label: 'Certificates', rows: localData?.certificates || [] },
+    { key: 'offerLetters', label: 'Offer Letters', rows: localData?.offerLetters || [] },
     { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
     { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
     { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
@@ -605,6 +698,13 @@ module.exports = {
   createCertificate,
   toggleCertificateStatus,
   deleteCertificate,
+  computeNextOfferId,
+  listOfferLetters,
+  findOfferByOfferId,
+  findOfferLettersByLookup,
+  createOfferLetter,
+  toggleOfferStatus,
+  deleteOfferLetter,
   listInquiries,
   createInquiry,
   clearInquiries,

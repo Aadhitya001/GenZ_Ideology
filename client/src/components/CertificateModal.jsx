@@ -1,6 +1,7 @@
 import React from 'react';
 import GzLogo from './GzLogo';
 import QrCodeBox from './QrCodeBox';
+import { MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from './MsmeGovBadge';
 import { downloadCertificatePNG, getVerifyUrl } from '../utils/certificateCanvas';
 
 function FourPointStar({ className = 'w-4 h-4' }) {
@@ -15,35 +16,6 @@ function FourPointStar({ className = 'w-4 h-4' }) {
         </linearGradient>
       </defs>
     </svg>
-  );
-}
-
-function OfficialSeal() {
-  return (
-    <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center select-none">
-      <svg className="w-full h-full drop-shadow-[0_0_16px_rgba(56,232,255,0.35)]" viewBox="0 0 120 120" fill="none">
-        <defs>
-          <linearGradient id="sealRing" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="45%" stopColor="#38e8ff" />
-            <stop offset="100%" stopColor="#0072ff" />
-          </linearGradient>
-        </defs>
-        <circle cx="60" cy="60" r="54" stroke="url(#sealRing)" strokeWidth="2" strokeDasharray="3 3" />
-        <circle cx="60" cy="60" r="46" fill="#040a1f" stroke="url(#sealRing)" strokeWidth="1.8" />
-        <circle cx="60" cy="60" r="34" stroke="#38e8ff" strokeOpacity="0.4" strokeWidth="1" />
-        <ellipse cx="60" cy="60" rx="44" ry="16" transform="rotate(-22 60 60)" stroke="#38e8ff" strokeOpacity="0.45" strokeWidth="1" />
-        <text x="60" y="37" textAnchor="middle" fill="#cbd5e1" fontSize="6.2" fontWeight="bold" letterSpacing="1.3">
-          GENZ IDEOLOGY
-        </text>
-        <text x="60" y="63" textAnchor="middle" fill="#38e8ff" fontSize="13" fontWeight="bold" letterSpacing="1.5">
-          VERIFIED
-        </text>
-        <text x="60" y="86" textAnchor="middle" fill="#94a3b8" fontSize="6.2" fontWeight="bold" letterSpacing="1.3">
-          OFFICIAL SEAL
-        </text>
-      </svg>
-    </div>
   );
 }
 
@@ -102,22 +74,25 @@ function CertificateSheet({ certificate }) {
               </div>
             </div>
 
-            <div className="text-center sm:text-right space-y-1">
-              <div className="text-[10px] uppercase tracking-[0.26em] text-silverDim font-bold">
-                Credential Serial
-              </div>
-              <div className="text-lg sm:text-xl font-bold text-white tracking-wider">
-                {certificate.certId}
-              </div>
-              <div
-                className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                  isActive
-                    ? 'bg-emerald-950/80 text-emerald-300 border-emerald-400/60'
-                    : 'bg-red-950/80 text-red-300 border-red-400/60'
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-red-400'}`} />
-                {certificate.status}
+            <div className="flex flex-col sm:flex-row items-center gap-3.5">
+              <MsmeGovBadge theme="dark" />
+              <div className="text-center sm:text-right space-y-1">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-silverDim font-bold">
+                  Credential Serial
+                </div>
+                <div className="text-lg sm:text-xl font-bold text-white tracking-wider">
+                  {certificate.certId}
+                </div>
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
+                    isActive
+                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-400/60'
+                      : 'bg-red-950/80 text-red-300 border-red-400/60'
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                  {certificate.status}
+                </div>
               </div>
             </div>
           </div>
@@ -175,7 +150,7 @@ function CertificateSheet({ certificate }) {
             </p>
           </div>
 
-          {/* Footer: Signatory, Official Seal & Scannable QR */}
+          {/* Footer: Signatory, Official MSME Seal & Dual QR Verification */}
           <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-6 items-center pt-5 border-t border-cyanAurora/25">
             <div className="text-center sm:text-left">
               <div className="w-44 mx-auto sm:mx-0 border-b border-cyanAurora/50 pb-1 font-bold italic text-xl silver-foil-text">
@@ -185,18 +160,22 @@ function CertificateSheet({ certificate }) {
                 Authorized Signatory
               </div>
               <div className="text-[10px] text-silverDim">Director &amp; Verification Board</div>
+              <div className="text-[10px] text-silverDim/90 mt-0.5">MSME: UDYAM-TN-20-0268169</div>
             </div>
 
             <div className="flex justify-center">
-              <OfficialSeal />
+              <OfficialGzSeal theme="dark" sizeClass="w-24 h-24 sm:w-28 sm:h-28" />
             </div>
 
-            <div className="flex flex-col items-center sm:items-end gap-1.5">
-              <div className="p-1.5 bg-white rounded-lg border-2 border-cyanAurora shadow-[0_0_20px_rgba(56,232,255,0.28)]">
-                <QrCodeBox value={verifyUrl} size={86} />
-              </div>
-              <div className="text-[10px] uppercase tracking-[0.2em] text-cyanAurora font-bold">
-                Scan to Verify &bull; {certificate.certId}
+            <div className="flex items-end justify-center sm:justify-end gap-3.5">
+              <MsmeQrBadge theme="dark" sizeClass="w-[74px] h-[74px]" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="p-1 bg-white rounded-lg border-2 border-cyanAurora shadow-[0_0_20px_rgba(56,232,255,0.28)]">
+                  <QrCodeBox value={verifyUrl} size={74} />
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.14em] text-cyanAurora font-bold">
+                  Cert QR &bull; {certificate.certId}
+                </div>
               </div>
             </div>
           </div>

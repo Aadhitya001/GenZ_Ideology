@@ -5,8 +5,11 @@ export default function StudentPortalModal({
   isOpen,
   onClose,
   enrollments,
+  offerLetters = [],
   onUpdateEnrollments,
+  onUpdateOfferLetters,
   onOpenCertificate,
+  onOpenOfferLetter,
   onToast
 }) {
   const [lookupQuery, setLookupQuery] = useState('');
@@ -21,11 +24,15 @@ export default function StudentPortalModal({
     setSearching(true);
     try {
       const data = await apiRequest(`/api/enrollments/lookup?query=${encodeURIComponent(lookupQuery.trim())}`);
-      if (!data.enrollments || !data.enrollments.length) {
-        onToast('No paid enrollments found for that Email or Enrollment ID.');
+      const enrList = data.enrollments || [];
+      const offerList = data.offerLetters || [];
+      if (onUpdateOfferLetters) onUpdateOfferLetters(offerList);
+
+      if (!enrList.length && !offerList.length) {
+        onToast('No enrollments or offer letters found for that Email or ID.');
       } else {
-        onUpdateEnrollments(data.enrollments);
-        onToast(`Loaded ${data.enrollments.length} unlocked program(s).`);
+        onUpdateEnrollments(enrList);
+        onToast(`Loaded ${enrList.length} program(s) & ${offerList.length} offer letter(s).`);
       }
     } catch (err) {
       onToast(err.message || 'Lookup failed.');
@@ -117,7 +124,43 @@ export default function StudentPortalModal({
             </button>
           </form>
 
-          {!enrollments.length ? (
+          {offerLetters.length > 0 && (
+            <div className="space-y-3">
+              <div className="text-xs uppercase tracking-[0.2em] text-cyanAurora font-bold">
+                Official MSME Offer Letters ({offerLetters.length})
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {offerLetters.map((ofr) => (
+                  <div
+                    key={ofr._id || ofr.offerId}
+                    className="rounded-2xl bg-[#07122b]/90 border border-cyanAurora/35 p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-cyanAurora">{ofr.offerId}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/40 font-bold">
+                          {ofr.programType} Offer
+                        </span>
+                      </div>
+                      <div className="text-base font-bold text-white mt-1">{ofr.programTitle}</div>
+                      <div className="text-xs text-silverDim mt-0.5">
+                        {ofr.studentName} &bull; Start: {ofr.startDate}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenOfferLetter && onOpenOfferLetter(ofr)}
+                      className="w-full py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                    >
+                      View / Download Offer Letter &rarr;
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {!enrollments.length && !offerLetters.length ? (
             <div className="rounded-2xl bg-obsidian/80 border border-white/10 p-8 text-center space-y-2">
               <div className="text-lg font-bold text-white">No Unlocked Programs Loaded</div>
               <p className="text-sm text-silverDim max-w-lg mx-auto">

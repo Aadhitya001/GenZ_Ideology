@@ -3,7 +3,8 @@ const dataStore = require('../config/dataStore');
 const {
   sendInquiryEmails,
   sendEnrollmentUnlockEmails,
-  sendCertificateIssuedEmails
+  sendCertificateIssuedEmails,
+  sendOfferLetterEmails
 } = require('../config/mailer');
 
 const router = express.Router();
@@ -42,6 +43,33 @@ router.get('/bootstrap', async (req, res) => {
   } catch (err) {
     console.error('Bootstrap error:', err);
     return res.status(500).json({ message: 'Failed to load site data.' });
+  }
+});
+
+// GET /api/offer-letters/verify/:offerId
+router.get('/offer-letters/verify/:offerId', async (req, res) => {
+  try {
+    const offerId = decodeURIComponent(req.params.offerId || '').trim().toUpperCase();
+    if (!offerId) return res.status(400).json({ message: 'Offer ID is required.' });
+    const offerLetter = await dataStore.findOfferByOfferId(offerId);
+    if (!offerLetter) {
+      return res.status(404).json({ found: false, message: `No offer letter matching ${offerId} found.` });
+    }
+    return res.json({ found: true, offerLetter });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to verify offer letter.' });
+  }
+});
+
+// GET /api/offer-letters/lookup?query=email_or_offerId
+router.get('/offer-letters/lookup', async (req, res) => {
+  try {
+    const q = String(req.query.query || '').trim();
+    if (!q) return res.status(400).json({ message: 'Enter your email or Offer Letter ID.' });
+    const offerLetters = await dataStore.findOfferLettersByLookup(q);
+    return res.json({ offerLetters });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to look up offer letters.' });
   }
 });
 
@@ -134,10 +162,25 @@ router.post('/enrollments/checkout', async (req, res) => {
       certificateId: ''
     });
 
+    const today = new Date().toISOString().split('T')[0];
+    const offerLetter = await dataStore.createOfferLetter({
+      studentName: enrollment.studentName,
+      studentEmail: enrollment.studentEmail,
+      studentPhone: enrollment.studentPhone,
+      programType: program.type === 'internship' ? 'Internship' : 'Course',
+      programTitle: program.title,
+      duration: program.duration,
+      mode: program.mode || 'Remote • Mentored',
+      startDate: today,
+      issueDate: today,
+      stipendOrPerks: `Unlocked Portal Modules (${(program.modules || []).length || 4}) & MSME QR-Verified Certificate`,
+      note: `Congratulations ${enrollment.studentName}! Your enrollment in ${program.title} (${enrollment.enrollmentId}) under GenZ Ideology (MSME Reg: UDYAM-TN-20-0268169) is officially confirmed.`
+    });
+
     const settings = await dataStore.getSettings();
     const emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
 
-    return res.status(201).json({ enrollment, emailStatus });
+    return res.status(201).json({ enrollment, offerLetter, emailStatus });
   } catch (err) {
     console.error('Checkout error:', err);
     return res.status(500).json({ message: 'Failed to process payment and unlock program.' });
@@ -151,8 +194,11 @@ router.get('/enrollments/lookup', async (req, res) => {
     if (!q) {
       return res.status(400).json({ message: 'Enter your registered email or Enrollment ID.' });
     }
-    const enrollments = await dataStore.findEnrollmentsByLookup(q);
-    return res.json({ enrollments });
+    const [enrollments, offerLetters] = await Promise.all([
+      dataStore.findEnrollmentsByLookup(q),
+      dataStore.findOfferLettersByLookup(q)
+    ]);
+    return res.json({ enrollments, offerLetters });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to look up enrollments.' });
   }

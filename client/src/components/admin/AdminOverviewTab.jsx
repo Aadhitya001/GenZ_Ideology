@@ -16,6 +16,7 @@ import {
 
 export default function AdminOverviewTab({
   certificates,
+  offerLetters = [],
   programs,
   services,
   careers,
@@ -34,9 +35,9 @@ export default function AdminOverviewTab({
   const statCards = [
     {
       tab: 'certificates',
-      label: 'Issued Certificates',
-      value: certificates.length,
-      sub: `${activeCerts} Active • Next: ${nextCertId}`,
+      label: 'Certificates & Offers',
+      value: `${certificates.length} / ${offerLetters.length}`,
+      sub: `${activeCerts} Active Certs • ${offerLetters.length} Offers`,
       icon: CertIcon,
       accent: 'from-cyanAurora/20 to-blue-600/10 border-cyanAurora/35 text-cyanAurora'
     },
@@ -67,7 +68,8 @@ export default function AdminOverviewTab({
   ];
 
   const quickActions = [
-    { tab: 'certificates', label: 'Issue Certificate', icon: PlusIcon, primary: true },
+    { tab: 'offerLetters', label: 'Issue Offer Letter', icon: PlusIcon, primary: true },
+    { tab: 'certificates', label: 'Issue Certificate', icon: CertIcon },
     { tab: 'internships', label: 'Manage Internships', icon: InternIcon },
     { tab: 'courses', label: 'Manage Courses', icon: CourseIcon },
     { tab: 'services', label: 'Services & Careers', icon: ServiceIcon },
