@@ -34,6 +34,33 @@ function makeId() {
   return crypto.randomBytes(12).toString('hex');
 }
 
+function isValidMongoId(id) {
+  return mongoose.Types.ObjectId.isValid(String(id || ''));
+}
+
+function normalizePhoneDigits(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+async function createWithUniqueIdRetry(getIdFn, createFn, maxAttempts = 8) {
+  let attempt = 0;
+  while (attempt < maxAttempts) {
+    attempt += 1;
+    const seqId = await getIdFn();
+    try {
+      return await createFn(seqId);
+    } catch (err) {
+      if (err && err.code === 11000 && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 15 + Math.floor(Math.random() * 25)));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Could not allocate unique sequential ID after retries.');
+}
+
 function defaultModulesFor(title) {
   return [
     `Module 1: Foundations & Setup — ${title}`,
@@ -162,6 +189,7 @@ async function createService(payload) {
 
 async function deleteService(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Service.findByIdAndDelete(id);
   }
   const before = localData.services.length;
@@ -180,6 +208,7 @@ async function listPrograms() {
 
 async function findProgramById(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Program.findById(id).lean();
   }
   return localData.programs.find((p) => p._id === id) || null;
@@ -226,6 +255,7 @@ async function updateProgram(id, payload) {
   if (payload.description !== undefined) updates.description = String(payload.description).trim();
 
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Program.findByIdAndUpdate(id, { $set: updates }, { new: true }).lean();
     return doc;
   }
@@ -238,6 +268,7 @@ async function updateProgram(id, payload) {
 
 async function toggleProgramStatus(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Program.findById(id);
     if (!doc) return null;
     doc.status = doc.status === 'Applications Open' ? 'Batch Full' : 'Applications Open';
@@ -253,6 +284,7 @@ async function toggleProgramStatus(id) {
 
 async function deleteProgram(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Program.findByIdAndDelete(id);
   }
   const before = localData.programs.length;
@@ -281,6 +313,7 @@ async function createCareer(payload) {
 
 async function deleteCareer(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Career.findByIdAndDelete(id);
   }
   const before = localData.careers.length;
@@ -322,10 +355,12 @@ async function findCertificateByCertId(certId) {
 }
 
 async function createCertificate(payload) {
-  const certId = await computeNextCertificateId();
   if (activeMode === 'mongodb') {
-    return (await Certificate.create({ ...payload, certId, status: 'Active' })).toObject();
+    return createWithUniqueIdRetry(computeNextCertificateId, async (certId) =>
+      (await Certificate.create({ ...payload, certId, status: 'Active' })).toObject()
+    );
   }
+  const certId = await computeNextCertificateId();
   const item = { ...payload, certId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
   localData.certificates.unshift(item);
   saveLocal();
@@ -334,6 +369,7 @@ async function createCertificate(payload) {
 
 async function toggleCertificateStatus(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Certificate.findById(id);
     if (!doc) return null;
     doc.status = doc.status === 'Active' ? 'Revoked' : 'Active';
@@ -349,6 +385,7 @@ async function toggleCertificateStatus(id) {
 
 async function deleteCertificate(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Certificate.findByIdAndDelete(id);
   }
   const before = localData.certificates.length;
@@ -389,27 +426,33 @@ async function findOfferByOfferId(offerId) {
   return (localData.offerLetters || []).find((o) => o.offerId.toUpperCase() === clean) || null;
 }
 
-async function findOfferLettersByLookup(query) {
-  const clean = String(query || '').trim().toLowerCase();
-  if (!clean) return [];
-  if (activeMode === 'mongodb') {
-    return OfferLetter.find({
-      $or: [{ studentEmail: clean }, { offerId: clean.toUpperCase() }]
-    })
-      .sort({ createdAt: -1 })
-      .lean();
-  }
-  return (localData.offerLetters || []).filter(
-    (o) =>
-      (o.studentEmail || '').toLowerCase() === clean || (o.offerId || '').toLowerCase() === clean
-  );
+async function findOfferLettersByLookup(email, verify) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanVerify = String(verify || '').trim();
+  const cleanVerifyUpper = cleanVerify.toUpperCase();
+  const cleanVerifyDigits = normalizePhoneDigits(cleanVerify);
+  if (!cleanEmail || !cleanVerify) return [];
+
+  const rows =
+    activeMode === 'mongodb'
+      ? await OfferLetter.find({ studentEmail: cleanEmail }).sort({ createdAt: -1 }).lean()
+      : (localData.offerLetters || []).filter((o) => (o.studentEmail || '').toLowerCase() === cleanEmail);
+
+  return rows.filter((o) => {
+    const idMatch = String(o.offerId || '').toUpperCase() === cleanVerifyUpper;
+    const phoneDigits = normalizePhoneDigits(o.studentPhone);
+    const phoneMatch = Boolean(cleanVerifyDigits && phoneDigits && phoneDigits === cleanVerifyDigits);
+    return idMatch || phoneMatch;
+  });
 }
 
 async function createOfferLetter(payload) {
-  const offerId = await computeNextOfferId();
   if (activeMode === 'mongodb') {
-    return (await OfferLetter.create({ ...payload, offerId, status: 'Active' })).toObject();
+    return createWithUniqueIdRetry(computeNextOfferId, async (offerId) =>
+      (await OfferLetter.create({ ...payload, offerId, status: 'Active' })).toObject()
+    );
   }
+  const offerId = await computeNextOfferId();
   const item = { ...payload, offerId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
   localData.offerLetters.unshift(item);
   saveLocal();
@@ -418,6 +461,7 @@ async function createOfferLetter(payload) {
 
 async function toggleOfferStatus(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await OfferLetter.findById(id);
     if (!doc) return null;
     doc.status = doc.status === 'Active' ? 'Revoked' : 'Active';
@@ -433,6 +477,7 @@ async function toggleOfferStatus(id) {
 
 async function deleteOfferLetter(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return OfferLetter.findByIdAndDelete(id);
   }
   const before = (localData.offerLetters || []).length;
@@ -501,33 +546,41 @@ async function listEnrollments() {
   return [...localData.enrollments];
 }
 
-async function findEnrollmentsByLookup(query) {
-  const clean = String(query || '').trim().toLowerCase();
-  if (!clean) return [];
-  if (activeMode === 'mongodb') {
-    return Enrollment.find({
-      $or: [{ studentEmail: clean }, { enrollmentId: clean.toUpperCase() }]
-    })
-      .sort({ createdAt: -1 })
-      .lean();
-  }
-  return localData.enrollments.filter(
-    (e) => e.studentEmail.toLowerCase() === clean || e.enrollmentId.toLowerCase() === clean
-  );
+async function findEnrollmentsByLookup(email, verify) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanVerify = String(verify || '').trim();
+  const cleanVerifyUpper = cleanVerify.toUpperCase();
+  const cleanVerifyDigits = normalizePhoneDigits(cleanVerify);
+  if (!cleanEmail || !cleanVerify) return [];
+
+  const rows =
+    activeMode === 'mongodb'
+      ? await Enrollment.find({ studentEmail: cleanEmail }).sort({ createdAt: -1 }).lean()
+      : localData.enrollments.filter((e) => (e.studentEmail || '').toLowerCase() === cleanEmail);
+
+  return rows.filter((e) => {
+    const idMatch = String(e.enrollmentId || '').toUpperCase() === cleanVerifyUpper;
+    const phoneDigits = normalizePhoneDigits(e.studentPhone);
+    const phoneMatch = Boolean(cleanVerifyDigits && phoneDigits && phoneDigits === cleanVerifyDigits);
+    return idMatch || phoneMatch;
+  });
 }
 
 async function findEnrollmentById(id) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     return Enrollment.findById(id);
   }
   return localData.enrollments.find((e) => e._id === id) || null;
 }
 
 async function createEnrollment(payload) {
-  const enrollmentId = await computeNextEnrollmentId();
   if (activeMode === 'mongodb') {
-    return (await Enrollment.create({ ...payload, enrollmentId })).toObject();
+    return createWithUniqueIdRetry(computeNextEnrollmentId, async (enrollmentId) =>
+      (await Enrollment.create({ ...payload, enrollmentId })).toObject()
+    );
   }
+  const enrollmentId = await computeNextEnrollmentId();
   const item = { ...payload, enrollmentId, _id: makeId(), createdAt: new Date().toISOString() };
   localData.enrollments.unshift(item);
   saveLocal();
@@ -537,6 +590,7 @@ async function createEnrollment(payload) {
 async function setEnrollmentAccess(id, unlocked) {
   const nextVal = Boolean(unlocked);
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Enrollment.findById(id);
     if (!doc) return null;
     doc.unlocked = nextVal;
@@ -552,6 +606,7 @@ async function setEnrollmentAccess(id, unlocked) {
 
 async function updateEnrollmentModule(id, moduleIndex, completed) {
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Enrollment.findById(id);
     if (!doc || !doc.modules[moduleIndex]) return null;
     doc.modules[moduleIndex].completed = Boolean(completed);
@@ -568,6 +623,7 @@ async function updateEnrollmentModule(id, moduleIndex, completed) {
 async function markEnrollmentCompleted(id, certificateId) {
   const today = new Date().toISOString().split('T')[0];
   if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
     const doc = await Enrollment.findById(id);
     if (!doc) return null;
     doc.modules.forEach((m) => {

@@ -62,12 +62,15 @@ router.get('/offer-letters/verify/:offerId', async (req, res) => {
   }
 });
 
-// GET /api/offer-letters/lookup?query=email_or_offerId
+// GET /api/offer-letters/lookup?email=...&verify=...
 router.get('/offer-letters/lookup', async (req, res) => {
   try {
-    const q = String(req.query.query || '').trim();
-    if (!q) return res.status(400).json({ message: 'Enter your email or Offer Letter ID.' });
-    const offerLetters = await dataStore.findOfferLettersByLookup(q);
+    const email = String(req.query.email || req.query.query || '').trim().toLowerCase();
+    const verify = String(req.query.verify || '').trim();
+    if (!email || !verify) {
+      return res.status(400).json({ message: 'Enter your registered Email AND Offer Letter ID (or Phone).' });
+    }
+    const offerLetters = await dataStore.findOfferLettersByLookup(email, verify);
     return res.json({ offerLetters });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to look up offer letters.' });
@@ -124,12 +127,16 @@ router.post('/inquiries', async (req, res) => {
   }
 });
 
-// POST /api/enrollments/checkout - Pay to Unlock Internship / Course + Email Receipt
+// POST /api/enrollments/checkout - Pay to Request Internship / Course Access (Admin Approval Required)
 router.post('/enrollments/checkout', async (req, res) => {
   try {
     const { programId, studentName, studentEmail, studentPhone, paymentMethod, transactionId } = req.body || {};
-    if (!programId || !studentName || !studentEmail || !studentPhone) {
+    const cleanEmail = String(studentEmail || '').trim().toLowerCase();
+    if (!programId || !studentName || !cleanEmail || !studentPhone) {
       return res.status(400).json({ message: 'Student name, email, phone, and program are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid student email address.' });
     }
 
     const program = await dataStore.findProgramById(programId);
@@ -150,7 +157,7 @@ router.post('/enrollments/checkout', async (req, res) => {
       programType: program.type,
       duration: program.duration,
       studentName: String(studentName).trim(),
-      studentEmail: String(studentEmail).trim().toLowerCase(),
+      studentEmail: cleanEmail,
       studentPhone: String(studentPhone).trim(),
       amountPaid: Number(program.fee || 1499),
       paymentMethod: paymentMethod || 'UPI / QR Instant Checkout',
@@ -173,16 +180,19 @@ router.post('/enrollments/checkout', async (req, res) => {
   }
 });
 
-// GET /api/enrollments/lookup?query=email_or_enrId
+// GET /api/enrollments/lookup?email=...&verify=... (Strict per-student verification)
 router.get('/enrollments/lookup', async (req, res) => {
   try {
-    const q = String(req.query.query || '').trim();
-    if (!q) {
-      return res.status(400).json({ message: 'Enter your registered email or Enrollment ID.' });
+    const email = String(req.query.email || req.query.query || '').trim().toLowerCase();
+    const verify = String(req.query.verify || '').trim();
+    if (!email || !verify) {
+      return res.status(400).json({
+        message: 'Enter both your registered Email AND Enrollment ID (or Phone) to verify ownership.'
+      });
     }
     const [rawEnrollments, offerLetters, programs] = await Promise.all([
-      dataStore.findEnrollmentsByLookup(q),
-      dataStore.findOfferLettersByLookup(q),
+      dataStore.findEnrollmentsByLookup(email, verify),
+      dataStore.findOfferLettersByLookup(email, verify),
       dataStore.listPrograms()
     ]);
     const progMap = new Map((programs || []).map((p) => [String(p._id), p]));
@@ -206,10 +216,17 @@ router.patch('/enrollments/:id/modules/:idx', async (req, res) => {
     if (!existing) {
       return res.status(404).json({ message: 'Enrollment not found.' });
     }
+    const ownerEmail = String(req.body?.studentEmail || req.headers['x-student-email'] || '').trim().toLowerCase();
+    if (!ownerEmail || ownerEmail !== String(existing.studentEmail || '').toLowerCase()) {
+      return res.status(403).json({ message: 'Student email verification mismatch for this enrollment.' });
+    }
     if (!existing.unlocked) {
       return res.status(403).json({ message: 'Waiting for Admin approval to unlock modules.' });
     }
     const idx = parseInt(req.params.idx, 10);
+    if (Number.isNaN(idx) || idx < 0) {
+      return res.status(400).json({ message: 'Invalid module index.' });
+    }
     const { completed } = req.body || {};
     const enrollment = await dataStore.updateEnrollmentModule(req.params.id, idx, completed);
     if (!enrollment) {
@@ -234,8 +251,12 @@ router.post('/enrollments/:id/complete', async (req, res) => {
     if (!existing) {
       return res.status(404).json({ message: 'Enrollment not found.' });
     }
+    const ownerEmail = String(req.body?.studentEmail || req.headers['x-student-email'] || '').trim().toLowerCase();
+    if (!ownerEmail || ownerEmail !== String(existing.studentEmail || '').toLowerCase()) {
+      return res.status(403).json({ message: 'Student email verification mismatch for this enrollment.' });
+    }
     if (!existing.unlocked || existing.paymentStatus !== 'Paid') {
-      return res.status(403).json({ message: 'Payment is required before completing this program.' });
+      return res.status(403).json({ message: 'Payment and Admin approval are required before completing this program.' });
     }
 
     if (existing.certificateId) {

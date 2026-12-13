@@ -37,12 +37,20 @@ async function connectDB() {
 }
 
 function ensureConnected() {
-  if (!connectPromise) {
-    connectPromise = connectDB().catch((err) => {
-      connectPromise = null;
-      throw err;
-    });
+  const { getMode } = require('./dataStore');
+  if (mongoose.connection.readyState === 1) {
+    return Promise.resolve();
   }
+  if (connectPromise && mongoose.connection.readyState === 2) {
+    return connectPromise;
+  }
+  if (getMode() === 'local' && !process.env.MONGO_URI && !process.env.MONGODB_URI) {
+    return connectPromise || Promise.resolve();
+  }
+  connectPromise = connectDB().catch((err) => {
+    connectPromise = null;
+    throw err;
+  });
   return connectPromise;
 }
 

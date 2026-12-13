@@ -8,21 +8,27 @@ export default function StudentPortalModal({
   offerLetters = [],
   onUpdateEnrollments,
   onUpdateOfferLetters,
+  onClearSession,
   onOpenCertificate,
   onOpenOfferLetter,
   onToast
 }) {
-  const [lookupQuery, setLookupQuery] = useState('');
+  const [lookupEmail, setLookupEmail] = useState('');
+  const [lookupVerify, setLookupVerify] = useState('');
   const [searching, setSearching] = useState(false);
   const [completingId, setCompletingId] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
-    const email = enrollments[0]?.studentEmail;
-    if (!email) return;
-    apiRequest(`/api/enrollments/lookup?query=${encodeURIComponent(email)}`)
+    const first = enrollments[0];
+    if (!first?.studentEmail || (!first?.enrollmentId && !first?.studentPhone)) return;
+    const email = first.studentEmail;
+    const verify = first.enrollmentId || first.studentPhone;
+    apiRequest(
+      `/api/enrollments/lookup?email=${encodeURIComponent(email)}&verify=${encodeURIComponent(verify)}`
+    )
       .then((data) => {
-        if (Array.isArray(data.enrollments) && data.enrollments.length) {
+        if (Array.isArray(data.enrollments)) {
           onUpdateEnrollments(data.enrollments);
         }
         if (Array.isArray(data.offerLetters) && onUpdateOfferLetters) {
@@ -38,22 +44,30 @@ export default function StudentPortalModal({
 
   const handleLookup = async (e) => {
     e.preventDefault();
-    if (!lookupQuery.trim()) return;
+    const email = lookupEmail.trim();
+    const verify = lookupVerify.trim();
+    if (!email || !verify) {
+      onToast('Enter both your Email AND Enrollment ID (or Phone) to unlock your portal.');
+      return;
+    }
     setSearching(true);
     try {
-      const data = await apiRequest(`/api/enrollments/lookup?query=${encodeURIComponent(lookupQuery.trim())}`);
+      const data = await apiRequest(
+        `/api/enrollments/lookup?email=${encodeURIComponent(email)}&verify=${encodeURIComponent(verify)}`
+      );
       const enrList = data.enrollments || [];
       const offerList = data.offerLetters || [];
       if (onUpdateOfferLetters) onUpdateOfferLetters(offerList);
 
       if (!enrList.length && !offerList.length) {
-        onToast('No enrollments or offer letters found for that Email or ID.');
+        onUpdateEnrollments([]);
+        onToast('No matching enrollments found for that Email + Enrollment ID / Phone.');
       } else {
         onUpdateEnrollments(enrList);
-        onToast(`Loaded ${enrList.length} program(s) & ${offerList.length} offer letter(s).`);
+        onToast(`Verified & loaded ${enrList.length} program(s) for ${email}.`);
       }
     } catch (err) {
-      onToast(err.message || 'Lookup failed.');
+      onToast(err.message || 'Verification failed.');
     } finally {
       setSearching(false);
     }
@@ -64,7 +78,7 @@ export default function StudentPortalModal({
     try {
       const data = await apiRequest(`/api/enrollments/${enrollment._id}/modules/${idx}`, {
         method: 'PATCH',
-        body: JSON.stringify({ completed: nextVal })
+        body: JSON.stringify({ completed: nextVal, studentEmail: enrollment.studentEmail })
       });
       onUpdateEnrollments(
         enrollments.map((item) => (item._id === enrollment._id ? data.enrollment : item))
@@ -78,7 +92,8 @@ export default function StudentPortalModal({
     setCompletingId(enrollment._id);
     try {
       const data = await apiRequest(`/api/enrollments/${enrollment._id}/complete`, {
-        method: 'POST'
+        method: 'POST',
+        body: JSON.stringify({ studentEmail: enrollment.studentEmail })
       });
       onUpdateEnrollments(
         enrollments.map((item) => (item._id === enrollment._id ? data.enrollment : item))
@@ -115,30 +130,50 @@ export default function StudentPortalModal({
               Unlocked Internships &amp; Courses
             </h3>
           </div>
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-full text-xs font-bold btn-silver-outline"
-          >
-            Close
-          </button>
+          <div className="flex items-center gap-2">
+            {(enrollments.length > 0 || offerLetters.length > 0) && onClearSession && (
+              <button
+                type="button"
+                onClick={onClearSession}
+                className="px-3.5 py-2 rounded-full text-xs font-bold border border-amber-400/50 text-amber-300 hover:bg-amber-950/50 transition"
+              >
+                Switch Student
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="px-4 py-2 rounded-full text-xs font-bold btn-silver-outline"
+            >
+              Close
+            </button>
+          </div>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
-          {/* Email / Enrollment ID Lookup */}
-          <form onSubmit={handleLookup} className="flex flex-col sm:flex-row gap-2.5">
+          {/* Two-Field Student Ownership Lookup */}
+          <form onSubmit={handleLookup} className="grid sm:grid-cols-5 gap-2.5">
+            <input
+              type="email"
+              required
+              value={lookupEmail}
+              onChange={(e) => setLookupEmail(e.target.value)}
+              placeholder="Your Registered Email *"
+              className="luxury-input sm:col-span-2 px-4 py-2.5 rounded-full text-sm"
+            />
             <input
               type="text"
-              value={lookupQuery}
-              onChange={(e) => setLookupQuery(e.target.value)}
-              placeholder="Find your unlocked programs by Email or Enrollment ID (e.g., ENR-2026-101)"
-              className="luxury-input flex-1 px-4 py-2.5 rounded-full text-sm"
+              required
+              value={lookupVerify}
+              onChange={(e) => setLookupVerify(e.target.value)}
+              placeholder="Enrollment ID (ENR-2026-...) or Phone *"
+              className="luxury-input sm:col-span-2 px-4 py-2.5 rounded-full text-sm"
             />
             <button
               type="submit"
               disabled={searching}
               className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora shrink-0"
             >
-              {searching ? 'Searching...' : 'Access My Courses'}
+              {searching ? 'Verifying...' : 'Access My Courses'}
             </button>
           </form>
 

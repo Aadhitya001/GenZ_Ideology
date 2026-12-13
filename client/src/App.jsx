@@ -69,7 +69,8 @@ export default function App() {
   const updateEnrollmentsState = useCallback((nextList) => {
     setEnrollments(nextList);
     try {
-      localStorage.setItem(ENROLLMENTS_KEY, JSON.stringify(nextList));
+      const sanitizedForStorage = (nextList || []).map(({ driveLink, ...rest }) => rest);
+      localStorage.setItem(ENROLLMENTS_KEY, JSON.stringify(sanitizedForStorage));
     } catch {
       // ignore storage quota errors
     }
@@ -178,12 +179,29 @@ export default function App() {
 
   const handleProgramUnlocked = (enrollment, offerLetter) => {
     setCheckoutProgram(null);
-    const merged = [enrollment, ...enrollments.filter((e) => e._id !== enrollment._id)];
-    updateEnrollmentsState(merged);
+    const currentEmail = String(enrollment.studentEmail || '').toLowerCase();
+    const sameStudentPrev = enrollments.filter(
+      (e) => String(e.studentEmail || '').toLowerCase() === currentEmail && e._id !== enrollment._id
+    );
+    const nextList = [enrollment, ...sameStudentPrev];
+    updateEnrollmentsState(nextList);
     if (offerLetter) {
-      setOfferLetters((prev) => [offerLetter, ...prev.filter((o) => o.offerId !== offerLetter.offerId)]);
+      setOfferLetters((prev) => [
+        offerLetter,
+        ...prev.filter(
+          (o) =>
+            String(o.studentEmail || '').toLowerCase() === currentEmail &&
+            o.offerId !== offerLetter.offerId
+        )
+      ]);
     }
     setPortalOpen(true);
+  };
+
+  const handleClearStudentSession = () => {
+    updateEnrollmentsState([]);
+    setOfferLetters([]);
+    showToast('Switched student session — browser portal locked.');
   };
 
   const unlockedProgramIds = enrollments.filter((e) => e.unlocked).map((e) => String(e.programId));
@@ -358,6 +376,7 @@ export default function App() {
         offerLetters={offerLetters}
         onUpdateEnrollments={updateEnrollmentsState}
         onUpdateOfferLetters={setOfferLetters}
+        onClearSession={handleClearStudentSession}
         onOpenCertificate={(cert) => {
           setPortalOpen(false);
           setActiveCertModal(cert);

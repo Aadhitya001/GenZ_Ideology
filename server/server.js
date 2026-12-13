@@ -59,6 +59,28 @@ if (fs.existsSync(clientDistPath)) {
   });
 }
 
+// Global API Error Safety Middleware (prevents server crash on malformed input / CastErrors)
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON request payload.' });
+  }
+  if (err && err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid record identifier.' });
+  }
+  console.error('Unhandled Express error:', err?.message || err);
+  if (res.headersSent) return next(err);
+  return res.status(500).json({ message: 'Unexpected server error. Please try again.' });
+});
+
+if (!process.env.VERCEL) {
+  process.on('unhandledRejection', (reason) => {
+    console.error('Unhandled Promise Rejection:', reason);
+  });
+  process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+  });
+}
+
 if (require.main === module) {
   ensureConnected()
     .then(() => {

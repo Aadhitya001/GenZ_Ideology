@@ -1,6 +1,17 @@
+const fs = require('fs');
+const path = require('path');
 const nodemailer = require('nodemailer');
 
+const SERVER_LOGO_PATH = path.join(__dirname, '..', 'assets', 'logo-genz.jpg');
 let cachedTransporter = null;
+
+function hasLogoAsset() {
+  try {
+    return fs.existsSync(SERVER_LOGO_PATH);
+  } catch {
+    return false;
+  }
+}
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
@@ -18,12 +29,16 @@ function getTransporter() {
     secure: true,
     family: 4,
     pool: true,
-    maxConnections: 1,
-    maxMessages: 100,
+    maxConnections: 3,
+    maxMessages: Infinity,
     connectionTimeout: 15000,
     greetingTimeout: 10000,
     socketTimeout: 15000,
     auth: { user, pass }
+  });
+  cachedTransporter.on('error', (err) => {
+    console.warn('[MAIL] Transporter pool reset:', err.message);
+    cachedTransporter = null;
   });
   return cachedTransporter;
 }
@@ -70,7 +85,7 @@ function buildEmailShell({
   const phoneDisplay = settings?.phoneDisplay || '+91 90435 77343';
   const contactEmail = settings?.email || 'genzideology786@gmail.com';
   const appUrl = getAppBaseUrl();
-  const logoUrl = `${appUrl}/logo-genz.jpg`;
+  const logoUrl = hasLogoAsset() ? 'cid:genz-official-logo' : `${appUrl}/logo-genz.jpg`;
   const sans = "'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
   const serif = "Georgia,'Times New Roman',Times,serif";
 
@@ -160,7 +175,7 @@ function buildEmailShell({
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0">
                       <tr>
                         <td style="padding-right:12px;vertical-align:middle;">
-                          <img src="${escapeHtml(logoUrl)}" alt="GZ" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:999px;border:1px solid #38e8ff;object-fit:cover;background-color:#030616;" />
+                          <img src="${escapeHtml(logoUrl)}" alt="GenZ Ideology Official Logo" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:999px;border:2px solid #38e8ff;object-fit:cover;background-color:#030616;" />
                         </td>
                         <td style="vertical-align:middle;">
                           <div style="font-family:${serif};font-size:20px;font-weight:bold;letter-spacing:1.8px;color:#ffffff;line-height:1.1;">
@@ -316,6 +331,17 @@ async function sendMailSafe({ to, subject, html, text, replyTo }) {
   }
 
   const fromUser = (process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const attachments = hasLogoAsset()
+    ? [
+        {
+          filename: 'genz-ideology-logo.jpg',
+          path: SERVER_LOGO_PATH,
+          cid: 'genz-official-logo',
+          contentDisposition: 'inline'
+        }
+      ]
+    : [];
+
   try {
     const info = await transporter.sendMail({
       from: `"GenZ Ideology" <${fromUser}>`,
@@ -323,7 +349,8 @@ async function sendMailSafe({ to, subject, html, text, replyTo }) {
       ...(replyTo && isValidEmail(replyTo) ? { replyTo: String(replyTo).trim() } : {}),
       subject,
       text: text || subject,
-      html
+      html,
+      attachments
     });
     const accepted = Array.isArray(info.accepted) && info.accepted.length > 0;
     console.log('[MAIL] Dispatch:', {
@@ -789,6 +816,16 @@ async function sendTestEmail(toEmail) {
   }
 
   const transporter = getTransporter();
+  const attachments = hasLogoAsset()
+    ? [
+        {
+          filename: 'genz-ideology-logo.jpg',
+          path: SERVER_LOGO_PATH,
+          cid: 'genz-official-logo',
+          contentDisposition: 'inline'
+        }
+      ]
+    : [];
   try {
     await transporter.verify();
     const info = await transporter.sendMail({
@@ -797,6 +834,7 @@ async function sendTestEmail(toEmail) {
       replyTo: user,
       subject: `GenZ Ideology Email Test — ${new Date().toLocaleTimeString()}`,
       text: `SMTP delivery is active from ${user} to ${target}.`,
+      attachments,
       html: buildEmailShell({
         badgeText: 'SMTP ACTIVE',
         subtitle: 'Live Email Diagnostic',
