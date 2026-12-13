@@ -62,15 +62,15 @@ router.get('/offer-letters/verify/:offerId', async (req, res) => {
   }
 });
 
-// GET /api/offer-letters/lookup?email=...&verify=...
+// GET /api/offer-letters/lookup?email=...&offerId=...
 router.get('/offer-letters/lookup', async (req, res) => {
   try {
     const email = String(req.query.email || req.query.query || '').trim().toLowerCase();
-    const verify = String(req.query.verify || '').trim();
-    if (!email || !verify) {
-      return res.status(400).json({ message: 'Enter your registered Email AND Offer Letter ID (or Phone).' });
+    const offerId = String(req.query.offerId || req.query.verify || '').trim().toUpperCase();
+    if (!email || !offerId) {
+      return res.status(400).json({ message: 'Enter your registered Email and Offer Letter ID.' });
     }
-    const offerLetters = await dataStore.findOfferLettersByLookup(email, verify);
+    const offerLetters = await dataStore.findOfferLettersByLookup(email, offerId);
     return res.json({ offerLetters });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to look up offer letters.' });
@@ -180,32 +180,39 @@ router.post('/enrollments/checkout', async (req, res) => {
   }
 });
 
-// GET /api/enrollments/lookup?email=...&verify=... (Strict per-student verification)
+// GET /api/enrollments/lookup?email=...&enrollmentId=... (Strict Enrollment ID only)
 router.get('/enrollments/lookup', async (req, res) => {
   try {
-    const email = String(req.query.email || req.query.query || '').trim().toLowerCase();
-    const verify = String(req.query.verify || '').trim();
-    if (!email || !verify) {
+    const email = String(req.query.email || '').trim().toLowerCase();
+    const enrollmentId = String(req.query.enrollmentId || req.query.verify || '').trim().toUpperCase();
+    if (!email || !enrollmentId) {
       return res.status(400).json({
-        message: 'Enter both your registered Email AND Enrollment ID (or Phone) to verify ownership.'
+        message: 'Enter both your registered Email AND Enrollment ID (e.g., ENR-2026-101).'
       });
     }
-    const [rawEnrollments, offerLetters, programs] = await Promise.all([
-      dataStore.findEnrollmentsByLookup(email, verify),
-      dataStore.findOfferLettersByLookup(email, verify),
+    const [rawEnrollments, programs] = await Promise.all([
+      dataStore.findEnrollmentsByLookup(email, enrollmentId),
       dataStore.listPrograms()
     ]);
-    const progMap = new Map((programs || []).map((p) => [String(p._id), p]));
-    const enrollments = (rawEnrollments || []).map((enr) => {
-      const prog = progMap.get(String(enr.programId));
-      return {
-        ...enr,
-        driveLink: enr.unlocked ? String(prog?.driveLink || '').trim() : ''
-      };
-    });
+    const matched = rawEnrollments?.[0] || null;
+    if (!matched) {
+      return res.json({ enrollments: [], offerLetters: [] });
+    }
+
+    const prog = (programs || []).find((p) => String(p._id) === String(matched.programId));
+    const enrollments = [
+      {
+        ...matched,
+        driveLink: matched.unlocked ? String(prog?.driveLink || '').trim() : ''
+      }
+    ];
+    const offerLetters = matched.unlocked
+      ? await dataStore.findOfferLettersForEnrollment(matched)
+      : [];
+
     return res.json({ enrollments, offerLetters });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to look up enrollments.' });
+    return res.status(500).json({ message: 'Failed to look up enrollment.' });
   }
 });
 

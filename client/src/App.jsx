@@ -17,8 +17,6 @@ import AdminCmsModal from './components/AdminCmsModal';
 import GzLogo from './components/GzLogo';
 import { EmailIcon, InstagramIcon, LinkedInIcon, PhoneIcon } from './components/SocialIcons';
 
-const ENROLLMENTS_KEY = 'genz_ideology_unlocked_enrollments_v1';
-
 const FALLBACK_SETTINGS = {
   phoneDisplay: '+91 90435 77343',
   whatsappDigits: '919043577343',
@@ -45,14 +43,7 @@ export default function App() {
   const [offerLetters, setOfferLetters] = useState([]);
   const [checkoutProgram, setCheckoutProgram] = useState(null);
   const [portalOpen, setPortalOpen] = useState(false);
-  const [enrollments, setEnrollments] = useState(() => {
-    try {
-      const raw = localStorage.getItem(ENROLLMENTS_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [enrollments, setEnrollments] = useState([]);
   const [selectedInterest, setSelectedInterest] = useState('Free Consultation');
   const [toast, setToast] = useState('');
 
@@ -68,12 +59,6 @@ export default function App() {
 
   const updateEnrollmentsState = useCallback((nextList) => {
     setEnrollments(nextList);
-    try {
-      const sanitizedForStorage = (nextList || []).map(({ driveLink, ...rest }) => rest);
-      localStorage.setItem(ENROLLMENTS_KEY, JSON.stringify(sanitizedForStorage));
-    } catch {
-      // ignore storage quota errors
-    }
   }, []);
 
   const fetchBootstrap = useCallback(async () => {
@@ -177,35 +162,19 @@ export default function App() {
     showToast('Logged out of Admin Studio');
   };
 
-  const handleProgramUnlocked = (enrollment, offerLetter) => {
+  const handleProgramUnlocked = () => {
     setCheckoutProgram(null);
-    const currentEmail = String(enrollment.studentEmail || '').toLowerCase();
-    const sameStudentPrev = enrollments.filter(
-      (e) => String(e.studentEmail || '').toLowerCase() === currentEmail && e._id !== enrollment._id
-    );
-    const nextList = [enrollment, ...sameStudentPrev];
-    updateEnrollmentsState(nextList);
-    if (offerLetter) {
-      setOfferLetters((prev) => [
-        offerLetter,
-        ...prev.filter(
-          (o) =>
-            String(o.studentEmail || '').toLowerCase() === currentEmail &&
-            o.offerId !== offerLetter.offerId
-        )
-      ]);
-    }
     setPortalOpen(true);
   };
 
   const handleClearStudentSession = () => {
     updateEnrollmentsState([]);
     setOfferLetters([]);
-    showToast('Switched student session — browser portal locked.');
+    showToast('Portal locked — enter Email & Enrollment ID to access a course.');
   };
 
-  const unlockedProgramIds = enrollments.filter((e) => e.unlocked).map((e) => String(e.programId));
-  const pendingProgramIds = enrollments.filter((e) => !e.unlocked).map((e) => String(e.programId));
+  const unlockedProgramIds = [];
+  const pendingProgramIds = [];
 
   return (
     <div className="relative min-h-screen bg-obsidian text-slate-200">

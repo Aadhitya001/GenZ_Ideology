@@ -10,6 +10,7 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
   const [txnRef, setTxnRef] = useState('');
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
+  const [submittedEnrollment, setSubmittedEnrollment] = useState(null);
 
   if (!program) return null;
 
@@ -35,16 +36,26 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
           transactionId: txnRef
         })
       });
+      setSubmittedEnrollment(data.enrollment);
       onToast(
         data.emailStatus?.studentSent
-          ? `Payment submitted! Admin approval confirmation emailed to ${email}.`
-          : `Payment submitted! Admin will review & unlock ${program.title} shortly.`
+          ? `Enrollment ID ${data.enrollment.enrollmentId} issued & emailed to ${email}!`
+          : `Payment submitted! Your new Enrollment ID is ${data.enrollment.enrollmentId}.`
       );
-      onUnlocked(data.enrollment, data.offerLetter);
     } catch (err) {
       setError(err.message || 'Payment failed. Please try again.');
     } finally {
       setProcessing(false);
+    }
+  };
+
+  const handleCopyEnrollmentId = async () => {
+    if (!submittedEnrollment?.enrollmentId) return;
+    try {
+      await navigator.clipboard.writeText(submittedEnrollment.enrollmentId);
+      onToast(`Copied ${submittedEnrollment.enrollmentId}!`);
+    } catch {
+      onToast(submittedEnrollment.enrollmentId);
     }
   };
 
@@ -66,6 +77,51 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
           </button>
         </div>
 
+        {submittedEnrollment ? (
+          <div className="p-6 sm:p-8 space-y-5 overflow-y-auto">
+            <div className="rounded-2xl bg-amber-950/35 border border-amber-400/50 p-5 text-center space-y-3">
+              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-950 text-amber-300 border border-amber-400/50">
+                Payment Submitted &bull; Pending Admin Approval
+              </span>
+              <div className="text-xs uppercase tracking-[0.22em] text-silverDim font-bold">
+                Your New Enrollment ID
+              </div>
+              <div className="text-3xl sm:text-4xl font-bold cyan-aurora-text tracking-wider">
+                {submittedEnrollment.enrollmentId}
+              </div>
+              <p className="text-xs sm:text-sm text-silverMid max-w-md mx-auto leading-relaxed">
+                Save this Enrollment ID carefully. Once our Admin verifies your payment (Txn:{' '}
+                <strong className="text-white">{submittedEnrollment.transactionId}</strong>), use{' '}
+                <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
+                <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> in{' '}
+                <strong>Student Portal</strong> to view videos &amp; modules.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={handleCopyEnrollmentId}
+                  className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline"
+                >
+                  Copy Enrollment ID
+                </button>
+                <button
+                  type="button"
+                  onClick={onUnlocked}
+                  className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                >
+                  Open Student Portal &rarr;
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-full text-xs font-bold border border-white/15 text-silverMid hover:text-white transition"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
         <form onSubmit={handleCheckout} className="p-6 overflow-y-auto space-y-5">
           {/* Price & Lock Status Summary */}
           <div className="rounded-2xl bg-obsidian/85 border border-cyanAurora/35 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -194,6 +250,7 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

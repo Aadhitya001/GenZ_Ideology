@@ -426,24 +426,35 @@ async function findOfferByOfferId(offerId) {
   return (localData.offerLetters || []).find((o) => o.offerId.toUpperCase() === clean) || null;
 }
 
-async function findOfferLettersByLookup(email, verify) {
+async function findOfferLettersByLookup(email, offerId) {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const cleanVerify = String(verify || '').trim();
-  const cleanVerifyUpper = cleanVerify.toUpperCase();
-  const cleanVerifyDigits = normalizePhoneDigits(cleanVerify);
-  if (!cleanEmail || !cleanVerify) return [];
+  const cleanOfferId = String(offerId || '').trim().toUpperCase();
+  if (!cleanEmail || !cleanOfferId) return [];
+
+  if (activeMode === 'mongodb') {
+    return OfferLetter.find({ studentEmail: cleanEmail, offerId: cleanOfferId })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+  return (localData.offerLetters || []).filter(
+    (o) =>
+      (o.studentEmail || '').toLowerCase() === cleanEmail &&
+      String(o.offerId || '').toUpperCase() === cleanOfferId
+  );
+}
+
+async function findOfferLettersForEnrollment(enrollment) {
+  if (!enrollment) return [];
+  const cleanEmail = String(enrollment.studentEmail || '').trim().toLowerCase();
+  const cleanTitle = String(enrollment.programTitle || '').trim();
+  if (!cleanEmail) return [];
 
   const rows =
     activeMode === 'mongodb'
       ? await OfferLetter.find({ studentEmail: cleanEmail }).sort({ createdAt: -1 }).lean()
       : (localData.offerLetters || []).filter((o) => (o.studentEmail || '').toLowerCase() === cleanEmail);
 
-  return rows.filter((o) => {
-    const idMatch = String(o.offerId || '').toUpperCase() === cleanVerifyUpper;
-    const phoneDigits = normalizePhoneDigits(o.studentPhone);
-    const phoneMatch = Boolean(cleanVerifyDigits && phoneDigits && phoneDigits === cleanVerifyDigits);
-    return idMatch || phoneMatch;
-  });
+  return rows.filter((o) => !cleanTitle || String(o.programTitle || '').trim() === cleanTitle);
 }
 
 async function createOfferLetter(payload) {
@@ -546,24 +557,24 @@ async function listEnrollments() {
   return [...localData.enrollments];
 }
 
-async function findEnrollmentsByLookup(email, verify) {
+async function findEnrollmentsByLookup(email, enrollmentId) {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  const cleanVerify = String(verify || '').trim();
-  const cleanVerifyUpper = cleanVerify.toUpperCase();
-  const cleanVerifyDigits = normalizePhoneDigits(cleanVerify);
-  if (!cleanEmail || !cleanVerify) return [];
+  const cleanEnrId = String(enrollmentId || '').trim().toUpperCase();
+  if (!cleanEmail || !cleanEnrId) return [];
 
-  const rows =
-    activeMode === 'mongodb'
-      ? await Enrollment.find({ studentEmail: cleanEmail }).sort({ createdAt: -1 }).lean()
-      : localData.enrollments.filter((e) => (e.studentEmail || '').toLowerCase() === cleanEmail);
-
-  return rows.filter((e) => {
-    const idMatch = String(e.enrollmentId || '').toUpperCase() === cleanVerifyUpper;
-    const phoneDigits = normalizePhoneDigits(e.studentPhone);
-    const phoneMatch = Boolean(cleanVerifyDigits && phoneDigits && phoneDigits === cleanVerifyDigits);
-    return idMatch || phoneMatch;
-  });
+  if (activeMode === 'mongodb') {
+    const match = await Enrollment.findOne({
+      studentEmail: cleanEmail,
+      enrollmentId: cleanEnrId
+    }).lean();
+    return match ? [match] : [];
+  }
+  const match = localData.enrollments.find(
+    (e) =>
+      (e.studentEmail || '').toLowerCase() === cleanEmail &&
+      String(e.enrollmentId || '').toUpperCase() === cleanEnrId
+  );
+  return match ? [match] : [];
 }
 
 async function findEnrollmentById(id) {
@@ -808,6 +819,7 @@ module.exports = {
   listOfferLetters,
   findOfferByOfferId,
   findOfferLettersByLookup,
+  findOfferLettersForEnrollment,
   createOfferLetter,
   toggleOfferStatus,
   deleteOfferLetter,

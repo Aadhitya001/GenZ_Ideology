@@ -21,11 +21,11 @@ export default function StudentPortalModal({
   useEffect(() => {
     if (!isOpen) return;
     const first = enrollments[0];
-    if (!first?.studentEmail || (!first?.enrollmentId && !first?.studentPhone)) return;
+    if (!first?.studentEmail || !first?.enrollmentId) return;
     const email = first.studentEmail;
-    const verify = first.enrollmentId || first.studentPhone;
+    const enrId = first.enrollmentId;
     apiRequest(
-      `/api/enrollments/lookup?email=${encodeURIComponent(email)}&verify=${encodeURIComponent(verify)}`
+      `/api/enrollments/lookup?email=${encodeURIComponent(email)}&enrollmentId=${encodeURIComponent(enrId)}`
     )
       .then((data) => {
         if (Array.isArray(data.enrollments)) {
@@ -45,26 +45,26 @@ export default function StudentPortalModal({
   const handleLookup = async (e) => {
     e.preventDefault();
     const email = lookupEmail.trim();
-    const verify = lookupVerify.trim();
-    if (!email || !verify) {
-      onToast('Enter both your Email AND Enrollment ID (or Phone) to unlock your portal.');
+    const enrId = lookupVerify.trim().toUpperCase();
+    if (!email || !enrId) {
+      onToast('Enter both your Registered Email AND Enrollment ID (e.g., ENR-2026-101).');
       return;
     }
     setSearching(true);
     try {
       const data = await apiRequest(
-        `/api/enrollments/lookup?email=${encodeURIComponent(email)}&verify=${encodeURIComponent(verify)}`
+        `/api/enrollments/lookup?email=${encodeURIComponent(email)}&enrollmentId=${encodeURIComponent(enrId)}`
       );
       const enrList = data.enrollments || [];
       const offerList = data.offerLetters || [];
       if (onUpdateOfferLetters) onUpdateOfferLetters(offerList);
 
-      if (!enrList.length && !offerList.length) {
+      if (!enrList.length) {
         onUpdateEnrollments([]);
-        onToast('No matching enrollments found for that Email + Enrollment ID / Phone.');
+        onToast('No course found matching that Email + Enrollment ID.');
       } else {
         onUpdateEnrollments(enrList);
-        onToast(`Verified & loaded ${enrList.length} program(s) for ${email}.`);
+        onToast(`Enrollment ${enrId} verified for ${email}.`);
       }
     } catch (err) {
       onToast(err.message || 'Verification failed.');
@@ -150,7 +150,7 @@ export default function StudentPortalModal({
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
-          {/* Two-Field Student Ownership Lookup */}
+          {/* Two-Field Enrollment ID Ownership Lookup */}
           <form onSubmit={handleLookup} className="grid sm:grid-cols-5 gap-2.5">
             <input
               type="email"
@@ -165,15 +165,15 @@ export default function StudentPortalModal({
               required
               value={lookupVerify}
               onChange={(e) => setLookupVerify(e.target.value)}
-              placeholder="Enrollment ID (ENR-2026-...) or Phone *"
-              className="luxury-input sm:col-span-2 px-4 py-2.5 rounded-full text-sm"
+              placeholder="Your Enrollment ID (e.g., ENR-2026-101) *"
+              className="luxury-input sm:col-span-2 px-4 py-2.5 rounded-full text-sm uppercase"
             />
             <button
               type="submit"
               disabled={searching}
               className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora shrink-0"
             >
-              {searching ? 'Verifying...' : 'Access My Courses'}
+              {searching ? 'Verifying...' : 'Access Course'}
             </button>
           </form>
 
@@ -215,10 +215,9 @@ export default function StudentPortalModal({
 
           {!enrollments.length && !offerLetters.length ? (
             <div className="rounded-2xl bg-obsidian/80 border border-white/10 p-8 text-center space-y-2">
-              <div className="text-lg font-bold text-white">No Programs Loaded Yet</div>
+              <div className="text-lg font-bold text-white">Enter Your Email &amp; Enrollment ID</div>
               <p className="text-sm text-silverDim max-w-lg mx-auto">
-                Internships and courses remain locked until you submit enrollment payment and Admin approves access. Click{' '}
-                <span className="text-cyanAurora font-semibold">Pay &amp; Unlock</span> on any program card, or check your status by Email / Enrollment ID above.
+                Only verified students holding their unique <span className="text-cyanAurora font-semibold">Enrollment ID</span> (after Admin payment approval) can view this course, Drive videos &amp; modules. Paying on any course card generates a new Enrollment ID for each user.
               </p>
             </div>
           ) : (
