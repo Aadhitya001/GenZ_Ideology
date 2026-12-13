@@ -1,5 +1,4 @@
 import React from 'react';
-import GzLogo from './GzLogo';
 import QrCodeBox from './QrCodeBox';
 import { MSME_REG_NO, MsmeLogoBadge, OfficialGzSeal } from './MsmeGovBadge';
 import { downloadCertificatePNG, getVerifyUrl } from '../utils/certificateCanvas';
@@ -8,12 +7,12 @@ import { printA4Document } from '../utils/officialBranding';
 function FourPointStar({ className = 'w-4 h-4' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" fill="url(#starGradLight)" />
+      <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" fill="url(#starGradNavy)" />
       <defs>
-        <linearGradient id="starGradLight" x1="1" y1="1" x2="23" y2="23" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#07122b" />
-          <stop offset="55%" stopColor="#0284c7" />
-          <stop offset="100%" stopColor="#38e8ff" />
+        <linearGradient id="starGradNavy" x1="1" y1="1" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0a1d4e" />
+          <stop offset="65%" stopColor="#1e3a8a" />
+          <stop offset="100%" stopColor="#0284c7" />
         </linearGradient>
       </defs>
     </svg>
@@ -27,7 +26,7 @@ function CertificateSheet({ certificate }) {
   return (
     <div
       data-doc-sheet="cert-a4-landscape"
-      className="relative shrink-0 w-full max-w-[980px] md:aspect-[297/210] flex flex-col bg-white text-slate-900 p-3.5 sm:p-5 shadow-[0_28px_80px_rgba(0,0,0,0.65)] border-2 border-[#07122b] overflow-hidden print:w-[297mm] print:h-[210mm] print:max-w-none print:shadow-none"
+      className="relative shrink-0 w-full max-w-[980px] md:aspect-[297/210] flex flex-col bg-white text-slate-900 p-2.5 sm:p-4 shadow-[0_28px_80px_rgba(0,0,0,0.65)] border-[6px] border-[#0a1d4e] overflow-hidden print:w-[297mm] print:h-[210mm] print:max-w-none print:shadow-none"
     >
       {/* Subtle Center Watermark */}
       <img
@@ -37,9 +36,9 @@ function CertificateSheet({ certificate }) {
         className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] object-contain opacity-[0.04]"
       />
 
-      {/* Crisp Executive Double Frame */}
-      <div className="relative border-2 border-[#0284c7]/75 p-1.5 sm:p-2 bg-white/75 flex-1 flex flex-col">
-        <div className="relative border border-slate-300 px-6 sm:px-9 py-5 sm:py-6 flex-1 flex flex-col justify-between">
+      {/* Crisp Executive Navy Blue Double Frame */}
+      <div className="relative border-2 border-[#0f296b] p-1.5 sm:p-2 bg-white/80 flex-1 flex flex-col">
+        <div className="relative border border-[#1e3a8a]/40 px-6 sm:px-9 py-5 sm:py-6 flex-1 flex flex-col justify-between">
           <FourPointStar className="w-4 h-4 absolute -top-2 -left-2" />
           <FourPointStar className="w-4 h-4 absolute -top-2 -right-2" />
           <FourPointStar className="w-4 h-4 absolute -bottom-2 -left-2" />
@@ -53,11 +52,15 @@ function CertificateSheet({ certificate }) {
             </div>
           )}
 
-          {/* Clean 2-Side Header: GenZ Ideology / From Conversation to Creation + Serial */}
-          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-b-2 border-[#07122b]/15 pb-3">
+          {/* Clean 2-Side Header: Exact GenZ Logo + GenZ Ideology / From Conversation to Creation */}
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-3 border-b-2 border-[#0a1d4e]/30 pb-3">
             <div className="flex items-center justify-center sm:justify-start gap-3">
-              <div className="w-14 h-14 shrink-0">
-                <GzLogo variant="vector" className="w-full h-full" />
+              <div className="w-16 h-16 shrink-0 rounded-full bg-[#020519] border-2 border-[#0a1d4e] shadow-md overflow-hidden flex items-center justify-center">
+                <img
+                  src="/logo-genz.jpg"
+                  alt="GenZ Ideology Official Logo"
+                  className="w-full h-full object-cover scale-[1.22] translate-y-[4%]"
+                />
               </div>
               <div className="text-center sm:text-left">
                 <div className="text-xl sm:text-2xl font-bold tracking-[0.14em] uppercase text-[#07122b] leading-none">
@@ -129,7 +132,7 @@ function CertificateSheet({ certificate }) {
           </div>
 
           {/* Balanced Clean Footer: Signatory + MSME Reg, Center Seal, Official MSME Logo + Verify QR */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3 border-t-2 border-[#07122b]/15">
+          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-3 border-t-2 border-[#0a1d4e]/30">
             <div className="text-center sm:text-left">
               <div className="w-40 mx-auto sm:mx-0 border-b border-[#0284c7] pb-0.5 font-bold italic text-xl text-[#07122b]">
                 GenZ Ideology

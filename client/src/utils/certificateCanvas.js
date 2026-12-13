@@ -48,6 +48,27 @@ function drawVectorGzLogo(ctx, cx, cy, radius) {
   ctx.restore();
 }
 
+function drawNavyStar(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r * 0.26, cy - r * 0.26);
+  ctx.lineTo(cx + r, cy);
+  ctx.lineTo(cx + r * 0.26, cy + r * 0.26);
+  ctx.lineTo(cx, cy + r);
+  ctx.lineTo(cx - r * 0.26, cy + r * 0.26);
+  ctx.lineTo(cx - r, cy);
+  ctx.lineTo(cx - r * 0.26, cy - r * 0.26);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  g.addColorStop(0, '#0a1d4e');
+  g.addColorStop(0.65, '#1e3a8a');
+  g.addColorStop(1, '#0284c7');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.restore();
+}
+
 export async function downloadCertificatePNG(cert, settings) {
   // Exact ISO A4 Landscape proportions (297mm × 210mm @ 150 DPI)
   const W = 1754;
@@ -74,23 +95,23 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.fillStyle = tintBR;
   ctx.fillRect(0, 0, W, H);
 
-  // Outer Navy & Inner Cyan Double Frame
-  ctx.strokeStyle = '#07122b';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
+  // Outer Thick Navy Blue & Inner Navy Double Frame
+  ctx.strokeStyle = '#0a1d4e';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(32, 32, W - 64, H - 64);
 
-  ctx.strokeStyle = '#0284c7';
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(56, 56, W - 112, H - 112);
+  ctx.strokeStyle = '#0f296b';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(54, 54, W - 108, H - 108);
 
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.2;
-  ctx.strokeRect(72, 72, W - 144, H - 144);
+  ctx.strokeStyle = 'rgba(30, 58, 138, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(68, 68, W - 136, H - 136);
 
-  drawFourPointStar(ctx, 72, 72, 16);
-  drawFourPointStar(ctx, W - 72, 72, 16);
-  drawFourPointStar(ctx, 72, H - 72, 16);
-  drawFourPointStar(ctx, W - 72, H - 72, 16);
+  drawNavyStar(ctx, 68, 68, 16);
+  drawNavyStar(ctx, W - 68, 68, 16);
+  drawNavyStar(ctx, 68, H - 68, 16);
+  drawNavyStar(ctx, W - 68, H - 68, 16);
 
   const qrDataUrl = await QRCode.toDataURL(getVerifyUrl(cert.certId), {
     width: 150,
@@ -99,7 +120,8 @@ export async function downloadCertificatePNG(cert, settings) {
     errorCorrectionLevel: 'H'
   });
 
-  const [sealNavyImg, msmeLogoImg, verifyQrImg] = await Promise.all([
+  const [logoImg, sealNavyImg, msmeLogoImg, verifyQrImg] = await Promise.all([
+    loadImage('/logo-genz.jpg'),
     loadImage('/gz-seal-navy.png'),
     loadImage('/msme-logo.png'),
     loadImage(qrDataUrl)
@@ -113,8 +135,30 @@ export async function downloadCertificatePNG(cert, settings) {
     ctx.restore();
   }
 
-  // Clean 2-Side Header
-  drawVectorGzLogo(ctx, 178, 174, 54);
+  // Clean 2-Side Header with Exact Uploaded GZ Logo
+  const logoCx = 180;
+  const logoCy = 174;
+  const logoR = 58;
+  if (logoImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = '#020519';
+    ctx.fillRect(logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
+    const drawSize = logoR * 2.52;
+    ctx.drawImage(logoImg, logoCx - drawSize / 2, logoCy - drawSize / 2 + 8, drawSize, drawSize);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#0a1d4e';
+    ctx.stroke();
+  } else {
+    drawVectorGzLogo(ctx, logoCx, logoCy, logoR);
+  }
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#07122b';
@@ -140,7 +184,7 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.fillText(`● ${cert.status.toUpperCase()}`, W - 122, 212);
 
   // Header Divider
-  ctx.strokeStyle = 'rgba(7, 18, 43, 0.18)';
+  ctx.strokeStyle = 'rgba(10, 29, 78, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(120, 260);
@@ -234,7 +278,7 @@ export async function downloadCertificatePNG(cert, settings) {
   wrapCanvasText(ctx, `"${cert.note}"`, W / 2, 830, 1220, 30);
 
   // Footer Divider
-  ctx.strokeStyle = 'rgba(7, 18, 43, 0.18)';
+  ctx.strokeStyle = 'rgba(10, 29, 78, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(120, 916);
