@@ -14,7 +14,7 @@ import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
 import AdminCmsModal from './components/AdminCmsModal';
 import GzLogo from './components/GzLogo';
-import { InstagramIcon, LinkedInIcon } from './components/SocialIcons';
+import { EmailIcon, InstagramIcon, LinkedInIcon, PhoneIcon } from './components/SocialIcons';
 
 const ENROLLMENTS_KEY = 'genz_ideology_unlocked_enrollments_v1';
 
@@ -223,18 +223,30 @@ export default function App() {
               </p>
             </div>
 
-            <div className="space-y-2 text-sm">
+            <div className="space-y-2.5 text-sm">
               <h4 className="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold mb-3">Official Channels</h4>
-              <p className="text-silverMid">
-                Phone / WhatsApp:{' '}
-                <a href={`https://wa.me/${settings.whatsappDigits}`} target="_blank" rel="noopener noreferrer" className="text-white hover:text-cyanAurora underline">
-                  {settings.phoneDisplay}
+              <p>
+                <a
+                  href={`https://wa.me/${settings.whatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Phone / WhatsApp"
+                  title="Phone / WhatsApp"
+                  className="inline-flex items-center gap-2 text-white hover:text-cyanAurora transition"
+                >
+                  <PhoneIcon className="w-4 h-4 text-cyanAurora shrink-0" />
+                  <span>{settings.phoneDisplay}</span>
                 </a>
               </p>
-              <p className="text-silverMid">
-                Email:{' '}
-                <a href={`mailto:${settings.email}`} className="text-white hover:text-cyanAurora underline">
-                  {settings.email}
+              <p>
+                <a
+                  href={`mailto:${settings.email}`}
+                  aria-label="Email"
+                  title="Email"
+                  className="inline-flex items-center gap-2 text-white hover:text-cyanAurora transition"
+                >
+                  <EmailIcon className="w-4 h-4 text-cyanAurora shrink-0" />
+                  <span>{settings.email}</span>
                 </a>
               </p>
               <div className="flex items-center gap-4 pt-1">

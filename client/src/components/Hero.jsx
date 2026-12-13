@@ -1,6 +1,6 @@
 import React from 'react';
 import GzLogo from './GzLogo';
-import { InstagramIcon, LinkedInIcon } from './SocialIcons';
+import { EmailIcon, InstagramIcon, LinkedInIcon, PhoneIcon } from './SocialIcons';
 
 const METRICS = [
   { metric: '100%', label: 'Working Code & Live Demo' },
@@ -64,13 +64,25 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
           </div>
 
           {/* Uncluttered Single-Line Official Channels */}
-          <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm text-silverDim">
+          <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-silverDim">
             <a
               href={`tel:${settings.phoneDisplay.replace(/\s+/g, '')}`}
-              className="hover:text-cyanAurora transition flex items-center gap-1.5"
+              aria-label="Phone"
+              title="Call Phone"
+              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
             >
-              <span className="text-cyanAurora">&#9742;</span>
+              <PhoneIcon className="w-4 h-4 text-cyanAurora" />
               <span>{settings.phoneDisplay}</span>
+            </a>
+            <span className="text-slate-700 hidden sm:inline">&bull;</span>
+            <a
+              href={`mailto:${settings.email}`}
+              aria-label="Email"
+              title="Email"
+              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+            >
+              <EmailIcon className="w-4 h-4 text-cyanAurora" />
+              <span>{settings.email}</span>
             </a>
             <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
