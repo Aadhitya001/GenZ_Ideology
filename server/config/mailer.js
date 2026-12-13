@@ -12,8 +12,6 @@ function getTransporter() {
   const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '').trim();
   if (!user || !pass) return null;
 
-  // Single pooled connection avoids dual simultaneous Gmail logins and delivers
-  // both user confirmation and studio copy reliably over one warm TLS session.
   cachedTransporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 465,
@@ -43,41 +41,102 @@ function getAppBaseUrl() {
 }
 
 /**
- * Crisp executive email layout (Deep Navy Header + White Card + Electric Cyan Accents).
- * High inbox deliverability across Gmail Web, Mobile Gmail, Apple Mail, and Outlook.
+ * Executive Confirmation-Pass email layout:
+ * - Clean light canvas (#f1f5f9) + crisp white card (#ffffff)
+ * - Deep Midnight Navy hero banner (#050e24) with circular GZ logo & status pill
+ * - Highlighted Selected Track spotlight card (#f0f9ff / #e0f2fe)
+ * - Clean detail cards, numbered Next Steps timeline, and sharp CTA button
  */
 function buildEmailShell({
-  badgeText = 'Confirmed',
-  badgeBg = '#ecfdf5',
-  badgeBorder = '#6ee7b7',
-  badgeColor = '#047857',
+  badgeText = 'CONFIRMED',
+  badgeBg = '#064e3b',
+  badgeColor = '#6ee7b7',
+  badgeBorder = '#10b981',
   subtitle = 'Official Confirmation',
   title,
-  greetingHtml = '',
+  refCode = '',
+  greetingName = '',
   introHtml = '',
-  summaryRows = [],
+  spotlightLabel = '',
+  spotlightValue = '',
+  detailPairs = [],
+  noteLabel = '',
+  noteValue = '',
   highlightHtml = '',
-  stepsHtml = '',
+  steps = [],
   ctaPrimary = null,
   settings = null
 }) {
   const phoneDisplay = settings?.phoneDisplay || '+91 90435 77343';
   const contactEmail = settings?.email || 'genzideology786@gmail.com';
   const appUrl = getAppBaseUrl();
+  const logoUrl = `${appUrl}/logo-genz.jpg`;
+  const sans = "'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+  const serif = "Georgia,'Times New Roman',Times,serif";
 
-  const rowsHtml = summaryRows
-    .map(
-      (row, idx) => `
-      <tr style="background-color:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-        <td style="padding:11px 14px;border-bottom:1px solid #e2e8f0;color:#64748b;font-size:13px;width:36%;vertical-align:top;">
-          ${escapeHtml(row.label)}
+  const detailsRows = [];
+  for (let i = 0; i < detailPairs.length; i += 2) {
+    const left = detailPairs[i];
+    const right = detailPairs[i + 1];
+    detailsRows.push(`
+      <tr>
+        <td width="50%" style="padding:10px 12px;vertical-align:top;border-bottom:1px solid #e2e8f0;${right ? 'border-right:1px solid #e2e8f0;' : ''}">
+          <div style="font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;margin-bottom:3px;">
+            ${escapeHtml(left.label)}
+          </div>
+          <div style="font-family:${sans};font-size:13px;font-weight:bold;color:#0f172a;word-break:break-word;">
+            ${escapeHtml(left.value)}
+          </div>
         </td>
-        <td style="padding:11px 14px;border-bottom:1px solid #e2e8f0;color:${row.accent ? '#0369a1' : '#0f172a'};font-size:14px;font-weight:${row.bold ? 'bold' : 'normal'};vertical-align:top;">
-          ${escapeHtml(row.value)}
-        </td>
-      </tr>`
-    )
-    .join('');
+        ${
+          right
+            ? `<td width="50%" style="padding:10px 12px;vertical-align:top;border-bottom:1px solid #e2e8f0;">
+                <div style="font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;margin-bottom:3px;">
+                  ${escapeHtml(right.label)}
+                </div>
+                <div style="font-family:${sans};font-size:13px;font-weight:bold;color:#0f172a;word-break:break-word;">
+                  ${escapeHtml(right.value)}
+                </div>
+              </td>`
+            : `<td width="50%" style="padding:10px 12px;border-bottom:1px solid #e2e8f0;">&nbsp;</td>`
+        }
+      </tr>
+    `);
+  }
+
+  const stepsHtml = steps.length
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+        <tr>
+          <td style="padding:16px 18px 8px;">
+            <div style="font-family:${sans};font-size:11px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#0284c7;">
+              What Happens Next
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:4px 18px 16px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              ${steps
+                .map(
+                  (st, idx) => `
+                  <tr>
+                    <td style="padding:8px 0;width:32px;vertical-align:top;">
+                      <div style="width:24px;height:24px;line-height:24px;text-align:center;border-radius:999px;background-color:${idx === 0 ? '#10b981' : '#e0f2fe'};color:${idx === 0 ? '#ffffff' : '#0369a1'};font-family:${sans};font-size:11px;font-weight:bold;">
+                        ${idx === 0 ? '&#10003;' : idx + 1}
+                      </div>
+                    </td>
+                    <td style="padding:7px 0 7px 8px;vertical-align:top;">
+                      <div style="font-family:${sans};font-size:13px;font-weight:bold;color:#0f172a;">${escapeHtml(st.title)}</div>
+                      <div style="font-family:${sans};font-size:12px;line-height:1.5;color:#475569;margin-top:2px;">${escapeHtml(st.desc)}</div>
+                    </td>
+                  </tr>`
+                )
+                .join('')}
+            </table>
+          </td>
+        </tr>
+      </table>`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -86,50 +145,116 @@ function buildEmailShell({
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#eef2f7;font-family:Georgia,'Times New Roman',Times,serif;color:#1e293b;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f7;padding:28px 12px;">
+<body style="margin:0;padding:0;background-color:#eef2f7;font-family:${sans};color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef2f7;padding:30px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #dbe4f0;border-radius:16px;overflow:hidden;">
-          <!-- Deep Navy Luxury Header -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #dbe4f0;border-radius:18px;overflow:hidden;">
+
+          <!-- Deep Midnight Brand Hero Banner -->
           <tr>
-            <td style="padding:24px 28px;background-color:#07122b;border-bottom:3px solid #38e8ff;">
+            <td style="background-color:#050e24;padding:24px 28px;border-bottom:3px solid #38e8ff;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="vertical-align:middle;">
-                    <div style="font-size:22px;font-weight:bold;letter-spacing:2px;color:#ffffff;">GENZ IDEOLOGY</div>
-                    <div style="font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#38e8ff;margin-top:4px;">
-                      ${escapeHtml(subtitle)}
-                    </div>
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="padding-right:12px;vertical-align:middle;">
+                          <img src="${escapeHtml(logoUrl)}" alt="GZ" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:999px;border:1px solid #38e8ff;object-fit:cover;background-color:#030616;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <div style="font-family:${serif};font-size:20px;font-weight:bold;letter-spacing:1.8px;color:#ffffff;line-height:1.1;">
+                            GENZ IDEOLOGY
+                          </div>
+                          <div style="font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1.8px;text-transform:uppercase;color:#38e8ff;margin-top:4px;">
+                            ${escapeHtml(subtitle)}
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                   <td align="right" style="vertical-align:middle;">
-                    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:${badgeBg};border:1px solid ${badgeBorder};color:${badgeColor};font-size:11px;font-weight:bold;letter-spacing:0.8px;text-transform:uppercase;">
+                    <span style="display:inline-block;padding:6px 12px;border-radius:999px;background-color:${badgeBg};border:1px solid ${badgeBorder};color:${badgeColor};font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;">
                       ${escapeHtml(badgeText)}
                     </span>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Hero Headline inside Banner -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:20px;">
+                <tr>
+                  <td>
+                    <h1 style="margin:0;font-family:${serif};font-size:24px;line-height:1.3;color:#ffffff;font-weight:bold;">
+                      ${escapeHtml(title)}
+                    </h1>
+                    ${
+                      refCode
+                        ? `<div style="margin-top:10px;">
+                            <span style="display:inline-block;padding:4px 10px;border-radius:6px;background-color:#0c2247;border:1px solid #1e4b8f;font-family:${sans};font-size:11px;font-weight:bold;letter-spacing:0.8px;color:#7dd3fc;">
+                              Ref: ${escapeHtml(refCode)}
+                            </span>
+                          </div>`
+                        : ''
+                    }
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
 
-          <!-- Main Body -->
+          <!-- White Executive Body -->
           <tr>
-            <td style="padding:28px 28px 22px;background-color:#ffffff;">
-              <h1 style="margin:0 0 14px;font-size:22px;line-height:1.35;color:#07122b;">${escapeHtml(title)}</h1>
-              <div style="font-size:15px;line-height:1.65;color:#334155;">
-                ${greetingHtml}
+            <td style="padding:26px 28px 24px;background-color:#ffffff;">
+              ${
+                greetingName
+                  ? `<p style="margin:0 0 10px;font-family:${sans};font-size:15px;color:#0f172a;font-weight:bold;">
+                      Hi ${escapeHtml(greetingName)},
+                    </p>`
+                  : ''
+              }
+              <div style="font-family:${sans};font-size:14px;line-height:1.65;color:#334155;">
                 ${introHtml}
               </div>
 
               ${
-                summaryRows.length
-                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;border-collapse:collapse;">
+                spotlightValue
+                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:20px 0 14px;background-color:#f0f9ff;border:1px solid #bae6fd;border-left:4px solid #0284c7;border-radius:10px;">
                       <tr>
-                        <td colspan="2" style="padding:10px 14px;background-color:#f1f5f9;color:#07122b;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid #cbd5e1;">
-                          Confirmation Summary
+                        <td style="padding:14px 16px;">
+                          <div style="font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#0284c7;margin-bottom:4px;">
+                            ${escapeHtml(spotlightLabel || 'Selected Track')}
+                          </div>
+                          <div style="font-family:${serif};font-size:17px;font-weight:bold;color:#07122b;line-height:1.35;">
+                            ${escapeHtml(spotlightValue)}
+                          </div>
                         </td>
                       </tr>
-                      ${rowsHtml}
+                    </table>`
+                  : ''
+              }
+
+              ${
+                detailsRows.length
+                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:12px 0;border:1px solid #e2e8f0;border-radius:10px;border-collapse:separate;overflow:hidden;">
+                      ${detailsRows.join('')}
+                    </table>`
+                  : ''
+              }
+
+              ${
+                noteValue
+                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:12px 0 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                      <tr>
+                        <td style="padding:12px 14px;">
+                          <div style="font-family:${sans};font-size:10px;font-weight:bold;letter-spacing:1.2px;text-transform:uppercase;color:#64748b;margin-bottom:4px;">
+                            ${escapeHtml(noteLabel || 'Message')}
+                          </div>
+                          <div style="font-family:${sans};font-size:13px;line-height:1.55;color:#1e293b;">
+                            ${escapeHtml(noteValue)}
+                          </div>
+                        </td>
+                      </tr>
                     </table>`
                   : ''
               }
@@ -139,10 +264,10 @@ function buildEmailShell({
 
               ${
                 ctaPrimary
-                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:24px 0 6px;">
+                  ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:26px 0 4px;">
                       <tr>
                         <td align="center">
-                          <a href="${escapeHtml(ctaPrimary.href)}" target="_blank" style="display:inline-block;padding:13px 28px;background-color:#07122b;border:2px solid #38e8ff;color:#ffffff;font-size:13px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border-radius:999px;">
+                          <a href="${escapeHtml(ctaPrimary.href)}" target="_blank" style="display:inline-block;padding:13px 30px;background-color:#0284c7;color:#ffffff;font-family:${sans};font-size:13px;font-weight:bold;letter-spacing:0.8px;text-decoration:none;border-radius:999px;">
                             ${escapeHtml(ctaPrimary.label)}
                           </a>
                         </td>
@@ -153,57 +278,29 @@ function buildEmailShell({
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Clean Executive Footer -->
           <tr>
-            <td style="padding:18px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.7;color:#475569;">
-              <div style="color:#07122b;font-weight:bold;margin-bottom:2px;">
-                GenZ Ideology &mdash; From Conversation to Creation | From Ideas to Innovation
+            <td style="padding:18px 28px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-family:${sans};font-size:12px;line-height:1.7;color:#475569;text-align:center;">
+              <div style="font-family:${serif};font-size:13px;font-weight:bold;color:#07122b;">
+                GenZ Ideology &bull; From Conversation to Creation
               </div>
-              <div>
-                Phone / WhatsApp: <strong style="color:#0f172a;">${escapeHtml(phoneDisplay)}</strong>
+              <div style="margin-top:4px;">
+                WhatsApp / Call: <strong style="color:#0f172a;">${escapeHtml(phoneDisplay)}</strong>
                 &nbsp;&bull;&nbsp;
-                Email: <a href="mailto:${escapeHtml(contactEmail)}" style="color:#0369a1;text-decoration:none;">${escapeHtml(contactEmail)}</a>
+                Email: <a href="mailto:${escapeHtml(contactEmail)}" style="color:#0284c7;text-decoration:none;font-weight:bold;">${escapeHtml(contactEmail)}</a>
               </div>
-              <div style="margin-top:2px;color:#64748b;">
-                Website: <a href="${escapeHtml(appUrl)}" style="color:#0369a1;text-decoration:none;">${escapeHtml(appUrl)}</a>
+              <div style="margin-top:2px;font-size:11px;color:#64748b;">
+                Portal: <a href="${escapeHtml(appUrl)}" style="color:#0284c7;text-decoration:none;">${escapeHtml(appUrl)}</a>
               </div>
             </td>
           </tr>
+
         </table>
       </td>
     </tr>
   </table>
 </body>
 </html>`;
-}
-
-function buildStepsBlock(steps) {
-  const itemsHtml = steps
-    .map(
-      (st, idx) => `
-      <tr>
-        <td style="padding:7px 0;vertical-align:top;width:28px;">
-          <span style="display:inline-block;width:21px;height:21px;line-height:21px;text-align:center;border-radius:999px;background-color:${idx === 0 ? '#dcfce7' : '#e0f2fe'};border:1px solid ${idx === 0 ? '#34d399' : '#38bdf8'};color:${idx === 0 ? '#047857' : '#0369a1'};font-size:11px;font-weight:bold;">
-            ${idx === 0 ? '&#10003;' : idx + 1}
-          </span>
-        </td>
-        <td style="padding:7px 0 7px 8px;vertical-align:top;">
-          <div style="font-size:13px;font-weight:bold;color:#0f172a;">${escapeHtml(st.title)}</div>
-          <div style="font-size:12px;color:#475569;margin-top:2px;">${escapeHtml(st.desc)}</div>
-        </td>
-      </tr>`
-    )
-    .join('');
-
-  return `
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;padding:14px 16px;background-color:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
-      <tr>
-        <td colspan="2" style="padding-bottom:6px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#0369a1;">
-          Next Steps
-        </td>
-      </tr>
-      ${itemsHtml}
-    </table>`;
 }
 
 async function sendMailSafe({ to, subject, html, text, replyTo }) {
@@ -254,32 +351,32 @@ function classifySubmission(interest) {
   if (lower.startsWith('career application:')) {
     return {
       category: 'Career / Job Application',
-      badge: 'Received',
+      badge: 'APPLICATION RECEIVED',
       userTitle: 'Your Career Application Is Confirmed',
       userSubtitle: 'Talent & Mentorship Desk',
       introText:
-        'Thank you for applying to collaborate with GenZ Ideology. Our studio leadership team has received your application and will review your profile carefully.',
+        'Thank you for applying to join GenZ Ideology. Our studio leadership team has logged your application and will review your background shortly.',
       steps: [
         { title: 'Application Logged', desc: 'Your details are saved with our Hiring & Mentorship Desk.' },
-        { title: 'Profile & Portfolio Review', desc: 'Our team reviews your skills and experience within 24–48 hours.' },
+        { title: 'Profile Screening', desc: 'Our team reviews your skills and portfolio within 24–48 hours.' },
         { title: 'Shortlist & Connect', desc: 'Shortlisted candidates receive an invite via Email or WhatsApp.' }
       ],
-      ctaPrimary: { label: 'View Open Roles & Studio', href: `${appUrl}/#careers` }
+      ctaPrimary: { label: 'Explore Open Roles & Studio', href: `${appUrl}/#careers` }
     };
   }
 
   if (lower.startsWith('internship:')) {
     return {
       category: 'Internship Application',
-      badge: 'Confirmed',
+      badge: 'INTERNSHIP CONFIRMED',
       userTitle: 'Your Internship Application Is Confirmed',
       userSubtitle: 'Mentored Engineering Cohort',
       introText:
-        'Your internship application is officially registered with GenZ Ideology. Get ready to build real-world projects with mentor guidance and earn a QR-verified certificate.',
+        'Your internship registration is confirmed with GenZ Ideology. Get ready to build real-world projects with mentor guidance and earn a QR-verified certificate.',
       steps: [
-        { title: 'Application Registered', desc: 'Your cohort application is confirmed in our system.' },
-        { title: 'Unlock Curriculum Modules', desc: 'Complete enrollment anytime from the Internships section to unlock modules immediately.' },
-        { title: 'Mentor Onboarding & Certificate', desc: 'Build hands-on milestones and receive your verified certificate.' }
+        { title: 'Application Registered', desc: 'Your seat request is confirmed in our cohort queue.' },
+        { title: 'Unlock Curriculum Modules', desc: 'Complete enrollment anytime from the Internships section for instant module access.' },
+        { title: 'Mentor Onboarding & Certificate', desc: 'Deliver your milestones and earn an official QR-verified certificate.' }
       ],
       ctaPrimary: { label: 'Open Internships Hub', href: `${appUrl}/#intern-courses` }
     };
@@ -288,15 +385,15 @@ function classifySubmission(interest) {
   if (lower.startsWith('course:')) {
     return {
       category: 'Course Application',
-      badge: 'Confirmed',
+      badge: 'COURSE CONFIRMED',
       userTitle: 'Your Course Application Is Confirmed',
       userSubtitle: 'Industry Skill-Up Accelerator',
       introText:
-        'Thank you for applying to our Industry Skill-Up Course! Your registration request is logged, and you can unlock full guided modules anytime from the Courses section.',
+        'Thank you for applying to our Industry Skill-Up Course! Your registration request is confirmed, and you can unlock full guided modules anytime from the Courses section.',
       steps: [
-        { title: 'Course Application Logged', desc: 'Your selected track is recorded with our training desk.' },
-        { title: 'Instant Portal Access', desc: 'Unlock guided modules directly via the Courses hub whenever ready.' },
-        { title: 'Capstone & Certificate', desc: 'Complete your modules to automatically generate your QR-verified certificate.' }
+        { title: 'Course Application Logged', desc: 'Your selected track is saved with our training desk.' },
+        { title: 'Instant Portal Access', desc: 'Unlock guided modules directly in the Courses hub whenever you are ready.' },
+        { title: 'Capstone & Certificate', desc: 'Finish all modules to auto-generate your verified certificate.' }
       ],
       ctaPrimary: { label: 'View Course & Unlock', href: `${appUrl}/#intern-courses` }
     };
@@ -305,14 +402,14 @@ function classifySubmission(interest) {
   if (lower.startsWith('waitlist notify request:')) {
     return {
       category: 'Priority Waitlist',
-      badge: 'Waitlisted',
+      badge: 'WAITLIST JOINED',
       userTitle: 'You Are Added to the Priority Waitlist',
       userSubtitle: 'Early Seat Alert Confirmation',
       introText:
-        'We have registered your email on the priority alert list for the upcoming batch. You will be notified first when seats open.',
+        'We have added your email to our priority alert list for the upcoming batch. You will be notified first as soon as new seats open.',
       steps: [
-        { title: 'Priority Spot Saved', desc: 'You are queued ahead of general registrations.' },
-        { title: 'Early Seat Alert', desc: 'We will email you before the next cohort opens.' }
+        { title: 'Priority Spot Saved', desc: 'You are logged ahead of general registrations.' },
+        { title: 'Early Seat Alert', desc: 'We will notify you by email before the next cohort opens.' }
       ],
       ctaPrimary: { label: 'Browse Open Programs', href: `${appUrl}/#intern-courses` }
     };
@@ -320,15 +417,15 @@ function classifySubmission(interest) {
 
   return {
     category: 'Free Consultation',
-    badge: 'Booked',
+    badge: 'BOOKING CONFIRMED',
     userTitle: 'Your Free Consultation Is Booked',
     userSubtitle: 'Direct Studio Concierge',
     introText:
       'Thank you for booking a free consultation with GenZ Ideology. Our engineering & academic advisory desk has logged your inquiry and will reach out shortly.',
     steps: [
-      { title: 'Request Confirmed', desc: 'Your project idea or query is saved with our consultation desk.' },
-      { title: 'Requirement Review', desc: 'A senior mentor will review your domain, timeline, and deliverables.' },
-      { title: '1-on-1 Session', desc: 'We will connect with you shortly via WhatsApp or phone.' }
+      { title: 'Request Confirmed', desc: 'Your project idea or inquiry is logged with our consultation desk.' },
+      { title: 'Requirement Review', desc: 'A senior mentor will review your domain, timeline, and goals.' },
+      { title: '1-on-1 Session', desc: 'We will connect with you soon on your phone or WhatsApp number.' }
     ],
     ctaPrimary: { label: 'Explore Services & Portal', href: `${appUrl}/#services` }
   };
@@ -344,17 +441,20 @@ async function sendInquiryEmails(inquiry, settings) {
     badgeText: meta.badge,
     subtitle: meta.userSubtitle,
     title: meta.userTitle,
-    greetingHtml: `<p style="margin:0 0 10px;">Hi <strong>${escapeHtml(inquiry.name)}</strong>,</p>`,
+    refCode,
+    greetingName: inquiry.name,
     introHtml: `<p style="margin:0;">${escapeHtml(meta.introText)}</p>`,
-    summaryRows: [
-      { label: 'Reference ID', value: refCode, accent: true, bold: true },
-      { label: 'Submission Type', value: meta.category, bold: true },
-      { label: 'Selected Track', value: inquiry.interest, accent: true },
-      { label: 'Email', value: userEmail },
+    spotlightLabel: meta.category,
+    spotlightValue: inquiry.interest,
+    detailPairs: [
+      { label: 'Applicant Name', value: inquiry.name },
+      { label: 'Confirmation Email', value: userEmail },
       { label: 'Phone / WhatsApp', value: inquiry.phone },
-      { label: 'Your Note', value: inquiry.message }
+      { label: 'Reference ID', value: refCode }
     ],
-    stepsHtml: buildStepsBlock(meta.steps),
+    noteLabel: 'Your Submitted Message',
+    noteValue: inquiry.message,
+    steps: meta.steps,
     ctaPrimary: meta.ctaPrimary,
     settings
   });
@@ -374,22 +474,24 @@ async function sendInquiryEmails(inquiry, settings) {
   ].join('\n');
 
   const adminHtml = buildEmailShell({
-    badgeText: 'New Lead',
-    badgeBg: '#e0f2fe',
-    badgeBorder: '#7dd3fc',
-    badgeColor: '#0369a1',
-    subtitle: 'Studio Desk Notification',
-    title: `New ${meta.category} from ${inquiry.name}`,
-    introHtml: `<p style="margin:0;">A new submission was logged on GenZ Ideology. Reply directly to reach <strong>${escapeHtml(userEmail)}</strong>.</p>`,
-    summaryRows: [
-      { label: 'Reference', value: refCode, accent: true, bold: true },
-      { label: 'Category', value: meta.category, bold: true },
-      { label: 'Applicant Name', value: inquiry.name, bold: true },
-      { label: 'Applicant Email', value: userEmail, accent: true },
+    badgeText: 'NEW LEAD',
+    badgeBg: '#0c2247',
+    badgeBorder: '#38bdf8',
+    badgeColor: '#7dd3fc',
+    subtitle: 'Studio Desk Alert',
+    title: `New ${meta.category}: ${inquiry.name}`,
+    refCode,
+    introHtml: `<p style="margin:0;">A visitor submitted details through the GenZ Ideology portal. Reply directly to reach <strong>${escapeHtml(userEmail)}</strong>.</p>`,
+    spotlightLabel: meta.category,
+    spotlightValue: inquiry.interest,
+    detailPairs: [
+      { label: 'Applicant Name', value: inquiry.name },
+      { label: 'Applicant Email', value: userEmail },
       { label: 'Phone / WhatsApp', value: inquiry.phone },
-      { label: 'Selected Track', value: inquiry.interest },
-      { label: 'Message', value: inquiry.message }
+      { label: 'Reference ID', value: refCode }
     ],
+    noteLabel: 'Applicant Message',
+    noteValue: inquiry.message,
     ctaPrimary: { label: 'Open Admin Studio', href: `${getAppBaseUrl()}/admin` },
     settings
   });
@@ -429,29 +531,31 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
     .map(
       (m, i) => `
       <tr>
-        <td style="padding:6px 0;color:#0369a1;font-size:13px;font-weight:bold;width:82px;vertical-align:top;">Module ${i + 1}</td>
-        <td style="padding:6px 0;color:#0f172a;font-size:13px;">${escapeHtml(m.title)}</td>
+        <td style="padding:7px 0;color:#0284c7;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;font-weight:bold;width:78px;vertical-align:top;">Module ${i + 1}</td>
+        <td style="padding:7px 0;color:#0f172a;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;">${escapeHtml(m.title)}</td>
       </tr>`
     )
     .join('');
 
   const studentHtml = buildEmailShell({
-    badgeText: 'Unlocked',
+    badgeText: 'UNLOCKED',
     subtitle: 'Payment Receipt & Portal Access',
     title: `Welcome to ${program.title}`,
-    greetingHtml: `<p style="margin:0 0 10px;">Dear <strong>${escapeHtml(enrollment.studentName)}</strong>,</p>`,
-    introHtml: `<p style="margin:0;">Your payment of <strong style="color:#047857;">₹${escapeHtml(enrollment.amountPaid)}</strong> is confirmed. Your <strong>${escapeHtml(typeLabel)}</strong> is now unlocked inside the Student Learning Portal.</p>`,
-    summaryRows: [
-      { label: 'Enrollment ID', value: enrollment.enrollmentId, accent: true, bold: true },
-      { label: 'Program', value: program.title, bold: true },
-      { label: 'Amount Paid', value: `₹${enrollment.amountPaid}` },
+    refCode: enrollment.enrollmentId,
+    greetingName: enrollment.studentName,
+    introHtml: `<p style="margin:0;">Your payment of <strong style="color:#047857;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> is verified. Your <strong>${escapeHtml(typeLabel)}</strong> is now unlocked in the Student Learning Portal.</p>`,
+    spotlightLabel: `${typeLabel} Unlocked`,
+    spotlightValue: program.title,
+    detailPairs: [
+      { label: 'Enrollment ID', value: enrollment.enrollmentId },
+      { label: 'Amount Paid', value: `INR ${enrollment.amountPaid}` },
       { label: 'Transaction Ref', value: enrollment.transactionId },
       { label: 'Payment Method', value: enrollment.paymentMethod }
     ],
     highlightHtml: `
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:18px 0;padding:14px 16px;background-color:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:16px 0;padding:14px 16px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
         <tr>
-          <td colspan="2" style="padding-bottom:6px;font-size:11px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#0369a1;">
+          <td colspan="2" style="padding-bottom:6px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#0284c7;">
             Unlocked Curriculum Modules
           </td>
         </tr>
@@ -462,16 +566,17 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
   });
 
   const adminHtml = buildEmailShell({
-    badgeText: `Paid ₹${enrollment.amountPaid}`,
+    badgeText: `PAID ₹${enrollment.amountPaid}`,
     subtitle: 'Enrollment & Payment Alert',
     title: `${enrollment.studentName} Enrolled in ${program.title}`,
-    summaryRows: [
-      { label: 'Enrollment ID', value: enrollment.enrollmentId, accent: true, bold: true },
-      { label: 'Student Name', value: enrollment.studentName, bold: true },
-      { label: 'Student Email', value: enrollment.studentEmail, accent: true },
-      { label: 'Phone', value: enrollment.studentPhone },
-      { label: 'Amount Paid', value: `₹${enrollment.amountPaid}` },
-      { label: 'Txn Ref', value: enrollment.transactionId }
+    refCode: enrollment.enrollmentId,
+    spotlightLabel: `${typeLabel} Payment Confirmed`,
+    spotlightValue: program.title,
+    detailPairs: [
+      { label: 'Student Name', value: enrollment.studentName },
+      { label: 'Student Email', value: enrollment.studentEmail },
+      { label: 'Phone / WhatsApp', value: enrollment.studentPhone },
+      { label: 'Txn Reference', value: enrollment.transactionId }
     ],
     ctaPrimary: { label: 'Open Admin Studio', href: `${appUrl}/admin` },
     settings
@@ -507,16 +612,18 @@ async function sendCertificateIssuedEmails(certificate, enrollment, settings) {
   const verifyLink = `${appUrl}/#verify=${encodeURIComponent(certificate.certId)}`;
 
   const studentHtml = buildEmailShell({
-    badgeText: 'Certified',
+    badgeText: 'CERTIFIED',
     subtitle: 'Official Credential Issued',
     title: 'Congratulations! Your Official Certificate Is Ready',
-    greetingHtml: `<p style="margin:0 0 10px;">Dear <strong>${escapeHtml(certificate.studentName)}</strong>,</p>`,
-    introHtml: `<p style="margin:0;">Upon completing all modules for <strong>${escapeHtml(certificate.domain)}</strong>, your official QR-verified GenZ Ideology certificate has been issued.</p>`,
-    summaryRows: [
-      { label: 'Certificate ID', value: certificate.certId, accent: true, bold: true },
-      { label: 'Category', value: certificate.category },
-      { label: 'Domain / Track', value: certificate.domain, bold: true },
-      { label: 'Grade Awarded', value: certificate.grade, accent: true },
+    refCode: certificate.certId,
+    greetingName: certificate.studentName,
+    introHtml: `<p style="margin:0;">Upon completing all required modules for <strong>${escapeHtml(certificate.domain)}</strong>, your official QR-verified GenZ Ideology certificate has been registered.</p>`,
+    spotlightLabel: `Certificate of ${certificate.category}`,
+    spotlightValue: certificate.domain,
+    detailPairs: [
+      { label: 'Certificate ID', value: certificate.certId },
+      { label: 'Grade Awarded', value: certificate.grade },
+      { label: 'Duration', value: certificate.duration },
       { label: 'Issue Date', value: certificate.issueDate }
     ],
     ctaPrimary: { label: 'View & Download Certificate', href: verifyLink },
@@ -524,16 +631,17 @@ async function sendCertificateIssuedEmails(certificate, enrollment, settings) {
   });
 
   const adminHtml = buildEmailShell({
-    badgeText: 'Cert Issued',
-    badgeBg: '#e0f2fe',
-    badgeBorder: '#7dd3fc',
-    badgeColor: '#0369a1',
+    badgeText: 'CERT ISSUED',
+    badgeBg: '#0c2247',
+    badgeBorder: '#38bdf8',
+    badgeColor: '#7dd3fc',
     subtitle: 'Credential Registry Update',
     title: `Certificate ${certificate.certId} Auto-Issued`,
-    summaryRows: [
-      { label: 'Certificate ID', value: certificate.certId, accent: true, bold: true },
-      { label: 'Recipient', value: certificate.studentName, bold: true },
-      { label: 'Domain', value: certificate.domain },
+    refCode: certificate.certId,
+    spotlightLabel: certificate.category,
+    spotlightValue: certificate.domain,
+    detailPairs: [
+      { label: 'Recipient', value: certificate.studentName },
       { label: 'Grade', value: certificate.grade }
     ],
     ctaPrimary: { label: 'View Certificate', href: verifyLink },
@@ -593,14 +701,20 @@ async function sendTestEmail(toEmail) {
       subject: `GenZ Ideology Email Test — ${new Date().toLocaleTimeString()}`,
       text: `SMTP delivery is active from ${user} to ${target}.`,
       html: buildEmailShell({
-        badgeText: 'Active',
+        badgeText: 'SMTP ACTIVE',
         subtitle: 'Live Email Diagnostic',
         title: 'Your Confirmation Email System Is Live',
-        introHtml: `<p style="margin:0;">This test confirms <strong>${escapeHtml(user)}</strong> delivered this confirmation template cleanly to <strong>${escapeHtml(target)}</strong>.</p>`,
-        summaryRows: [
+        refCode: 'GZI-DIAG-OK',
+        introHtml: `<p style="margin:0;">This diagnostic confirms <strong>${escapeHtml(user)}</strong> delivered this confirmation-pass email cleanly to <strong>${escapeHtml(target)}</strong>.</p>`,
+        spotlightLabel: 'Verified Pipeline',
+        spotlightValue: 'Consultation, Course, Internship & Career Confirmation',
+        detailPairs: [
           { label: 'Sender (SMTP)', value: user },
-          { label: 'Recipient', value: target, accent: true, bold: true },
-          { label: 'Status', value: 'Verified & Active', bold: true }
+          { label: 'Recipient', value: target }
+        ],
+        steps: [
+          { title: 'SMTP Authenticated', desc: 'Gmail SSL Port 465 connection verified.' },
+          { title: 'HTML Template Delivered', desc: 'Confirmation-pass layout dispatched to recipient.' }
         ],
         ctaPrimary: { label: 'Open GenZ Ideology Portal', href: getAppBaseUrl() }
       })
