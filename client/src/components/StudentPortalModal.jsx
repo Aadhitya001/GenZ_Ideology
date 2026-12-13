@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
 
 export default function StudentPortalModal({
@@ -15,6 +15,24 @@ export default function StudentPortalModal({
   const [lookupQuery, setLookupQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [completingId, setCompletingId] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const email = enrollments[0]?.studentEmail;
+    if (!email) return;
+    apiRequest(`/api/enrollments/lookup?query=${encodeURIComponent(email)}`)
+      .then((data) => {
+        if (Array.isArray(data.enrollments) && data.enrollments.length) {
+          onUpdateEnrollments(data.enrollments);
+        }
+        if (Array.isArray(data.offerLetters) && onUpdateOfferLetters) {
+          onUpdateOfferLetters(data.offerLetters);
+        }
+      })
+      .catch(() => {
+        // silent background sync
+      });
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -162,10 +180,10 @@ export default function StudentPortalModal({
 
           {!enrollments.length && !offerLetters.length ? (
             <div className="rounded-2xl bg-obsidian/80 border border-white/10 p-8 text-center space-y-2">
-              <div className="text-lg font-bold text-white">No Unlocked Programs Loaded</div>
+              <div className="text-lg font-bold text-white">No Programs Loaded Yet</div>
               <p className="text-sm text-silverDim max-w-lg mx-auto">
-                Internships and courses remain locked until enrollment payment is completed. Click{' '}
-                <span className="text-cyanAurora font-semibold">Pay &amp; Unlock</span> on any program card, or search with your registered email above.
+                Internships and courses remain locked until you submit enrollment payment and Admin approves access. Click{' '}
+                <span className="text-cyanAurora font-semibold">Pay &amp; Unlock</span> on any program card, or check your status by Email / Enrollment ID above.
               </p>
             </div>
           ) : (
@@ -176,10 +194,14 @@ export default function StudentPortalModal({
                 const pct = Math.round((done / total) * 100);
                 const allDone = done === total;
 
+                const isUnlocked = Boolean(enr.unlocked);
+
                 return (
                   <div
                     key={enr._id}
-                    className="rounded-2xl bg-obsidian/85 border border-cyanAurora/35 p-5 sm:p-6 space-y-4"
+                    className={`rounded-2xl bg-obsidian/85 border p-5 sm:p-6 space-y-4 ${
+                      isUnlocked ? 'border-cyanAurora/35' : 'border-amber-400/45'
+                    }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
                       <div>
@@ -187,9 +209,15 @@ export default function StudentPortalModal({
                           <span className="text-xs font-bold text-cyanAurora uppercase tracking-wider">
                             {enr.enrollmentId}
                           </span>
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-400/50">
-                            &#10003; Paid &#8377;{enr.amountPaid} &bull; Unlocked
-                          </span>
+                          {isUnlocked ? (
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-400/50">
+                              &#10003; Paid &#8377;{enr.amountPaid} &bull; Access Granted
+                            </span>
+                          ) : (
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-950 text-amber-300 border border-amber-400/60">
+                              &#9203; Paid &#8377;{enr.amountPaid} &bull; Pending Admin Approval
+                            </span>
+                          )}
                         </div>
                         <h4 className="text-xl font-bold text-white mt-1">{enr.programTitle}</h4>
                         <div className="text-xs text-silverDim mt-0.5">
@@ -200,85 +228,119 @@ export default function StudentPortalModal({
 
                       <div className="text-right">
                         <div className="text-xs text-silverDim">Progress</div>
-                        <div className="text-xl font-bold cyan-aurora-text">{pct}%</div>
+                        <div className="text-xl font-bold cyan-aurora-text">{isUnlocked ? `${pct}%` : 'Locked'}</div>
                       </div>
                     </div>
 
-                    {/* Progress Bar */}
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-500"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-
-                    {/* Interactive Modules Checklist */}
-                    <div className="space-y-2">
-                      <div className="text-xs uppercase tracking-widest text-silverDim font-bold">
-                        Curriculum Modules (Complete all modules to auto-generate certificate)
+                    {!isUnlocked ? (
+                      <div className="rounded-xl bg-amber-950/35 border border-amber-400/40 p-4 space-y-2">
+                        <div className="text-xs uppercase tracking-wider font-bold text-amber-300">
+                          Waiting for Admin Verification
+                        </div>
+                        <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                          Your payment reference (<strong>{enr.transactionId}</strong>) has been received. Only the Admin can unlock course access after verifying payment. Once approved, your Google Drive video sessions and modules will appear here automatically (and via email).
+                        </p>
                       </div>
-                      {(enr.modules || []).map((mod, idx) => (
-                        <label
-                          key={mod.title}
-                          className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
-                            mod.completed
-                              ? 'bg-emerald-950/30 border-emerald-400/40 text-white'
-                              : 'bg-slateDark/60 border-white/10 text-silverMid hover:border-cyanAurora/40'
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={Boolean(mod.completed)}
-                            disabled={enr.completed}
-                            onChange={() => handleToggleModule(enr, idx)}
-                            className="w-4 h-4 accent-cyan-400"
+                    ) : (
+                      <>
+                        {enr.driveLink && (
+                          <div className="rounded-xl bg-gradient-to-r from-[#071938] to-[#08254a] border border-cyanAurora/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                              <div className="text-[11px] uppercase tracking-[0.2em] text-cyanAurora font-bold">
+                                Recorded Internship &amp; Course Videos
+                              </div>
+                              <div className="text-xs sm:text-sm text-silverLight mt-0.5">
+                                Access your approved Google Drive video folder anytime.
+                              </div>
+                            </div>
+                            <a
+                              href={enr.driveLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="shrink-0 inline-flex items-center justify-center px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                            >
+                              Watch Drive Videos &#8599;
+                            </a>
+                          </div>
+                        )}
+
+                        {/* Progress Bar */}
+                        <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-gradient-to-r from-cyanAurora to-electricBlue transition-all duration-500"
+                            style={{ width: `${pct}%` }}
                           />
-                          <span className="text-sm flex-1">{mod.title}</span>
-                          <span className={`text-[11px] font-bold ${mod.completed ? 'text-emerald-400' : 'text-silverDim'}`}>
-                            {mod.completed ? 'Completed' : 'In Progress'}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                        </div>
 
-                    {/* Completion & Certificate CTA */}
-                    <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
-                      {enr.completed && enr.certificateId ? (
-                        <>
-                          <div className="text-xs text-emerald-300 font-semibold">
-                            &#10003; Program Completed! Official Certificate Issued:{' '}
-                            <span className="text-cyanAurora font-bold">{enr.certificateId}</span>
+                        {/* Interactive Modules Checklist */}
+                        <div className="space-y-2">
+                          <div className="text-xs uppercase tracking-widest text-silverDim font-bold">
+                            Curriculum Modules (Complete all modules to auto-generate certificate)
                           </div>
-                          <button
-                            onClick={() => handleViewExistingCert(enr.certificateId)}
-                            className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
-                          >
-                            View / Download Certificate &rarr;
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <div className="text-xs text-silverDim">
-                            {allDone
-                              ? 'All modules completed! Ready to auto-generate your official certificate.'
-                              : `Complete ${total - done} remaining module(s) to unlock certificate generation.`}
-                          </div>
-                          <button
-                            onClick={() => handleCompleteAndGenerateCert(enr)}
-                            disabled={!allDone || completingId === enr._id}
-                            className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition ${
-                              allDone
-                                ? 'btn-aurora'
-                                : 'bg-slate-800/80 text-slate-500 border border-white/10 cursor-not-allowed'
-                            }`}
-                          >
-                            {completingId === enr._id
-                              ? 'Generating Certificate...'
-                              : 'Complete & Generate Certificate →'}
-                          </button>
-                        </>
-                      )}
-                    </div>
+                          {(enr.modules || []).map((mod, idx) => (
+                            <label
+                              key={mod.title}
+                              className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${
+                                mod.completed
+                                  ? 'bg-emerald-950/30 border-emerald-400/40 text-white'
+                                  : 'bg-slateDark/60 border-white/10 text-silverMid hover:border-cyanAurora/40'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={Boolean(mod.completed)}
+                                disabled={enr.completed}
+                                onChange={() => handleToggleModule(enr, idx)}
+                                className="w-4 h-4 accent-cyan-400"
+                              />
+                              <span className="text-sm flex-1">{mod.title}</span>
+                              <span className={`text-[11px] font-bold ${mod.completed ? 'text-emerald-400' : 'text-silverDim'}`}>
+                                {mod.completed ? 'Completed' : 'In Progress'}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+
+                        {/* Completion & Certificate CTA */}
+                        <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                          {enr.completed && enr.certificateId ? (
+                            <>
+                              <div className="text-xs text-emerald-300 font-semibold">
+                                &#10003; Program Completed! Official Certificate Issued:{' '}
+                                <span className="text-cyanAurora font-bold">{enr.certificateId}</span>
+                              </div>
+                              <button
+                                onClick={() => handleViewExistingCert(enr.certificateId)}
+                                className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                              >
+                                View / Download Certificate &rarr;
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <div className="text-xs text-silverDim">
+                                {allDone
+                                  ? 'All modules completed! Ready to auto-generate your official certificate.'
+                                  : `Complete ${total - done} remaining module(s) to unlock certificate generation.`}
+                              </div>
+                              <button
+                                onClick={() => handleCompleteAndGenerateCert(enr)}
+                                disabled={!allDone || completingId === enr._id}
+                                className={`px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition ${
+                                  allDone
+                                    ? 'btn-aurora'
+                                    : 'bg-slate-800/80 text-slate-500 border border-white/10 cursor-not-allowed'
+                                }`}
+                              >
+                                {completingId === enr._id
+                                  ? 'Generating Certificate...'
+                                  : 'Complete & Generate Certificate →'}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 );
               })}

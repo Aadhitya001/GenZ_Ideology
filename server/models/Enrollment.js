@@ -22,7 +22,7 @@ const enrollmentSchema = new mongoose.Schema(
     paymentMethod: { type: String, required: true, default: 'UPI / Instant Pay' },
     transactionId: { type: String, required: true, trim: true },
     paymentStatus: { type: String, enum: ['Pending', 'Paid'], default: 'Paid' },
-    unlocked: { type: Boolean, default: true },
+    unlocked: { type: Boolean, default: false },
     modules: [enrollmentModuleSchema],
     completed: { type: Boolean, default: false },
     completedAt: { type: String, default: '' },

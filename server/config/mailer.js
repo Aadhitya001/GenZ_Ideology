@@ -523,10 +523,88 @@ async function sendInquiryEmails(inquiry, settings) {
   };
 }
 
+async function sendEnrollmentPendingApprovalEmails(enrollment, program, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const typeLabel = program.type === 'internship' ? 'Internship' : 'Course';
+  const appUrl = getAppBaseUrl();
+
+  const studentHtml = buildEmailShell({
+    badgeText: 'PENDING APPROVAL',
+    badgeBg: '#3b2404',
+    badgeBorder: '#f59e0b',
+    badgeColor: '#fcd34d',
+    subtitle: 'Payment Submitted • Admin Verification Queue',
+    title: `Enrollment Payment Received for ${program.title}`,
+    refCode: enrollment.enrollmentId,
+    greetingName: enrollment.studentName,
+    introHtml: `<p style="margin:0;">Thank you! We received your enrollment payment submission of <strong style="color:#0284c7;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> for <strong>${escapeHtml(program.title)}</strong>. Our Admin team will verify your payment and grant portal + Drive video access shortly.</p>`,
+    spotlightLabel: `${typeLabel} Pending Verification`,
+    spotlightValue: program.title,
+    detailPairs: [
+      { label: 'Enrollment ID', value: enrollment.enrollmentId },
+      { label: 'Amount Paid', value: `INR ${enrollment.amountPaid}` },
+      { label: 'Transaction Ref', value: enrollment.transactionId },
+      { label: 'Access Status', value: 'Pending Admin Approval' }
+    ],
+    steps: [
+      { title: '1. Payment Submitted', desc: `Transaction reference ${enrollment.transactionId} logged in our registry.` },
+      { title: '2. Admin Verification', desc: 'Our team verifies the payment and grants access manually from Admin Studio.' },
+      { title: '3. Videos & Modules Unlock', desc: 'You will receive another confirmation email once access and Google Drive videos are unlocked.' }
+    ],
+    ctaPrimary: { label: 'Check Status in Student Portal', href: `${appUrl}/#intern-courses` },
+    settings
+  });
+
+  const adminHtml = buildEmailShell({
+    badgeText: `APPROVE ₹${enrollment.amountPaid}`,
+    badgeBg: '#3b2404',
+    badgeBorder: '#f59e0b',
+    badgeColor: '#fcd34d',
+    subtitle: 'Action Required: Grant Student Access',
+    title: `${enrollment.studentName} Submitted Payment for ${program.title}`,
+    refCode: enrollment.enrollmentId,
+    introHtml: `<p style="margin:0;">Review transaction <strong>${escapeHtml(enrollment.transactionId)}</strong> in Admin Studio → Paid Enrollments and click <strong>Approve &amp; Grant Access</strong> to unlock their curriculum and Drive video folder.</p>`,
+    spotlightLabel: `${typeLabel} Access Request`,
+    spotlightValue: program.title,
+    detailPairs: [
+      { label: 'Student Name', value: enrollment.studentName },
+      { label: 'Student Email', value: enrollment.studentEmail },
+      { label: 'Phone / WhatsApp', value: enrollment.studentPhone },
+      { label: 'Txn Reference', value: enrollment.transactionId }
+    ],
+    ctaPrimary: { label: 'Verify & Grant Access in Admin', href: `${appUrl}/admin` },
+    settings
+  });
+
+  const studentRes = await sendMailSafe({
+    to: enrollment.studentEmail,
+    replyTo: adminEmail,
+    subject: `Payment Received (Pending Admin Approval): ${program.title} (${enrollment.enrollmentId})`,
+    text: `Dear ${enrollment.studentName}, your payment submission (${enrollment.transactionId}) for ${program.title} (${enrollment.enrollmentId}) is pending Admin verification. We will email you once access is granted.`,
+    html: studentHtml
+  });
+
+  const adminRes = await sendMailSafe({
+    to: adminEmail,
+    replyTo: enrollment.studentEmail,
+    subject: `[Action Required: Grant Access ₹${enrollment.amountPaid}] ${enrollment.studentName} — ${program.title}`,
+    text: `${enrollment.studentName} (${enrollment.studentEmail}, ${enrollment.phone || enrollment.studentPhone}) submitted INR ${enrollment.amountPaid} (Txn: ${enrollment.transactionId}) for ${program.title}. Open ${appUrl}/admin to grant access.`,
+    html: adminHtml
+  });
+
+  return {
+    studentSent: studentRes.sent,
+    adminSent: adminRes.sent,
+    studentReason: studentRes.reason || null,
+    adminReason: adminRes.reason || null
+  };
+}
+
 async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
   const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
   const typeLabel = program.type === 'internship' ? 'Internship' : 'Course';
   const appUrl = getAppBaseUrl();
+  const driveLink = String(program?.driveLink || '').trim();
   const modulesHtml = (enrollment.modules || [])
     .map(
       (m, i) => `
@@ -537,22 +615,41 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
     )
     .join('');
 
+  const driveBlockHtml = driveLink
+    ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:14px 0;padding:14px 16px;background-color:#ecfeff;border:1px solid #67e8f9;border-left:4px solid #0284c7;border-radius:10px;">
+        <tr>
+          <td>
+            <div style="font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.3px;text-transform:uppercase;color:#0369a1;margin-bottom:6px;">
+              Recorded Video Sessions (Google Drive)
+            </div>
+            <div style="font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;color:#0f172a;margin-bottom:10px;">
+              Your Admin-approved video folder is ready. Use the button below or access it anytime inside Student Portal:
+            </div>
+            <a href="${escapeHtml(driveLink)}" target="_blank" style="display:inline-block;padding:10px 20px;background-color:#07122b;color:#38e8ff;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:12px;font-weight:bold;text-decoration:none;border-radius:999px;">
+              Open Drive Video Folder &rarr;
+            </a>
+          </td>
+        </tr>
+      </table>`
+    : '';
+
   const studentHtml = buildEmailShell({
-    badgeText: 'UNLOCKED',
-    subtitle: 'Payment Receipt & Portal Access',
-    title: `Welcome to ${program.title}`,
+    badgeText: 'ACCESS GRANTED',
+    subtitle: 'Admin Verified • Portal & Video Access',
+    title: `Access Approved: ${program.title}`,
     refCode: enrollment.enrollmentId,
     greetingName: enrollment.studentName,
-    introHtml: `<p style="margin:0;">Your payment of <strong style="color:#047857;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> is verified. Your <strong>${escapeHtml(typeLabel)}</strong> is now unlocked in the Student Learning Portal.</p>`,
+    introHtml: `<p style="margin:0;">Great news! The GenZ Ideology Admin team has verified your payment of <strong style="color:#047857;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> and unlocked your <strong>${escapeHtml(typeLabel)}</strong> portal modules${driveLink ? ' and Google Drive video sessions' : ''}.</p>`,
     spotlightLabel: `${typeLabel} Unlocked`,
     spotlightValue: program.title,
     detailPairs: [
       { label: 'Enrollment ID', value: enrollment.enrollmentId },
       { label: 'Amount Paid', value: `INR ${enrollment.amountPaid}` },
       { label: 'Transaction Ref', value: enrollment.transactionId },
-      { label: 'Payment Method', value: enrollment.paymentMethod }
+      { label: 'Portal Status', value: 'Approved & Unlocked' }
     ],
     highlightHtml: `
+      ${driveBlockHtml}
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:16px 0;padding:14px 16px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
         <tr>
           <td colspan="2" style="padding-bottom:6px;font-family:'Segoe UI',Roboto,Arial,sans-serif;font-size:11px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#0284c7;">
@@ -566,11 +663,11 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
   });
 
   const adminHtml = buildEmailShell({
-    badgeText: `PAID ₹${enrollment.amountPaid}`,
-    subtitle: 'Enrollment & Payment Alert',
-    title: `${enrollment.studentName} Enrolled in ${program.title}`,
+    badgeText: `GRANTED ₹${enrollment.amountPaid}`,
+    subtitle: 'Access Approval Confirmation',
+    title: `Granted Portal Access to ${enrollment.studentName}`,
     refCode: enrollment.enrollmentId,
-    spotlightLabel: `${typeLabel} Payment Confirmed`,
+    spotlightLabel: `${typeLabel} Access Unlocked`,
     spotlightValue: program.title,
     detailPairs: [
       { label: 'Student Name', value: enrollment.studentName },
@@ -585,16 +682,16 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
   const studentRes = await sendMailSafe({
     to: enrollment.studentEmail,
     replyTo: adminEmail,
-    subject: `Unlocked: ${program.title} (${enrollment.enrollmentId}) — GenZ Ideology`,
-    text: `Dear ${enrollment.studentName}, your ${typeLabel} "${program.title}" (${enrollment.enrollmentId}) is unlocked. Txn: ${enrollment.transactionId}.`,
+    subject: `Access Granted! ${program.title} (${enrollment.enrollmentId}) — GenZ Ideology`,
+    text: `Dear ${enrollment.studentName}, Admin verified your payment and unlocked "${program.title}" (${enrollment.enrollmentId}).${driveLink ? ` Video Drive: ${driveLink}` : ''} Open Student Portal: ${appUrl}/#intern-courses`,
     html: studentHtml
   });
 
   const adminRes = await sendMailSafe({
     to: adminEmail,
     replyTo: enrollment.studentEmail,
-    subject: `[Payment ₹${enrollment.amountPaid}] ${enrollment.studentName} enrolled in ${program.title}`,
-    text: `${enrollment.studentName} (${enrollment.studentEmail}, ${enrollment.studentPhone}) paid INR ${enrollment.amountPaid} for ${program.title}.`,
+    subject: `[Access Granted] ${enrollment.studentName} — ${program.title}`,
+    text: `Granted portal access to ${enrollment.studentName} (${enrollment.studentEmail}) for ${program.title}.`,
     html: adminHtml
   });
 
@@ -813,6 +910,7 @@ async function sendOfferLetterEmails(offer, settings) {
 
 module.exports = {
   sendInquiryEmails,
+  sendEnrollmentPendingApprovalEmails,
   sendEnrollmentUnlockEmails,
   sendCertificateIssuedEmails,
   sendOfferLetterEmails,

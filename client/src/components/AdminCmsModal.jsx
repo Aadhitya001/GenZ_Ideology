@@ -56,6 +56,7 @@ const INITIAL_PROGRAM_FORM = (fee) => ({
   fee,
   stack: '',
   modules: '',
+  driveLink: '',
   status: 'Applications Open',
   description: ''
 });
@@ -80,6 +81,8 @@ export default function AdminCmsModal({
   const [nextOfferId, setNextOfferId] = useState(`GZI-OFR-${new Date().getFullYear()}-1002`);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
+  const [adminPrograms, setAdminPrograms] = useState([]);
+  const [editingProgramId, setEditingProgramId] = useState({ internship: '', course: '' });
   const [storageStats, setStorageStats] = useState(null);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
 
@@ -122,12 +125,13 @@ export default function AdminCmsModal({
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, offerRes, inqRes, setRes, enrRes, storageRes] = await Promise.all([
+      const [certRes, offerRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
         apiRequest('/api/admin/certificates'),
         apiRequest('/api/admin/offer-letters'),
         apiRequest('/api/admin/inquiries'),
         apiRequest('/api/admin/settings'),
         apiRequest('/api/admin/enrollments'),
+        apiRequest('/api/admin/programs'),
         apiRequest('/api/admin/storage')
       ]);
       setCertificates(certRes.certificates || []);
@@ -136,6 +140,7 @@ export default function AdminCmsModal({
       if (offerRes.nextOfferId) setNextOfferId(offerRes.nextOfferId);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
+      if (Array.isArray(progRes?.programs)) setAdminPrograms(progRes.programs);
       if (storageRes?.storage) setStorageStats(storageRes.storage);
       if (setRes.settings) {
         setSettingsForm({ ...setRes.settings, adminPass: '' });
@@ -296,18 +301,79 @@ export default function AdminCmsModal({
     setActiveTab('offerLetters');
   };
 
-  const handleAddProgram = async (e, type) => {
+  const handleStartEditProgram = (prog) => {
+    const pType = prog.type === 'course' ? 'course' : 'internship';
+    const nextForm = {
+      title: prog.title || '',
+      duration: prog.duration || '',
+      mode: prog.mode || '',
+      fee: String(prog.fee || (pType === 'internship' ? 1499 : 999)),
+      stack: Array.isArray(prog.stack) ? prog.stack.join(', ') : '',
+      modules: Array.isArray(prog.modules) ? prog.modules.join(', ') : '',
+      driveLink: prog.driveLink || '',
+      status: prog.status || 'Applications Open',
+      description: prog.description || ''
+    };
+    setEditingProgramId((prev) => ({ ...prev, [pType]: prog._id }));
+    if (pType === 'internship') setInternForm(nextForm);
+    else setCourseForm(nextForm);
+  };
+
+  const handleCancelEditProgram = (type) => {
+    const pType = type === 'course' ? 'course' : 'internship';
+    setEditingProgramId((prev) => ({ ...prev, [pType]: '' }));
+    if (pType === 'internship') setInternForm(INITIAL_PROGRAM_FORM('1499'));
+    else setCourseForm(INITIAL_PROGRAM_FORM('999'));
+  };
+
+  const handleAddOrUpdateProgram = async (e, type) => {
     e.preventDefault();
-    const form = type === 'internship' ? internForm : courseForm;
+    const pType = type === 'course' ? 'course' : 'internship';
+    const form = pType === 'internship' ? internForm : courseForm;
+    const editId = editingProgramId[pType];
     try {
-      await apiRequest('/api/admin/programs', {
-        method: 'POST',
-        body: JSON.stringify({ ...form, type })
+      if (editId) {
+        const res = await apiRequest(`/api/admin/programs/${editId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ ...form, type: pType })
+        });
+        setAdminPrograms((prev) => prev.map((p) => (p._id === editId ? res.program : p)));
+        handleCancelEditProgram(pType);
+        await onRefreshPublic();
+        onToast(`${pType === 'internship' ? 'Internship' : 'Course'} updated!`);
+      } else {
+        const res = await apiRequest('/api/admin/programs', {
+          method: 'POST',
+          body: JSON.stringify({ ...form, type: pType })
+        });
+        if (res.program) setAdminPrograms((prev) => [...prev, res.program]);
+        if (pType === 'internship') setInternForm(INITIAL_PROGRAM_FORM('1499'));
+        else setCourseForm(INITIAL_PROGRAM_FORM('999'));
+        await onRefreshPublic();
+        onToast(`${pType === 'internship' ? 'Internship' : 'Course'} published!`);
+      }
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleEnrollmentAccess = async (enrId, nextUnlocked) => {
+    try {
+      const res = await apiRequest(`/api/admin/enrollments/${enrId}/access`, {
+        method: 'PATCH',
+        body: JSON.stringify({ unlocked: nextUnlocked })
       });
-      if (type === 'internship') setInternForm(INITIAL_PROGRAM_FORM('1499'));
-      else setCourseForm(INITIAL_PROGRAM_FORM('999'));
-      await onRefreshPublic();
-      onToast(`${type === 'internship' ? 'Internship' : 'Course'} published!`);
+      setEnrollments((prev) => prev.map((e) => (e._id === enrId ? res.enrollment : e)));
+      refreshStorageOnly();
+      if (nextUnlocked) {
+        onToast(
+          res.emailStatus?.studentSent
+            ? 'Access granted! Student emailed with Drive videos & module links.'
+            : 'Access granted! Student Portal & Drive videos unlocked.'
+        );
+      } else {
+        onToast('Student portal access revoked.');
+      }
     } catch (err) {
       onToast(err.message);
     }
@@ -329,6 +395,7 @@ export default function AdminCmsModal({
   const handleToggleProgram = async (progId) => {
     try {
       const res = await apiRequest(`/api/admin/programs/${progId}/toggle`, { method: 'PATCH' });
+      setAdminPrograms((prev) => prev.map((p) => (p._id === progId ? { ...p, status: res.program.status } : p)));
       await onRefreshPublic();
       onToast(`Status updated to ${res.program.status}`);
     } catch (err) {
@@ -339,6 +406,7 @@ export default function AdminCmsModal({
   const handleDeleteProgram = async (progId) => {
     try {
       await apiRequest(`/api/admin/programs/${progId}`, { method: 'DELETE' });
+      setAdminPrograms((prev) => prev.filter((p) => p._id !== progId));
       await onRefreshPublic();
       onToast('Program deleted');
     } catch (err) {
@@ -435,8 +503,9 @@ export default function AdminCmsModal({
     }
   };
 
-  const internships = programs.filter((p) => p.type === 'internship');
-  const courses = programs.filter((p) => p.type === 'course');
+  const sourcePrograms = adminPrograms.length ? adminPrograms : programs;
+  const internships = sourcePrograms.filter((p) => p.type === 'internship');
+  const courses = sourcePrograms.filter((p) => p.type === 'course');
 
   const navGroups = [
     {
@@ -680,7 +749,10 @@ export default function AdminCmsModal({
                 items={internships}
                 form={internForm}
                 setForm={setInternForm}
-                onSubmit={handleAddProgram}
+                editingId={editingProgramId.internship}
+                onStartEdit={handleStartEditProgram}
+                onCancelEdit={handleCancelEditProgram}
+                onSubmit={handleAddOrUpdateProgram}
                 onToggleProgram={handleToggleProgram}
                 onDeleteProgram={handleDeleteProgram}
               />
@@ -692,7 +764,10 @@ export default function AdminCmsModal({
                 items={courses}
                 form={courseForm}
                 setForm={setCourseForm}
-                onSubmit={handleAddProgram}
+                editingId={editingProgramId.course}
+                onStartEdit={handleStartEditProgram}
+                onCancelEdit={handleCancelEditProgram}
+                onSubmit={handleAddOrUpdateProgram}
                 onToggleProgram={handleToggleProgram}
                 onDeleteProgram={handleDeleteProgram}
               />
@@ -730,6 +805,7 @@ export default function AdminCmsModal({
             {activeTab === 'enrollments' && (
               <AdminEnrollmentsTab
                 enrollments={enrollments}
+                onToggleAccess={handleToggleEnrollmentAccess}
                 onCompleteEnrollment={handleCompleteEnrollmentAdmin}
                 onPrepareOfferFromEnrollment={handlePrepareOfferFromEnrollment}
               />

@@ -4,6 +4,7 @@ import SpotlightCard from './SpotlightCard';
 export default function ProgramsSection({
   programs,
   unlockedProgramIds = [],
+  pendingProgramIds = [],
   onPayAndUnlock,
   onApplyProgram,
   onJoinWaitlist,
@@ -22,7 +23,7 @@ export default function ProgramsSection({
             Internships &amp; Industry Courses
           </h2>
           <p className="text-xs sm:text-sm text-silverDim mt-2">
-            Programs unlock immediately upon payment &bull; Auto-generates an official QR-verified certificate on completion.
+            Submit enrollment payment for Admin verification to unlock recorded Google Drive videos, modules &amp; QR certificate.
           </p>
         </div>
 
@@ -61,6 +62,7 @@ export default function ProgramsSection({
           {filtered.map((prog) => {
             const isOpen = prog.status === 'Applications Open';
             const isUnlocked = unlockedProgramIds.includes(String(prog._id));
+            const isPending = !isUnlocked && pendingProgramIds.includes(String(prog._id));
             const fee = Number(prog.fee || (prog.type === 'internship' ? 1499 : 999));
             const typeLabel = prog.type === 'internship' ? 'Internship' : 'Industry Course';
 
@@ -91,9 +93,11 @@ export default function ProgramsSection({
                       {(prog.modules || []).length || 4} Guided Modules
                     </span>
                     {isUnlocked ? (
-                      <span className="text-emerald-400 font-bold">&#10003; Unlocked</span>
+                      <span className="text-emerald-400 font-bold">&#10003; Access Granted</span>
+                    ) : isPending ? (
+                      <span className="text-amber-300 font-semibold">&#9203; Pending Admin Approval</span>
                     ) : isOpen ? (
-                      <span className="text-cyanAurora font-semibold">&#128274; Pay to Unlock</span>
+                      <span className="text-cyanAurora font-semibold">&#128274; Pay &amp; Request Access</span>
                     ) : (
                       <span className="text-amber-300 font-semibold">Waitlist Open</span>
                     )}
@@ -109,7 +113,14 @@ export default function ProgramsSection({
                       onClick={onOpenPortal}
                       className="w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/30 transition"
                     >
-                      Open Unlocked Modules &rarr;
+                      Open Drive Videos &amp; Modules &rarr;
+                    </button>
+                  ) : isPending ? (
+                    <button
+                      onClick={onOpenPortal}
+                      className="w-full py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-400/50 text-amber-300 hover:bg-amber-500/25 transition"
+                    >
+                      Pending Admin Verification (Check Portal) &rarr;
                     </button>
                   ) : isOpen ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

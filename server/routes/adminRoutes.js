@@ -2,7 +2,12 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { protectAdmin } = require('../middleware/authMiddleware');
 const dataStore = require('../config/dataStore');
-const { sendCertificateIssuedEmails, sendOfferLetterEmails, sendTestEmail } = require('../config/mailer');
+const {
+  sendCertificateIssuedEmails,
+  sendEnrollmentUnlockEmails,
+  sendOfferLetterEmails,
+  sendTestEmail
+} = require('../config/mailer');
 
 const router = express.Router();
 
@@ -192,9 +197,18 @@ router.delete('/offer-letters/:id', async (req, res) => {
 });
 
 // ---------- PROGRAMS (INTERNSHIPS & COURSES) ----------
+router.get('/programs', async (req, res) => {
+  try {
+    const programs = await dataStore.listPrograms();
+    return res.json({ programs });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load programs.' });
+  }
+});
+
 router.post('/programs', async (req, res) => {
   try {
-    const { type, title, duration, mode, fee, stack, modules, status, description } = req.body || {};
+    const { type, title, duration, mode, fee, stack, modules, status, driveLink, description } = req.body || {};
     if (!type || !title || !duration || !mode || !description) {
       return res.status(400).json({ message: 'Missing required program fields.' });
     }
@@ -221,11 +235,51 @@ router.post('/programs', async (req, res) => {
       stack: stackArr,
       modules: modulesArr,
       status: status === 'Batch Full' ? 'Batch Full' : 'Applications Open',
+      driveLink: String(driveLink || '').trim(),
       description: String(description).trim()
     });
     return res.status(201).json({ program });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to create program.' });
+  }
+});
+
+router.put('/programs/:id', async (req, res) => {
+  try {
+    const { title, duration, mode, fee, stack, modules, status, driveLink, description } = req.body || {};
+    if (!title || !duration || !mode || !description) {
+      return res.status(400).json({ message: 'Title, duration, mode, and description are required.' });
+    }
+    const stackArr = Array.isArray(stack)
+      ? stack
+      : String(stack || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const modulesArr = Array.isArray(modules)
+      ? modules
+      : String(modules || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+    const program = await dataStore.updateProgram(req.params.id, {
+      title,
+      duration,
+      mode,
+      fee,
+      stack: stackArr,
+      modules: modulesArr,
+      status,
+      driveLink: String(driveLink || '').trim(),
+      description
+    });
+    if (!program) return res.status(404).json({ message: 'Program not found.' });
+    return res.json({ program });
+  } catch (err) {
+    console.error('Update program error:', err);
+    return res.status(500).json({ message: 'Failed to update program.' });
   }
 });
 
@@ -252,10 +306,44 @@ router.delete('/programs/:id', async (req, res) => {
 // ---------- ENROLLMENTS & PAYMENTS ----------
 router.get('/enrollments', async (req, res) => {
   try {
-    const enrollments = await dataStore.listEnrollments();
-    return res.json({ enrollments });
+    const [enrollments, programs] = await Promise.all([
+      dataStore.listEnrollments(),
+      dataStore.listPrograms()
+    ]);
+    const progMap = new Map((programs || []).map((p) => [String(p._id), p]));
+    const enriched = (enrollments || []).map((enr) => ({
+      ...enr,
+      driveLink: String(progMap.get(String(enr.programId))?.driveLink || '').trim()
+    }));
+    return res.json({ enrollments: enriched });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to fetch enrollments.' });
+  }
+});
+
+router.patch('/enrollments/:id/access', async (req, res) => {
+  try {
+    const nextUnlocked = req.body?.unlocked !== undefined ? Boolean(req.body.unlocked) : true;
+    const enrollment = await dataStore.setEnrollmentAccess(req.params.id, nextUnlocked);
+    if (!enrollment) return res.status(404).json({ message: 'Enrollment not found.' });
+
+    const program = await dataStore.findProgramById(enrollment.programId);
+    let emailStatus = { skipped: true };
+    if (nextUnlocked && program) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
+    }
+
+    return res.json({
+      enrollment: {
+        ...enrollment,
+        driveLink: String(program?.driveLink || '').trim()
+      },
+      emailStatus
+    });
+  } catch (err) {
+    console.error('Toggle access error:', err);
+    return res.status(500).json({ message: 'Failed to update enrollment access.' });
   }
 });
 

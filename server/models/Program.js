@@ -14,6 +14,7 @@ const programSchema = new mongoose.Schema(
       enum: ['Applications Open', 'Batch Full'],
       default: 'Applications Open'
     },
+    driveLink: { type: String, default: '', trim: true },
     description: { type: String, required: true, trim: true }
   },
   { timestamps: true }

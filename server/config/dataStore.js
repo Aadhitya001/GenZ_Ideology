@@ -189,6 +189,7 @@ async function createProgram(payload) {
   const normalized = {
     ...payload,
     fee: Number(payload.fee) > 0 ? Number(payload.fee) : 1499,
+    driveLink: String(payload.driveLink || '').trim(),
     modules:
       Array.isArray(payload.modules) && payload.modules.length
         ? payload.modules
@@ -199,6 +200,38 @@ async function createProgram(payload) {
   }
   const item = { ...normalized, _id: makeId(), createdAt: new Date().toISOString() };
   localData.programs.push(item);
+  saveLocal();
+  return item;
+}
+
+async function updateProgram(id, payload) {
+  const updates = {};
+  if (payload.title !== undefined) updates.title = String(payload.title).trim();
+  if (payload.duration !== undefined) updates.duration = String(payload.duration).trim();
+  if (payload.mode !== undefined) updates.mode = String(payload.mode).trim();
+  if (payload.fee !== undefined && Number(payload.fee) > 0) updates.fee = Number(payload.fee);
+  if (payload.stack !== undefined) updates.stack = payload.stack;
+  if (payload.modules !== undefined) {
+    updates.modules =
+      Array.isArray(payload.modules) && payload.modules.length
+        ? payload.modules
+        : defaultModulesFor(updates.title || payload.title || 'Program');
+  }
+  if (payload.status !== undefined) {
+    updates.status = payload.status === 'Batch Full' ? 'Batch Full' : 'Applications Open';
+  }
+  if (payload.driveLink !== undefined) {
+    updates.driveLink = String(payload.driveLink || '').trim();
+  }
+  if (payload.description !== undefined) updates.description = String(payload.description).trim();
+
+  if (activeMode === 'mongodb') {
+    const doc = await Program.findByIdAndUpdate(id, { $set: updates }, { new: true }).lean();
+    return doc;
+  }
+  const item = localData.programs.find((p) => p._id === id);
+  if (!item) return null;
+  Object.assign(item, updates);
   saveLocal();
   return item;
 }
@@ -501,6 +534,22 @@ async function createEnrollment(payload) {
   return item;
 }
 
+async function setEnrollmentAccess(id, unlocked) {
+  const nextVal = Boolean(unlocked);
+  if (activeMode === 'mongodb') {
+    const doc = await Enrollment.findById(id);
+    if (!doc) return null;
+    doc.unlocked = nextVal;
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = localData.enrollments.find((e) => e._id === id);
+  if (!item) return null;
+  item.unlocked = nextVal;
+  saveLocal();
+  return item;
+}
+
 async function updateEnrollmentModule(id, moduleIndex, completed) {
   if (activeMode === 'mongodb') {
     const doc = await Enrollment.findById(id);
@@ -687,6 +736,7 @@ module.exports = {
   listPrograms,
   findProgramById,
   createProgram,
+  updateProgram,
   toggleProgramStatus,
   deleteProgram,
   listCareers,
@@ -713,6 +763,7 @@ module.exports = {
   findEnrollmentsByLookup,
   findEnrollmentById,
   createEnrollment,
+  setEnrollmentAccess,
   updateEnrollmentModule,
   markEnrollmentCompleted,
   resetDefaults

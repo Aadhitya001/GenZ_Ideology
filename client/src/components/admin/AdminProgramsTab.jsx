@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AdminEmptyState, AdminSearchInput, ConfirmDeleteButton, CourseIcon, InternIcon, PlusIcon } from './AdminUi';
 
 export default function AdminProgramsTab({
@@ -6,6 +6,9 @@ export default function AdminProgramsTab({
   items,
   form,
   setForm,
+  editingId,
+  onStartEdit,
+  onCancelEdit,
   onSubmit,
   onToggleProgram,
   onDeleteProgram
@@ -13,11 +16,13 @@ export default function AdminProgramsTab({
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [showCreator, setShowCreator] = useState(true);
+  const formRef = useRef(null);
 
   const isInternship = type === 'internship';
   const label = isInternship ? 'Internship Track' : 'Skill-Up Course';
   const plural = isInternship ? 'Internships' : 'Courses';
   const Icon = isInternship ? InternIcon : CourseIcon;
+  const isEditing = Boolean(editingId);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -32,18 +37,29 @@ export default function AdminProgramsTab({
     });
   }, [items, search, statusFilter]);
 
+  const handleEditClick = (prog) => {
+    onStartEdit(prog);
+    setShowCreator(true);
+    setTimeout(() => {
+      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="text-xl font-bold text-white">{plural} Catalog</h4>
           <p className="text-xs text-silverDim">
-            Publish mentored {plural.toLowerCase()}, configure enrollment fees, or toggle batch availability live.
+            Publish, edit details, attach Google Drive video links, or toggle batch availability live.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => setShowCreator((p) => !p)}
+          onClick={() => {
+            if (isEditing) onCancelEdit(type);
+            setShowCreator((p) => !p);
+          }}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/10 transition"
         >
           <PlusIcon className="w-3.5 h-3.5" />
@@ -52,8 +68,30 @@ export default function AdminProgramsTab({
       </div>
 
       {showCreator && (
-        <form onSubmit={(e) => onSubmit(e, type)} className="rounded-2xl p-5 border border-slate-700/75 bg-[#060d20]/90 space-y-4">
-          <h5 className="text-base font-bold text-white border-b border-slate-800 pb-2.5">Publish New {label}</h5>
+        <form
+          ref={formRef}
+          onSubmit={(e) => onSubmit(e, type)}
+          className={`rounded-2xl p-5 border space-y-4 transition ${
+            isEditing
+              ? 'border-cyanAurora/65 bg-[#07142e]/95 shadow-[0_0_28px_rgba(56,232,255,0.12)]'
+              : 'border-slate-700/75 bg-[#060d20]/90'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <h5 className="text-base font-bold text-white">
+              {isEditing ? `Edit ${label}` : `Publish New ${label}`}
+            </h5>
+            {isEditing && (
+              <button
+                type="button"
+                onClick={() => onCancelEdit(type)}
+                className="text-xs font-bold text-amber-300 hover:text-amber-200 underline"
+              >
+                Cancel Editing
+              </button>
+            )}
+          </div>
+
           <div className="grid sm:grid-cols-3 gap-3.5">
             <input
               type="text"
@@ -80,6 +118,7 @@ export default function AdminProgramsTab({
               className="luxury-input px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>
+
           <div className="grid sm:grid-cols-3 gap-3.5">
             <input
               type="text"
@@ -107,13 +146,24 @@ export default function AdminProgramsTab({
               <option value="Batch Full">Batch Full</option>
             </select>
           </div>
-          <input
-            type="text"
-            value={form.modules}
-            onChange={(e) => setForm((p) => ({ ...p, modules: e.target.value }))}
-            placeholder="Modules (comma-separated, optional)"
-            className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-          />
+
+          <div className="grid sm:grid-cols-2 gap-3.5">
+            <input
+              type="url"
+              value={form.driveLink || ''}
+              onChange={(e) => setForm((p) => ({ ...p, driveLink: e.target.value }))}
+              placeholder="Google Drive Video Folder Link (shared only after Admin approves payment)"
+              className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+            />
+            <input
+              type="text"
+              value={form.modules}
+              onChange={(e) => setForm((p) => ({ ...p, modules: e.target.value }))}
+              placeholder="Modules (comma-separated, optional)"
+              className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+            />
+          </div>
+
           <textarea
             rows="2"
             required
@@ -122,9 +172,21 @@ export default function AdminProgramsTab({
             placeholder="Brief syllabus and outcome description..."
             className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
           />
-          <button type="submit" className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">
-            Publish {label}
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button type="submit" className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">
+              {isEditing ? `Save ${label} Changes` : `Publish ${label}`}
+            </button>
+            {isEditing && (
+              <button
+                type="button"
+                onClick={() => onCancelEdit(type)}
+                className="px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider btn-silver-outline"
+              >
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       )}
 
@@ -157,10 +219,16 @@ export default function AdminProgramsTab({
         <div className="space-y-3">
           {filtered.map((p) => {
             const isOpen = p.status === 'Applications Open';
+            const hasDrive = Boolean(p.driveLink && p.driveLink.trim());
+            const beingEdited = editingId === p._id;
             return (
               <div
                 key={p._id}
-                className="rounded-2xl p-4 border border-slate-700/70 bg-[#050c1d]/85 hover:border-cyanAurora/40 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className={`rounded-2xl p-4 border transition flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                  beingEdited
+                    ? 'border-cyanAurora bg-[#081633]/95'
+                    : 'border-slate-700/70 bg-[#050c1d]/85 hover:border-cyanAurora/40'
+                }`}
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -177,10 +245,27 @@ export default function AdminProgramsTab({
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyanAurora/10 text-cyanAurora border border-cyanAurora/30">
                       &#8377;{Number(p.fee || 0).toLocaleString('en-IN')}
                     </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                        hasDrive
+                          ? 'bg-sky-950/70 text-sky-300 border-sky-500/40'
+                          : 'bg-slate-900 text-silverDim border-slate-700'
+                      }`}
+                    >
+                      {hasDrive ? 'Drive Videos Linked' : 'No Drive Link'}
+                    </span>
                   </div>
                   <div className="text-xs text-silverDim">
                     {p.duration} &bull; {p.mode} &bull; {(p.modules || []).length} Modules
                   </div>
+                  {hasDrive && (
+                    <div className="text-[11px] text-cyanAurora/90 truncate max-w-xl">
+                      Drive:{' '}
+                      <a href={p.driveLink} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                        {p.driveLink}
+                      </a>
+                    </div>
+                  )}
                   {Array.isArray(p.stack) && p.stack.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {p.stack.slice(0, 6).map((tech) => (
@@ -193,6 +278,13 @@ export default function AdminProgramsTab({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleEditClick(p)}
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-bold btn-silver-outline transition"
+                  >
+                    Edit &amp; Drive Link
+                  </button>
                   <button
                     type="button"
                     onClick={() => onToggleProgram(p._id)}

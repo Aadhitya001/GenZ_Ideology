@@ -2,9 +2,8 @@ const express = require('express');
 const dataStore = require('../config/dataStore');
 const {
   sendInquiryEmails,
-  sendEnrollmentUnlockEmails,
-  sendCertificateIssuedEmails,
-  sendOfferLetterEmails
+  sendEnrollmentPendingApprovalEmails,
+  sendCertificateIssuedEmails
 } = require('../config/mailer');
 
 const router = express.Router();
@@ -32,12 +31,14 @@ router.get('/bootstrap', async (req, res) => {
       dataStore.listCareers()
     ]);
 
+    const publicPrograms = (programs || []).map(({ driveLink, ...rest }) => rest);
+
     return res.json({
       mode: dataStore.getMode(),
       settings: sanitizeSettings(settingsDoc),
       upiId: process.env.UPI_ID || '9043577343@ybl',
       services,
-      programs,
+      programs: publicPrograms,
       careers
     });
   } catch (err) {
@@ -155,35 +156,20 @@ router.post('/enrollments/checkout', async (req, res) => {
       paymentMethod: paymentMethod || 'UPI / QR Instant Checkout',
       transactionId: cleanTx,
       paymentStatus: 'Paid',
-      unlocked: true,
+      unlocked: false,
       modules,
       completed: false,
       completedAt: '',
       certificateId: ''
     });
 
-    const today = new Date().toISOString().split('T')[0];
-    const offerLetter = await dataStore.createOfferLetter({
-      studentName: enrollment.studentName,
-      studentEmail: enrollment.studentEmail,
-      studentPhone: enrollment.studentPhone,
-      programType: program.type === 'internship' ? 'Internship' : 'Course',
-      programTitle: program.title,
-      duration: program.duration,
-      mode: program.mode || 'Remote • Mentored',
-      startDate: today,
-      issueDate: today,
-      stipendOrPerks: `Unlocked Portal Modules (${(program.modules || []).length || 4}) & MSME QR-Verified Certificate`,
-      note: `Congratulations ${enrollment.studentName}! Your enrollment in ${program.title} (${enrollment.enrollmentId}) under GenZ Ideology (MSME Reg: UDYAM-TN-20-0268169) is officially confirmed.`
-    });
-
     const settings = await dataStore.getSettings();
-    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
+    const emailStatus = await sendEnrollmentPendingApprovalEmails(enrollment, program, settings);
 
-    return res.status(201).json({ enrollment, offerLetter, emailStatus });
+    return res.status(201).json({ enrollment, offerLetter: null, emailStatus });
   } catch (err) {
     console.error('Checkout error:', err);
-    return res.status(500).json({ message: 'Failed to process payment and unlock program.' });
+    return res.status(500).json({ message: 'Failed to process payment submission.' });
   }
 });
 
@@ -194,10 +180,19 @@ router.get('/enrollments/lookup', async (req, res) => {
     if (!q) {
       return res.status(400).json({ message: 'Enter your registered email or Enrollment ID.' });
     }
-    const [enrollments, offerLetters] = await Promise.all([
+    const [rawEnrollments, offerLetters, programs] = await Promise.all([
       dataStore.findEnrollmentsByLookup(q),
-      dataStore.findOfferLettersByLookup(q)
+      dataStore.findOfferLettersByLookup(q),
+      dataStore.listPrograms()
     ]);
+    const progMap = new Map((programs || []).map((p) => [String(p._id), p]));
+    const enrollments = (rawEnrollments || []).map((enr) => {
+      const prog = progMap.get(String(enr.programId));
+      return {
+        ...enr,
+        driveLink: enr.unlocked ? String(prog?.driveLink || '').trim() : ''
+      };
+    });
     return res.json({ enrollments, offerLetters });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to look up enrollments.' });
@@ -207,13 +202,26 @@ router.get('/enrollments/lookup', async (req, res) => {
 // PATCH /api/enrollments/:id/modules/:idx
 router.patch('/enrollments/:id/modules/:idx', async (req, res) => {
   try {
+    const existing = await dataStore.findEnrollmentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: 'Enrollment not found.' });
+    }
+    if (!existing.unlocked) {
+      return res.status(403).json({ message: 'Waiting for Admin approval to unlock modules.' });
+    }
     const idx = parseInt(req.params.idx, 10);
     const { completed } = req.body || {};
     const enrollment = await dataStore.updateEnrollmentModule(req.params.id, idx, completed);
     if (!enrollment) {
-      return res.status(404).json({ message: 'Enrollment or module not found.' });
+      return res.status(404).json({ message: 'Module not found.' });
     }
-    return res.json({ enrollment });
+    const prog = await dataStore.findProgramById(enrollment.programId);
+    return res.json({
+      enrollment: {
+        ...enrollment,
+        driveLink: enrollment.unlocked ? String(prog?.driveLink || '').trim() : ''
+      }
+    });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to update module progress.' });
   }

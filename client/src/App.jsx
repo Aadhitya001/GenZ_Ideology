@@ -187,6 +187,7 @@ export default function App() {
   };
 
   const unlockedProgramIds = enrollments.filter((e) => e.unlocked).map((e) => String(e.programId));
+  const pendingProgramIds = enrollments.filter((e) => !e.unlocked).map((e) => String(e.programId));
 
   return (
     <div className="relative min-h-screen bg-obsidian text-slate-200">
@@ -230,6 +231,7 @@ export default function App() {
         <ProgramsSection
           programs={programs}
           unlockedProgramIds={unlockedProgramIds}
+          pendingProgramIds={pendingProgramIds}
           onPayAndUnlock={setCheckoutProgram}
           onApplyProgram={handleBookConsultation}
           onJoinWaitlist={handleBookConsultation}

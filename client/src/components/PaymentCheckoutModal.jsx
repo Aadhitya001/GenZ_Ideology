@@ -37,8 +37,8 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
       });
       onToast(
         data.emailStatus?.studentSent
-          ? `Payment verified! ${program.title} unlocked & email sent to ${email}.`
-          : `Payment verified! ${program.title} is now unlocked.`
+          ? `Payment submitted! Admin approval confirmation emailed to ${email}.`
+          : `Payment submitted! Admin will review & unlock ${program.title} shortly.`
       );
       onUnlocked(data.enrollment, data.offerLetter);
     } catch (err) {
@@ -71,7 +71,9 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
           <div className="rounded-2xl bg-obsidian/85 border border-cyanAurora/35 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-xs text-silverDim uppercase tracking-wider">{typeLabel} &bull; {program.duration}</div>
-              <div className="text-sm text-silverMid mt-0.5">Pay once to unlock all {(program.modules || []).length || 4} modules + verified certificate</div>
+              <div className="text-sm text-silverMid mt-0.5">
+                Submit payment reference to request access &bull; Admin unlocks {(program.modules || []).length || 4} modules &amp; Drive videos
+              </div>
             </div>
             <div className="text-right">
               <div className="text-xs text-silverDim">Enrollment Fee</div>
@@ -181,14 +183,14 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
             <span className="text-[11px] text-silverDim">
-              Email receipt &amp; curriculum unlock sent immediately upon payment.
+              Email receipt sent now; Admin unlocks portal modules &amp; Google Drive videos after verification.
             </span>
             <button
               type="submit"
               disabled={processing}
               className="px-6 py-3 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider btn-aurora"
             >
-              {processing ? 'Verifying Payment...' : `Pay ₹${fee.toLocaleString('en-IN')} & Unlock →`}
+              {processing ? 'Submitting Payment...' : `Pay ₹${fee.toLocaleString('en-IN')} & Request Access →`}
             </button>
           </div>
         </form>
