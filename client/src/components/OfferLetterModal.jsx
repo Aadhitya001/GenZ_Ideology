@@ -2,7 +2,7 @@ import React from 'react';
 import GzLogo from './GzLogo';
 import QrCodeBox from './QrCodeBox';
 import { MSME_REG_NO, MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from './MsmeGovBadge';
-import { getOfferPresentation } from '../utils/officialBranding';
+import { getOfferPresentation, printA4Document } from '../utils/officialBranding';
 import { downloadOfferLetterPNG, getOfferUrl } from '../utils/offerLetterCanvas';
 
 function OfferLetterSheet({ offer, settings }) {
@@ -11,8 +11,11 @@ function OfferLetterSheet({ offer, settings }) {
   const pres = getOfferPresentation(offer.programType);
 
   return (
-    <div className="relative w-full max-w-[880px] bg-white text-slate-900 p-4 sm:p-6 shadow-[0_28px_90px_rgba(0,0,0,0.88)] border-4 border-[#07122b] overflow-hidden">
-      <div className="relative border border-[#0284c7] overflow-hidden">
+    <div
+      data-doc-sheet="offer-a4-portrait"
+      className="relative shrink-0 w-full max-w-[794px] sm:aspect-[210/297] flex flex-col bg-white text-slate-900 p-3.5 sm:p-5 shadow-[0_28px_90px_rgba(0,0,0,0.88)] border-4 border-[#07122b] overflow-hidden print:w-[210mm] print:h-[297mm] print:max-w-none print:shadow-none"
+    >
+      <div className="relative border border-[#0284c7] overflow-hidden flex-1 flex flex-col">
         {/* Subtle Center Watermark */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.045] z-0">
           <img src="/gz-seal.jpg" alt="" className="w-[420px] h-[420px] object-contain rounded-full" />
@@ -27,9 +30,9 @@ function OfferLetterSheet({ offer, settings }) {
         )}
 
         {/* Executive Navy Letterhead Banner */}
-        <div className="relative z-10 bg-[#07122b] text-white px-5 sm:px-8 py-5 border-b-4 border-cyanAurora flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 mix-blend-screen">
+        <div className="relative z-10 bg-[#07122b] text-white px-4 sm:px-7 py-3.5 border-b-4 border-cyanAurora flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 mix-blend-screen">
               <GzLogo variant="full" className="w-full h-full" />
             </div>
             <div>
@@ -50,9 +53,9 @@ function OfferLetterSheet({ offer, settings }) {
         </div>
 
         {/* Letter Content Body */}
-        <div className="relative z-10 p-6 sm:p-10 space-y-5 bg-white/95">
+        <div className="relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between gap-2.5 bg-white/95">
           {/* Reference / Date Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm border-b border-slate-200 pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-200 pb-2">
             <div className="space-y-0.5">
               <div className="font-bold text-[#07122b] tracking-wide">REF NO: {offer.offerId}</div>
               <div className="text-slate-600">Date of Issue: {offer.issueDate}</div>
@@ -126,7 +129,7 @@ function OfferLetterSheet({ offer, settings }) {
                 [pres.perksLabel, offer.stipendOrPerks],
                 ['Verification Authority', `GenZ Ideology • MSME ${MSME_REG_NO}`]
               ].map(([k, v], i) => (
-                <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-2.5 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
+                <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-1.5 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
                   <div className="font-bold text-slate-600">{k}</div>
                   <div className="sm:col-span-2 font-bold text-[#07122b]">{v}</div>
                 </div>
@@ -137,41 +140,41 @@ function OfferLetterSheet({ offer, settings }) {
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{pres.closingClause}</p>
 
           {/* Footer: Authorized Signatory, Candidate Acceptance, Official Seal & Dual Verification QR */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center pt-6 border-t border-slate-300">
-            <div className="text-center sm:text-left space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-center pt-3 mt-auto border-t border-slate-300">
+            <div className="text-center sm:text-left space-y-2.5">
               <div>
-                <div className="w-44 mx-auto sm:mx-0 border-b-2 border-[#0284c7] pb-1 font-bold italic text-2xl text-[#07122b]">
+                <div className="w-40 mx-auto sm:mx-0 border-b-2 border-[#0284c7] pb-0.5 font-bold italic text-xl text-[#07122b]">
                   GenZ Ideology
                 </div>
-                <div className="text-[11px] uppercase tracking-[0.18em] text-blue-900 font-bold mt-1.5">
+                <div className="text-[10.5px] uppercase tracking-[0.16em] text-blue-900 font-bold mt-1">
                   Authorized Signatory
                 </div>
-                <div className="text-[11px] text-slate-600">Director &amp; Verification Board</div>
-                <div className="text-[10px] text-slate-500">Attur, Salem &bull; {MSME_REG_NO}</div>
+                <div className="text-[10px] text-slate-600">Director &amp; Verification Board</div>
+                <div className="text-[9.5px] text-slate-500">Attur, Salem &bull; {MSME_REG_NO}</div>
               </div>
 
-              <div className="pt-1">
-                <div className="w-44 mx-auto sm:mx-0 border-b border-dashed border-slate-400 pb-0.5 text-[11px] text-slate-400 italic">
+              <div>
+                <div className="w-40 mx-auto sm:mx-0 border-b border-dashed border-slate-400 pb-0.5 text-[10.5px] text-slate-400 italic">
                   {offer.studentName}
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mt-1">
+                <div className="text-[9.5px] uppercase tracking-wider text-slate-500 font-semibold mt-0.5">
                   Candidate Acceptance &amp; Date
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-1.5">
-              <OfficialGzSeal theme="light" sizeClass="w-28 h-28 sm:w-32 sm:h-32" />
+            <div className="flex flex-col items-center gap-1">
+              <OfficialGzSeal theme="light" sizeClass="w-24 h-24 sm:w-24 sm:h-24" />
               <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-600">
                 Official MSME Seal
               </span>
             </div>
 
-            <div className="flex items-end justify-center sm:justify-end gap-3">
-              <MsmeQrBadge theme="light" sizeClass="w-[74px] h-[74px]" />
+            <div className="flex items-end justify-center sm:justify-end gap-2.5">
+              <MsmeQrBadge theme="light" sizeClass="w-16 h-16" />
               <div className="flex flex-col items-center gap-1">
                 <div className="p-1 bg-white rounded-lg border-2 border-[#0284c7]">
-                  <QrCodeBox value={offerUrl} size={74} />
+                  <QrCodeBox value={offerUrl} size={64} />
                 </div>
                 <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-blue-900">
                   Offer QR
@@ -214,10 +217,10 @@ export default function OfferLetterModal({ offer, settings, onClose, onToast }) 
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={handleDownload} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora">
-                Download PNG (A4 High-Res)
+                Download A4 PNG (Portrait)
               </button>
-              <button onClick={() => window.print()} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline">
-                Print / Save PDF
+              <button onClick={() => printA4Document('portrait')} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline">
+                Print A4 Portrait / PDF
               </button>
               <button
                 onClick={handleCopy}
@@ -231,13 +234,13 @@ export default function OfferLetterModal({ offer, settings, onClose, onToast }) 
             </div>
           </div>
 
-          <div className="p-4 sm:p-8 overflow-y-auto flex justify-center bg-obsidian/90">
+          <div className="p-4 sm:p-8 overflow-y-auto flex justify-center items-start bg-obsidian/90">
             <OfferLetterSheet offer={offer} settings={settings} />
           </div>
         </div>
       </div>
 
-      <div className="print-only p-4 flex justify-center">
+      <div id="print-offer-root">
         <OfferLetterSheet offer={offer} settings={settings} />
       </div>
     </>

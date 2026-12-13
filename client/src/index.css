@@ -250,21 +250,26 @@ select:-webkit-autofill:focus {
   z-index: 0;
 }
 
-/* Print-Only Certificate Output */
-#print-certificate-root {
+/* Print-Only A4 Certificate & Offer Letter Outputs */
+#print-certificate-root,
+#print-offer-root {
   display: none;
 }
 
 @media print {
   @page {
-    size: landscape;
-    margin: 6mm;
+    size: A4 portrait;
+    margin: 0;
   }
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  body {
+  body[data-print-mode='portrait'] {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  body[data-print-mode='landscape'] {
     background: #030616 !important;
     color: #e2e8f0 !important;
   }
@@ -275,8 +280,20 @@ select:-webkit-autofill:focus {
     display: flex !important;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    min-height: 96vh;
+    width: 297mm;
+    height: 210mm;
+    margin: 0 auto;
+    overflow: hidden;
     background: #030616 !important;
+  }
+  #print-offer-root {
+    display: flex !important;
+    align-items: stretch;
+    justify-content: center;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #ffffff !important;
   }
 }

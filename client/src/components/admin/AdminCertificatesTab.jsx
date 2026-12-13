@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { downloadCertificatePNG, getVerifyUrl } from '../../utils/certificateCanvas';
+import { printA4Document } from '../../utils/officialBranding';
 import QrCodeBox from '../QrCodeBox';
 import { AdminEmptyState, AdminSearchInput, CertIcon, ConfirmDeleteButton } from './AdminUi';
 
@@ -279,23 +280,23 @@ export default function AdminCertificatesTab({
                     <button
                       type="button"
                       onClick={async () => {
-                        onToast('Rendering 1600×1100 High-Res PNG...');
+                        onToast('Rendering A4 Landscape PNG (1754×1240)...');
                         await downloadCertificatePNG(c, settings);
-                        onToast('PNG downloaded!');
+                        onToast('A4 Landscape Certificate PNG downloaded!');
                       }}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora"
                     >
-                      PNG
+                      A4 PNG
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         onViewCertificate(c);
-                        setTimeout(() => window.print(), 250);
+                        setTimeout(() => printA4Document('landscape'), 250);
                       }}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-600 text-silverMid hover:text-white"
                     >
-                      Print
+                      Print A4
                     </button>
                     <button
                       type="button"

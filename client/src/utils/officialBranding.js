@@ -175,3 +175,26 @@ export function drawMsmeGovBadge(ctx, emblemImg, x, y, w, h, mode = 'dark') {
 
   ctx.restore();
 }
+
+/**
+ * Triggers browser print with explicit A4 portrait or A4 landscape @page orientation.
+ */
+export function printA4Document(orientation = 'portrait') {
+  const mode = orientation === 'landscape' ? 'landscape' : 'portrait';
+  const existing = document.querySelector('style[data-a4-print="true"]');
+  if (existing) existing.remove();
+
+  const style = document.createElement('style');
+  style.setAttribute('data-a4-print', 'true');
+  style.textContent = `@media print { @page { size: A4 ${mode}; margin: 0; } }`;
+  document.head.appendChild(style);
+  document.body.dataset.printMode = mode;
+
+  const cleanup = () => {
+    delete document.body.dataset.printMode;
+    style.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.print();
+}

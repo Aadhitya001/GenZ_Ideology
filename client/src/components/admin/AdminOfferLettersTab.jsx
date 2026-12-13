@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { getOfferPresentation } from '../../utils/officialBranding';
+import { getOfferPresentation, printA4Document } from '../../utils/officialBranding';
 import { downloadOfferLetterPNG, getOfferUrl } from '../../utils/offerLetterCanvas';
 import { MSME_REG_NO, MsmeGovBadge, MsmeQrBadge, OfficialGzSeal } from '../MsmeGovBadge';
 import QrCodeBox from '../QrCodeBox';
@@ -392,23 +392,23 @@ export default function AdminOfferLettersTab({
                     <button
                       type="button"
                       onClick={async () => {
-                        onToast('Rendering High-Res A4 Offer Letter PNG...');
+                        onToast('Rendering A4 Portrait Offer Letter PNG...');
                         await downloadOfferLetterPNG(o, settings);
-                        onToast('Offer Letter PNG downloaded!');
+                        onToast('A4 Portrait Offer Letter PNG downloaded!');
                       }}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora"
                     >
-                      PNG
+                      A4 PNG
                     </button>
                     <button
                       type="button"
                       onClick={() => {
                         onViewOffer(o);
-                        setTimeout(() => window.print(), 250);
+                        setTimeout(() => printA4Document('portrait'), 250);
                       }}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-600 text-silverMid hover:text-white"
                     >
-                      Print
+                      Print A4
                     </button>
                     <button
                       type="button"
