@@ -145,68 +145,109 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.font = 'bold 22px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(`Dear ${offer.studentName},`, 104, 654);
 
-  ctx.fillStyle = '#334155';
-  ctx.font = '21px "Times New Roman", Times, Georgia, serif';
-  let y = wrapCanvasText(
-    ctx,
-    `We are pleased to extend an official offer for ${offer.programTitle} (${pres.categoryLabel}) at GenZ Ideology (MSME Reg: ${MSME_REG_NO}).`,
-    104,
-    700,
-    W - 208,
-    33
-  );
+  if (offer.programType === 'Internship') {
+    ctx.fillStyle = '#334155';
+    ctx.font = '22px "Times New Roman", Times, Georgia, serif';
+    let y = wrapCanvasText(
+      ctx,
+      `We are pleased to offer you an official Internship opportunity in ${offer.programTitle} with GenZ Ideology (MSME Reg: ${MSME_REG_NO}). Following the review of your profile, we are delighted to welcome you to our mentored project ecosystem.`,
+      104,
+      714,
+      W - 208,
+      36
+    );
 
-  y = wrapCanvasText(ctx, offer.note, 104, y + 44, W - 208, 33);
+    y = wrapCanvasText(
+      ctx,
+      `Your internship will commence on ${offer.startDate} for a duration of ${offer.duration} in ${offer.mode} mode. Throughout this tenure, you will work under dedicated mentorship on structured engineering milestones and real-world deliverables.`,
+      104,
+      y + 62,
+      W - 208,
+      36
+    );
 
-  // Clean 5-Row Offer Summary Table
-  const boxY = Math.max(y + 46, 890);
-  const rows = [
-    [pres.roleLabel, offer.programTitle],
-    [pres.durationLabel, offer.duration],
-    ['Mode / Schedule', offer.mode],
-    [pres.dateLabel, offer.startDate],
-    [pres.perksLabel, offer.stipendOrPerks]
-  ];
-
-  const rowH = 58;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(104, boxY, W - 208, 52 + rows.length * rowH);
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(104, boxY, W - 208, 52 + rows.length * rowH);
-
-  ctx.fillStyle = '#07122b';
-  ctx.fillRect(104, boxY, W - 208, 52);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFER SUMMARY', 128, boxY + 32);
-
-  rows.forEach(([k, v], idx) => {
-    const ry = boxY + 52 + idx * rowH;
-    if (idx % 2 === 1) {
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(106, ry, W - 212, rowH);
+    if (offer.note) {
+      y = wrapCanvasText(ctx, offer.note, 104, y + 62, W - 208, 36);
     }
-    ctx.strokeStyle = '#e2e8f0';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(104, ry + rowH);
-    ctx.lineTo(W - 104, ry + rowH);
-    ctx.stroke();
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(k, 128, ry + 35);
+    if (offer.stipendOrPerks) {
+      y = wrapCanvasText(
+        ctx,
+        `Deliverables & Perks: ${offer.stipendOrPerks}.`,
+        104,
+        y + 62,
+        W - 208,
+        36
+      );
+    }
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '21px "Times New Roman", Times, Georgia, serif';
+    wrapCanvasText(ctx, pres.closingClause, 104, y + 66, W - 208, 34);
+  } else {
+    ctx.fillStyle = '#334155';
+    ctx.font = '21px "Times New Roman", Times, Georgia, serif';
+    let y = wrapCanvasText(
+      ctx,
+      `We are pleased to extend an official offer for ${offer.programTitle} (${pres.categoryLabel}) at GenZ Ideology (MSME Reg: ${MSME_REG_NO}).`,
+      104,
+      700,
+      W - 208,
+      33
+    );
+
+    y = wrapCanvasText(ctx, offer.note, 104, y + 44, W - 208, 33);
+
+    // Clean 5-Row Offer Summary Table (Course / Job)
+    const boxY = Math.max(y + 46, 890);
+    const rows = [
+      [pres.roleLabel, offer.programTitle],
+      [pres.durationLabel, offer.duration],
+      ['Mode / Schedule', offer.mode],
+      [pres.dateLabel, offer.startDate],
+      [pres.perksLabel, offer.stipendOrPerks]
+    ];
+
+    const rowH = 58;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(104, boxY, W - 208, 52 + rows.length * rowH);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(104, boxY, W - 208, 52 + rows.length * rowH);
 
     ctx.fillStyle = '#07122b';
-    ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(String(v || '').slice(0, 68), 430, ry + 35);
-  });
+    ctx.fillRect(104, boxY, W - 208, 52);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+    ctx.fillText('OFFER SUMMARY', 128, boxY + 32);
 
-  const closingY = boxY + 94 + rows.length * rowH;
-  ctx.fillStyle = '#475569';
-  ctx.font = '20px "Times New Roman", Times, Georgia, serif';
-  wrapCanvasText(ctx, pres.closingClause, 104, closingY, W - 208, 31);
+    rows.forEach(([k, v], idx) => {
+      const ry = boxY + 52 + idx * rowH;
+      if (idx % 2 === 1) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(106, ry, W - 212, rowH);
+      }
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(104, ry + rowH);
+      ctx.lineTo(W - 104, ry + rowH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+      ctx.fillText(k, 128, ry + 35);
+
+      ctx.fillStyle = '#07122b';
+      ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
+      ctx.fillText(String(v || '').slice(0, 68), 430, ry + 35);
+    });
+
+    const closingY = boxY + 94 + rows.length * rowH;
+    ctx.fillStyle = '#475569';
+    ctx.font = '20px "Times New Roman", Times, Georgia, serif';
+    wrapCanvasText(ctx, pres.closingClause, 104, closingY, W - 208, 31);
+  }
 
   // Clean Uncluttered Footer
   const footerY = H - 350;

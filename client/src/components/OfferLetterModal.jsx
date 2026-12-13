@@ -84,38 +84,69 @@ function OfferLetterSheet({ offer, settings }) {
           </div>
 
           {/* Concise Executive Body */}
-          <div className="space-y-3 text-sm leading-relaxed text-slate-700">
-            <p className="font-bold text-[#07122b]">Dear {offer.studentName},</p>
-            <p>
-              We are pleased to extend an official offer for{' '}
-              <strong className="text-[#07122b]">{offer.programTitle}</strong> ({pres.categoryLabel}) at{' '}
-              <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}).
-            </p>
-            <p>{offer.note}</p>
-          </div>
-
-          {/* Minimal 5-Row Offer Schedule */}
-          <div className="rounded-lg border border-slate-300 overflow-hidden">
-            <div className="bg-[#07122b] text-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em]">
-              Offer Summary
+          {offer.programType === 'Internship' ? (
+            <div className="space-y-4 text-sm sm:text-[15px] leading-relaxed text-slate-700 my-auto py-2">
+              <p className="font-bold text-[#07122b]">Dear {offer.studentName},</p>
+              <p>
+                We are pleased to offer you an official{' '}
+                <strong className="text-[#07122b]">Internship</strong> opportunity in{' '}
+                <strong className="text-[#07122b]">{offer.programTitle}</strong> with{' '}
+                <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}). Following the review of your
+                profile, we are delighted to welcome you to our mentored project ecosystem.
+              </p>
+              <p>
+                Your internship will commence on{' '}
+                <strong className="text-[#07122b]">{offer.startDate}</strong> for a duration of{' '}
+                <strong className="text-[#07122b]">{offer.duration}</strong> in{' '}
+                <strong className="text-[#07122b]">{offer.mode}</strong> mode. Throughout this tenure, you
+                will work under dedicated mentorship on structured engineering milestones and real-world
+                deliverables.
+              </p>
+              {offer.note && <p>{offer.note}</p>}
+              {offer.stipendOrPerks && (
+                <p>
+                  <strong className="text-[#07122b]">Deliverables &amp; Perks:</strong>{' '}
+                  {offer.stipendOrPerks}.
+                </p>
+              )}
+              <p className="text-slate-600">{pres.closingClause}</p>
             </div>
-            <div className="divide-y divide-slate-200 text-xs sm:text-sm">
-              {[
-                [pres.roleLabel, offer.programTitle],
-                [pres.durationLabel, offer.duration],
-                ['Mode / Schedule', offer.mode],
-                [pres.dateLabel, offer.startDate],
-                [pres.perksLabel, offer.stipendOrPerks]
-              ].map(([k, v], i) => (
-                <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-2 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
-                  <div className="font-semibold text-slate-500">{k}</div>
-                  <div className="sm:col-span-2 font-bold text-[#07122b]">{v}</div>
+          ) : (
+            <>
+              <div className="space-y-3 text-sm leading-relaxed text-slate-700">
+                <p className="font-bold text-[#07122b]">Dear {offer.studentName},</p>
+                <p>
+                  We are pleased to extend an official offer for{' '}
+                  <strong className="text-[#07122b]">{offer.programTitle}</strong> ({pres.categoryLabel}) at{' '}
+                  <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}).
+                </p>
+                <p>{offer.note}</p>
+              </div>
+
+              {/* Minimal 5-Row Schedule (Course / Job) */}
+              <div className="rounded-lg border border-slate-300 overflow-hidden">
+                <div className="bg-[#07122b] text-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em]">
+                  Offer Summary
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="divide-y divide-slate-200 text-xs sm:text-sm">
+                  {[
+                    [pres.roleLabel, offer.programTitle],
+                    [pres.durationLabel, offer.duration],
+                    ['Mode / Schedule', offer.mode],
+                    [pres.dateLabel, offer.startDate],
+                    [pres.perksLabel, offer.stipendOrPerks]
+                  ].map(([k, v], i) => (
+                    <div key={k} className={`grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-2 ${i % 2 === 1 ? 'bg-slate-50' : 'bg-white'}`}>
+                      <div className="font-semibold text-slate-500">{k}</div>
+                      <div className="sm:col-span-2 font-bold text-[#07122b]">{v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pres.closingClause}</p>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{pres.closingClause}</p>
+            </>
+          )}
 
           {/* Clean Uncluttered Footer */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 items-end pt-4 mt-auto border-t border-slate-200">
