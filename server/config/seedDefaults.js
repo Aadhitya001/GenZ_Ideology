@@ -7,6 +7,7 @@ const Certificate = require('../models/Certificate');
 const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
+const EmployeeIdCard = require('../models/EmployeeIdCard');
 
 const DEFAULT_SETTINGS = {
   singletonKey: 'primary',
@@ -179,6 +180,23 @@ const DEFAULT_OFFER_LETTERS = [
   }
 ];
 
+const DEFAULT_ID_CARDS = [
+  {
+    employeeId: 'GZI-EMP-2026-101',
+    fullName: 'Karthik Raja',
+    designation: 'Lead Full-Stack Mentor',
+    department: 'Engineering & Mentorship',
+    employmentType: 'Full-Time',
+    email: 'genzideology786@gmail.com',
+    phone: '+91 90435 77343',
+    bloodGroup: 'O+',
+    photoDataUrl: '',
+    joiningDate: '2026-01-15',
+    validThru: '2027-01-14',
+    status: 'Active'
+  }
+];
+
 let seedPromise = null;
 
 async function ensureSeeded() {
@@ -223,6 +241,9 @@ async function ensureSeeded() {
       if ((await OfferLetter.countDocuments()) === 0) {
         await OfferLetter.insertMany(DEFAULT_OFFER_LETTERS);
       }
+      if ((await EmployeeIdCard.countDocuments()) === 0) {
+        await EmployeeIdCard.insertMany(DEFAULT_ID_CARDS);
+      }
     } catch (err) {
       if (err && err.code !== 11000) {
         throw err;
@@ -242,6 +263,7 @@ async function resetDatabaseToDefaults() {
     Career.deleteMany({}),
     Certificate.deleteMany({}),
     OfferLetter.deleteMany({}),
+    EmployeeIdCard.deleteMany({}),
     Inquiry.deleteMany({}),
     Enrollment.deleteMany({})
   ]);
@@ -255,6 +277,7 @@ module.exports = {
   DEFAULT_CAREERS,
   DEFAULT_CERTIFICATES,
   DEFAULT_OFFER_LETTERS,
+  DEFAULT_ID_CARDS,
   ensureSeeded,
   resetDatabaseToDefaults
 };

@@ -946,11 +946,51 @@ async function sendOfferLetterEmails(offer, settings) {
   };
 }
 
+async function sendEmployeeIdCardEmail(card, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  const cardLink = `${appUrl}/#emp=${encodeURIComponent(card.employeeId)}`;
+
+  if (!isValidEmail(card.email)) {
+    return { sent: false, reason: 'NO_VALID_EMPLOYEE_EMAIL' };
+  }
+
+  const html = buildEmailShell({
+    badgeText: 'STAFF ID ISSUED',
+    subtitle: 'Official Virtual Identity Card',
+    title: 'Your GenZ Ideology Virtual ID Card Is Ready',
+    refCode: card.employeeId,
+    greetingName: card.fullName,
+    introHtml: `<p style="margin:0;">Welcome to the team! Your official GenZ Ideology Digital Employee ID Card has been generated and registered in our verification portal.</p>`,
+    spotlightLabel: card.department || 'GenZ Ideology Team',
+    spotlightValue: card.designation,
+    detailPairs: [
+      { label: 'Employee ID', value: card.employeeId },
+      { label: 'Employment Type', value: card.employmentType },
+      { label: 'Joining Date', value: card.joiningDate },
+      { label: 'Valid Thru', value: card.validThru }
+    ],
+    ctaPrimary: { label: 'Open & Download Virtual ID Card', href: cardLink },
+    settings
+  });
+
+  const res = await sendMailSafe({
+    to: card.email,
+    replyTo: adminEmail,
+    subject: `Your Official Virtual Employee ID (${card.employeeId}) — GenZ Ideology`,
+    text: `Hi ${card.fullName}, your official GenZ Ideology Virtual Employee ID Card (${card.employeeId} — ${card.designation}) is ready. View & download: ${cardLink}`,
+    html
+  });
+
+  return { sent: res.sent, reason: res.reason || null };
+}
+
 module.exports = {
   sendInquiryEmails,
   sendEnrollmentPendingApprovalEmails,
   sendEnrollmentUnlockEmails,
   sendCertificateIssuedEmails,
   sendOfferLetterEmails,
+  sendEmployeeIdCardEmail,
   sendTestEmail
 };

@@ -10,6 +10,7 @@ import VerifyCertSection from './components/VerifyCertSection';
 import CareersAndContactSection from './components/CareersAndContactSection';
 import CertificateModal from './components/CertificateModal';
 import OfferLetterModal from './components/OfferLetterModal';
+import IdCardModal from './components/IdCardModal';
 import PaymentCheckoutModal from './components/PaymentCheckoutModal';
 import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
@@ -40,6 +41,7 @@ export default function App() {
   const [cmsOpen, setCmsOpen] = useState(false);
   const [activeCertModal, setActiveCertModal] = useState(null);
   const [activeOfferModal, setActiveOfferModal] = useState(null);
+  const [activeIdCardModal, setActiveIdCardModal] = useState(null);
   const [offerLetters, setOfferLetters] = useState([]);
   const [checkoutProgram, setCheckoutProgram] = useState(null);
   const [portalOpen, setPortalOpen] = useState(false);
@@ -121,6 +123,16 @@ export default function App() {
             if (res.offerLetter) setActiveOfferModal(res.offerLetter);
           })
           .catch(() => showToast(`Offer letter ${offerId} could not be loaded.`));
+        return;
+      }
+      const empMatch = hash.match(/^#emp=(.+)$/i);
+      if (empMatch && empMatch[1]) {
+        const empId = decodeURIComponent(empMatch[1]).trim().toUpperCase();
+        apiRequest(`/api/id-cards/verify/${encodeURIComponent(empId)}`)
+          .then((res) => {
+            if (res.idCard) setActiveIdCardModal(res.idCard);
+          })
+          .catch(() => showToast(`Employee ID ${empId} could not be verified.`));
         return;
       }
       if (hash && !hash.startsWith('#verify=') && hash !== '#/admin') {
@@ -382,6 +394,7 @@ export default function App() {
         onRefreshPublic={fetchBootstrap}
         onViewCertificate={setActiveCertModal}
         onViewOfferLetter={setActiveOfferModal}
+        onViewIdCard={setActiveIdCardModal}
         onToast={showToast}
       />
 
@@ -396,6 +409,13 @@ export default function App() {
         offer={activeOfferModal}
         settings={settings}
         onClose={() => setActiveOfferModal(null)}
+        onToast={showToast}
+      />
+
+      <IdCardModal
+        idCard={activeIdCardModal}
+        settings={settings}
+        onClose={() => setActiveIdCardModal(null)}
         onToast={showToast}
       />
 

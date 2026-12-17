@@ -4,6 +4,7 @@ const { protectAdmin } = require('../middleware/authMiddleware');
 const dataStore = require('../config/dataStore');
 const {
   sendCertificateIssuedEmails,
+  sendEmployeeIdCardEmail,
   sendEnrollmentUnlockEmails,
   sendOfferLetterEmails,
   sendTestEmail
@@ -193,6 +194,92 @@ router.delete('/offer-letters/:id', async (req, res) => {
     return res.json({ message: 'Offer letter deleted.', nextOfferId });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to delete offer letter.' });
+  }
+});
+
+// ---------- EMPLOYEE VIRTUAL ID CARDS ----------
+router.get('/id-cards', async (req, res) => {
+  try {
+    const [idCards, nextEmployeeId] = await Promise.all([
+      dataStore.listIdCards(),
+      dataStore.computeNextEmployeeId()
+    ]);
+    return res.json({ idCards, nextEmployeeId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load employee ID cards.' });
+  }
+});
+
+router.post('/id-cards', async (req, res) => {
+  try {
+    const {
+      fullName,
+      designation,
+      department,
+      employmentType,
+      email,
+      phone,
+      bloodGroup,
+      photoDataUrl,
+      joiningDate,
+      validThru,
+      sendEmail
+    } = req.body || {};
+
+    if (!fullName || !designation || !joiningDate || !validThru) {
+      return res.status(400).json({
+        message: 'Full name, designation, joining date, and valid-thru date are required.'
+      });
+    }
+
+    const allowedEmpTypes = ['Full-Time', 'Part-Time', 'Internship / Trainee', 'Consultant'];
+    const cleanType = allowedEmpTypes.includes(employmentType) ? employmentType : 'Full-Time';
+
+    const card = await dataStore.createIdCard({
+      fullName: String(fullName).trim(),
+      designation: String(designation).trim(),
+      department: String(department || 'Engineering & Mentorship').trim(),
+      employmentType: cleanType,
+      email: String(email || '').trim().toLowerCase(),
+      phone: String(phone || '').trim(),
+      bloodGroup: String(bloodGroup || '').trim().toUpperCase(),
+      photoDataUrl: String(photoDataUrl || '').slice(0, 450000),
+      joiningDate: String(joiningDate).trim(),
+      validThru: String(validThru).trim()
+    });
+
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false && card.email) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendEmployeeIdCardEmail(card, settings);
+    }
+
+    const nextEmployeeId = await dataStore.computeNextEmployeeId();
+    return res.status(201).json({ idCard: card, nextEmployeeId, emailStatus });
+  } catch (err) {
+    console.error('Create ID card error:', err);
+    return res.status(500).json({ message: 'Failed to generate virtual ID card.' });
+  }
+});
+
+router.patch('/id-cards/:id/status', async (req, res) => {
+  try {
+    const idCard = await dataStore.toggleIdCardStatus(req.params.id);
+    if (!idCard) return res.status(404).json({ message: 'Employee ID card not found.' });
+    return res.json({ idCard });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update ID card status.' });
+  }
+});
+
+router.delete('/id-cards/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteIdCard(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Employee ID card not found.' });
+    const nextEmployeeId = await dataStore.computeNextEmployeeId();
+    return res.json({ message: 'Employee ID card deleted.', nextEmployeeId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete employee ID card.' });
   }
 });
 

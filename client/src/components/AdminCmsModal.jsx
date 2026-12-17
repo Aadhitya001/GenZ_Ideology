@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
 import { getVerifyUrl } from '../utils/certificateCanvas';
 import { getOfferUrl } from '../utils/offerLetterCanvas';
+import { getIdCardUrl } from '../utils/idCardCanvas';
 import GzLogo from './GzLogo';
 import AdminOverviewTab from './admin/AdminOverviewTab';
 import AdminCertificatesTab from './admin/AdminCertificatesTab';
 import AdminOfferLettersTab from './admin/AdminOfferLettersTab';
+import AdminIdCardsTab from './admin/AdminIdCardsTab';
 import AdminProgramsTab from './admin/AdminProgramsTab';
 import { AdminCareersTab, AdminServicesTab } from './admin/AdminServicesCareersTab';
 import { AdminEnrollmentsTab, AdminInquiriesTab } from './admin/AdminLeadsTab';
@@ -16,6 +18,7 @@ import {
   CourseIcon,
   DatabaseIcon,
   formatBytes,
+  IdCardIcon,
   InboxIcon,
   InternIcon,
   OverviewIcon,
@@ -49,6 +52,24 @@ const INITIAL_OFFER_FORM = () => {
   };
 };
 
+const INITIAL_ID_CARD_FORM = () => {
+  const today = new Date().toISOString().split('T')[0];
+  const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  return {
+    fullName: '',
+    designation: '',
+    department: 'Engineering & Mentorship',
+    employmentType: 'Full-Time',
+    email: '',
+    phone: '',
+    bloodGroup: '',
+    photoDataUrl: '',
+    joiningDate: today,
+    validThru: nextYear,
+    sendEmail: true
+  };
+};
+
 const INITIAL_PROGRAM_FORM = (fee) => ({
   title: '',
   duration: '',
@@ -72,6 +93,7 @@ export default function AdminCmsModal({
   onRefreshPublic,
   onViewCertificate,
   onViewOfferLetter,
+  onViewIdCard,
   onToast
 }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -79,6 +101,8 @@ export default function AdminCmsModal({
   const [nextCertId, setNextCertId] = useState(`GZI-${new Date().getFullYear()}-1002`);
   const [offerLetters, setOfferLetters] = useState([]);
   const [nextOfferId, setNextOfferId] = useState(`GZI-OFR-${new Date().getFullYear()}-1002`);
+  const [idCards, setIdCards] = useState([]);
+  const [nextEmployeeId, setNextEmployeeId] = useState(`GZI-EMP-${new Date().getFullYear()}-102`);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [adminPrograms, setAdminPrograms] = useState([]);
@@ -96,6 +120,7 @@ export default function AdminCmsModal({
     note: DEFAULT_CERT_NOTE
   });
   const [offerForm, setOfferForm] = useState(() => INITIAL_OFFER_FORM());
+  const [idCardForm, setIdCardForm] = useState(() => INITIAL_ID_CARD_FORM());
 
   const [internForm, setInternForm] = useState(() => INITIAL_PROGRAM_FORM('1499'));
   const [courseForm, setCourseForm] = useState(() => INITIAL_PROGRAM_FORM('999'));
@@ -125,9 +150,10 @@ export default function AdminCmsModal({
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, offerRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
+      const [certRes, offerRes, idCardRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
         apiRequest('/api/admin/certificates'),
         apiRequest('/api/admin/offer-letters'),
+        apiRequest('/api/admin/id-cards'),
         apiRequest('/api/admin/inquiries'),
         apiRequest('/api/admin/settings'),
         apiRequest('/api/admin/enrollments'),
@@ -138,6 +164,8 @@ export default function AdminCmsModal({
       if (certRes.nextCertId) setNextCertId(certRes.nextCertId);
       setOfferLetters(offerRes.offerLetters || []);
       if (offerRes.nextOfferId) setNextOfferId(offerRes.nextOfferId);
+      setIdCards(idCardRes.idCards || []);
+      if (idCardRes.nextEmployeeId) setNextEmployeeId(idCardRes.nextEmployeeId);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
       if (Array.isArray(progRes?.programs)) setAdminPrograms(progRes.programs);
@@ -256,6 +284,49 @@ export default function AdminCmsModal({
       if (res.nextOfferId) setNextOfferId(res.nextOfferId);
       refreshStorageOnly();
       onToast(`Offer Letter ${offer.offerId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreateIdCard = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/id-cards', {
+        method: 'POST',
+        body: JSON.stringify(idCardForm)
+      });
+      setIdCards((prev) => [res.idCard, ...prev]);
+      if (res.nextEmployeeId) setNextEmployeeId(res.nextEmployeeId);
+      setIdCardForm(INITIAL_ID_CARD_FORM());
+      refreshStorageOnly();
+      onToast(
+        res.emailStatus?.sent
+          ? `ID Card ${res.idCard.employeeId} issued & emailed to ${res.idCard.email}!`
+          : `Employee ID Card ${res.idCard.employeeId} generated!`
+      );
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleIdCardStatus = async (card) => {
+    try {
+      const res = await apiRequest(`/api/admin/id-cards/${card._id}/status`, { method: 'PATCH' });
+      setIdCards((prev) => prev.map((c) => (c._id === card._id ? res.idCard : c)));
+      onToast(`${res.idCard.employeeId} marked as ${res.idCard.status}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteIdCard = async (card) => {
+    try {
+      const res = await apiRequest(`/api/admin/id-cards/${card._id}`, { method: 'DELETE' });
+      setIdCards((prev) => prev.filter((c) => c._id !== card._id));
+      if (res.nextEmployeeId) setNextEmployeeId(res.nextEmployeeId);
+      refreshStorageOnly();
+      onToast(`ID Card ${card.employeeId} deleted`);
     } catch (err) {
       onToast(err.message);
     }
@@ -516,7 +587,8 @@ export default function AdminCmsModal({
       heading: 'Credentials',
       items: [
         { id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon },
-        { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon }
+        { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon },
+        { id: 'idCards', label: 'Employee ID Cards', badge: idCards.length, icon: IdCardIcon }
       ]
     },
     {
@@ -697,6 +769,7 @@ export default function AdminCmsModal({
               <AdminOverviewTab
                 certificates={certificates}
                 offerLetters={offerLetters}
+                idCards={idCards}
                 programs={programs}
                 services={services}
                 careers={careers}
@@ -723,6 +796,21 @@ export default function AdminCmsModal({
                 onDeleteOffer={handleDeleteOffer}
                 onCopyUrl={(offerId) => copyWithToast(getOfferUrl(offerId), 'Offer Letter URL')}
                 onViewOffer={onViewOfferLetter}
+                onToast={onToast}
+              />
+            )}
+
+            {activeTab === 'idCards' && (
+              <AdminIdCardsTab
+                idCards={idCards}
+                nextEmployeeId={nextEmployeeId}
+                idCardForm={idCardForm}
+                setIdCardForm={setIdCardForm}
+                onCreateIdCard={handleCreateIdCard}
+                onToggleStatus={handleToggleIdCardStatus}
+                onDeleteIdCard={handleDeleteIdCard}
+                onCopyUrl={(empId) => copyWithToast(getIdCardUrl(empId), 'Employee ID Verify URL')}
+                onViewIdCard={onViewIdCard}
                 onToast={onToast}
               />
             )}

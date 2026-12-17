@@ -97,6 +97,21 @@ router.get('/certificates/verify/:certId', async (req, res) => {
   }
 });
 
+// GET /api/id-cards/verify/:employeeId
+router.get('/id-cards/verify/:employeeId', async (req, res) => {
+  try {
+    const empId = decodeURIComponent(req.params.employeeId || '').trim().toUpperCase();
+    if (!empId) return res.status(400).json({ message: 'Employee ID is required.' });
+    const idCard = await dataStore.findIdCardByEmpId(empId);
+    if (!idCard) {
+      return res.status(404).json({ found: false, message: `No employee ID card matching ${empId} found.` });
+    }
+    return res.json({ found: true, idCard });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to verify employee ID card.' });
+  }
+});
+
 // POST /api/inquiries - Consultation, Job, Internship & Course inquiry + Email dispatch
 router.post('/inquiries', async (req, res) => {
   try {

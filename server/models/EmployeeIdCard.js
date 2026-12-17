@@ -1,0 +1,25 @@
+const mongoose = require('mongoose');
+
+const employeeIdCardSchema = new mongoose.Schema(
+  {
+    employeeId: { type: String, required: true, unique: true, uppercase: true, trim: true },
+    fullName: { type: String, required: true, trim: true },
+    designation: { type: String, required: true, trim: true },
+    department: { type: String, default: 'Engineering & Mentorship', trim: true },
+    employmentType: {
+      type: String,
+      enum: ['Full-Time', 'Part-Time', 'Internship / Trainee', 'Consultant'],
+      default: 'Full-Time'
+    },
+    email: { type: String, default: '', trim: true, lowercase: true },
+    phone: { type: String, default: '', trim: true },
+    bloodGroup: { type: String, default: '', trim: true },
+    photoDataUrl: { type: String, default: '' },
+    joiningDate: { type: String, required: true, trim: true },
+    validThru: { type: String, required: true, trim: true },
+    status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' }
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('EmployeeIdCard', employeeIdCardSchema);

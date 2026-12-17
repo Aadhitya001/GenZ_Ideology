@@ -5,6 +5,7 @@ import {
   CourseIcon,
   DatabaseIcon,
   formatBytes,
+  IdCardIcon,
   InboxIcon,
   InternIcon,
   PlusIcon,
@@ -17,6 +18,7 @@ import {
 export default function AdminOverviewTab({
   certificates,
   offerLetters = [],
+  idCards = [],
   programs,
   services,
   careers,
@@ -68,7 +70,8 @@ export default function AdminOverviewTab({
   ];
 
   const quickActions = [
-    { tab: 'offerLetters', label: 'Issue Offer Letter', icon: PlusIcon, primary: true },
+    { tab: 'idCards', label: `Employee ID Cards (${idCards.length})`, icon: IdCardIcon, primary: true },
+    { tab: 'offerLetters', label: 'Issue Offer Letter', icon: PlusIcon },
     { tab: 'certificates', label: 'Issue Certificate', icon: CertIcon },
     { tab: 'internships', label: 'Manage Internships', icon: InternIcon },
     { tab: 'courses', label: 'Manage Courses', icon: CourseIcon },

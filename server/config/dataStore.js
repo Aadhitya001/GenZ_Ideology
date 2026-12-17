@@ -12,6 +12,7 @@ const Certificate = require('../models/Certificate');
 const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
+const EmployeeIdCard = require('../models/EmployeeIdCard');
 const {
   DEFAULT_SETTINGS,
   DEFAULT_SERVICES,
@@ -19,6 +20,7 @@ const {
   DEFAULT_CAREERS,
   DEFAULT_CERTIFICATES,
   DEFAULT_OFFER_LETTERS,
+  DEFAULT_ID_CARDS,
   ensureSeeded,
   resetDatabaseToDefaults
 } = require('./seedDefaults');
@@ -91,6 +93,7 @@ async function createSeededLocalData() {
     careers: DEFAULT_CAREERS.map((c) => ({ ...c, _id: makeId(), createdAt: now })),
     certificates: DEFAULT_CERTIFICATES.map((c) => ({ ...c, _id: makeId(), createdAt: now })),
     offerLetters: DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now })),
+    idCards: DEFAULT_ID_CARDS.map((idC) => ({ ...idC, _id: makeId(), createdAt: now })),
     inquiries: [],
     enrollments: []
   };
@@ -114,6 +117,10 @@ async function initLocalStore() {
       if (!Array.isArray(loaded.offerLetters)) {
         const now = new Date().toISOString();
         loaded.offerLetters = DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.idCards)) {
+        const now = new Date().toISOString();
+        loaded.idCards = DEFAULT_ID_CARDS.map((idC) => ({ ...idC, _id: makeId(), createdAt: now }));
       }
       if (Array.isArray(loaded.programs)) {
         loaded.programs = loaded.programs.map((p, idx) => {
@@ -664,6 +671,7 @@ async function getStorageStats() {
   const collectionSpecs = [
     { key: 'certificates', label: 'Certificates', model: Certificate },
     { key: 'offerLetters', label: 'Offer Letters', model: OfferLetter },
+    { key: 'idCards', label: 'Employee ID Cards', model: EmployeeIdCard },
     { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
     { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
     { key: 'programs', label: 'Internships & Courses', model: Program },
@@ -730,6 +738,7 @@ async function getStorageStats() {
   const collections = [
     { key: 'certificates', label: 'Certificates', rows: localData?.certificates || [] },
     { key: 'offerLetters', label: 'Offer Letters', rows: localData?.offerLetters || [] },
+    { key: 'idCards', label: 'Employee ID Cards', rows: localData?.idCards || [] },
     { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
     { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
     { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
@@ -778,6 +787,80 @@ async function getStorageStats() {
     collections: collections.sort((a, b) => b.sizeBytes - a.sizeBytes),
     checkedAt: new Date().toISOString()
   };
+}
+
+// -------- EMPLOYEE ID CARDS --------
+async function computeNextEmployeeId() {
+  const year = new Date().getFullYear();
+  const prefix = `GZI-EMP-${year}-`;
+  const rows =
+    activeMode === 'mongodb'
+      ? await EmployeeIdCard.find({ employeeId: { $regex: `^${prefix}` } }).select('employeeId').lean()
+      : (localData.idCards || []).filter((c) => c.employeeId.startsWith(prefix));
+
+  let maxSeq = 100;
+  rows.forEach((r) => {
+    const num = parseInt(r.employeeId.slice(prefix.length), 10);
+    if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+  });
+  return `${prefix}${maxSeq + 1}`;
+}
+
+async function listIdCards() {
+  if (activeMode === 'mongodb') {
+    return EmployeeIdCard.find().sort({ createdAt: -1 }).lean();
+  }
+  return [...(localData.idCards || [])];
+}
+
+async function findIdCardByEmpId(employeeId) {
+  const clean = String(employeeId || '').trim().toUpperCase();
+  if (!clean) return null;
+  if (activeMode === 'mongodb') {
+    return EmployeeIdCard.findOne({ employeeId: clean }).lean();
+  }
+  return (localData.idCards || []).find((c) => String(c.employeeId || '').toUpperCase() === clean) || null;
+}
+
+async function createIdCard(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextEmployeeId, async (employeeId) =>
+      (await EmployeeIdCard.create({ ...payload, employeeId, status: 'Active' })).toObject()
+    );
+  }
+  const employeeId = await computeNextEmployeeId();
+  const item = { ...payload, employeeId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.idCards)) localData.idCards = [];
+  localData.idCards.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function toggleIdCardStatus(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await EmployeeIdCard.findById(id);
+    if (!doc) return null;
+    doc.status = doc.status === 'Active' ? 'Inactive' : 'Active';
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.idCards || []).find((c) => c._id === id);
+  if (!item) return null;
+  item.status = item.status === 'Active' ? 'Inactive' : 'Active';
+  saveLocal();
+  return item;
+}
+
+async function deleteIdCard(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return EmployeeIdCard.findByIdAndDelete(id);
+  }
+  const before = (localData.idCards || []).length;
+  localData.idCards = (localData.idCards || []).filter((c) => c._id !== id);
+  saveLocal();
+  return localData.idCards.length < before;
 }
 
 // -------- RESET --------
@@ -834,5 +917,11 @@ module.exports = {
   setEnrollmentAccess,
   updateEnrollmentModule,
   markEnrollmentCompleted,
+  computeNextEmployeeId,
+  listIdCards,
+  findIdCardByEmpId,
+  createIdCard,
+  toggleIdCardStatus,
+  deleteIdCard,
   resetDefaults
 };

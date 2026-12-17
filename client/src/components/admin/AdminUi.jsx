@@ -20,6 +20,17 @@ export function CertIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+export function IdCardIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="3" width="16" height="18" rx="2.5" />
+      <circle cx="12" cy="10" r="2.6" />
+      <path d="M8.5 16.5a3.8 3.8 0 0 1 7 0" />
+      <path d="M9 6h6" />
+    </svg>
+  );
+}
+
 export function InternIcon({ className = 'w-4 h-4' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">

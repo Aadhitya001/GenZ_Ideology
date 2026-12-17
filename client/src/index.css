@@ -250,9 +250,10 @@ select:-webkit-autofill:focus {
   z-index: 0;
 }
 
-/* Print-Only A4 Certificate & Offer Letter Outputs */
+/* Print-Only A4 Certificate, Offer Letter & Employee ID Card Outputs */
 #print-certificate-root,
-#print-offer-root {
+#print-offer-root,
+#print-idcard-root {
   display: none;
 }
 
@@ -294,6 +295,15 @@ select:-webkit-autofill:focus {
     height: 297mm;
     margin: 0 auto;
     overflow: hidden;
+    background: #ffffff !important;
+  }
+  #print-idcard-root {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
     background: #ffffff !important;
   }
 }
