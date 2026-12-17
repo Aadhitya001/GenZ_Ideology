@@ -29,15 +29,55 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+function wrapTextSmart(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = String(text || '—').trim().split(/\s+/);
+  let line = '';
+  let curY = y;
+  for (let i = 0; i < words.length; i += 1) {
+    const word = words[i];
+    // Handle single extra-long token (like email addresses) cleanly
+    if (ctx.measureText(word).width > maxWidth) {
+      if (line.trim()) {
+        ctx.fillText(line.trim(), x, curY);
+        curY += lineHeight;
+        line = '';
+      }
+      let chunk = '';
+      for (const ch of word) {
+        if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+          ctx.fillText(chunk, x, curY);
+          curY += lineHeight;
+          chunk = ch;
+        } else {
+          chunk += ch;
+        }
+      }
+      line = `${chunk} `;
+      continue;
+    }
+
+    const testLine = `${line}${word} `;
+    if (ctx.measureText(testLine).width > maxWidth && line) {
+      ctx.fillText(line.trim(), x, curY);
+      curY += lineHeight;
+      line = `${word} `;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line.trim()) ctx.fillText(line.trim(), x, curY);
+  return curY;
+}
+
 function drawFrontCard(ctx, ox, oy, card, assets) {
-  const CW = 760;
-  const CH = 1210;
+  const CW = 820;
+  const CH = 1320;
   const isActive = card.status === 'Active';
 
   ctx.save();
   ctx.translate(ox, oy);
 
-  // Outer Card Container
+  // Outer Crisp White Corporate Card
   roundRectPath(ctx, 0, 0, CW, CH, 34);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
@@ -45,30 +85,33 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
   ctx.strokeStyle = '#0a1d4e';
   ctx.stroke();
 
-  // Clip inner card
   ctx.save();
   roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 31);
   ctx.clip();
 
-  // Top Midnight Navy Header Band
+  // Top Minimal Corporate Navy Accent Strip
   ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, 0, CW, 178);
+  ctx.fillRect(0, 0, CW, 24);
 
-  // Cyan Bottom Accent Line
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(0, 178, CW, 6);
+  // Subtle Lanyard Punch Slot
+  roundRectPath(ctx, CW / 2 - 64, 46, 128, 18, 9);
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.stroke();
 
-  // Subtle Seal Watermark in Body
+  // Faint Seal Watermark in Body
   if (assets.sealNavyImg) {
     ctx.save();
-    ctx.globalAlpha = 0.04;
-    ctx.drawImage(assets.sealNavyImg, CW / 2 - 200, CH / 2 - 120, 400, 400);
+    ctx.globalAlpha = 0.035;
+    ctx.drawImage(assets.sealNavyImg, CW / 2 - 210, CH / 2 - 120, 420, 420);
     ctx.restore();
   }
 
-  // Exact Uploaded GZ Logo Medallion
-  const logoCx = 82;
-  const logoCy = 89;
+  // Exact Uploaded GZ Logo + Brand Name + Status Badge
+  const logoCx = 94;
+  const logoCy = 130;
   const logoR = 40;
   if (assets.logoImg) {
     ctx.save();
@@ -83,39 +126,46 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
     ctx.beginPath();
     ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#38e8ff';
+    ctx.strokeStyle = '#0a1d4e';
     ctx.stroke();
   }
 
-  // Header Brand Text
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 29px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY', 138, 84);
-  ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 12px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('FROM CONVERSATION TO CREATION', 138, 112);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 31px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GENZ IDEOLOGY', 150, 126);
+  ctx.fillStyle = '#0284c7';
+  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('> FROM CONVERSATION TO CREATION', 150, 152);
 
-  // Active / Inactive Badge
-  roundRectPath(ctx, CW - 160, 66, 126, 40, 20);
-  ctx.fillStyle = isActive ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)';
+  // Active / Inactive Pill
+  roundRectPath(ctx, CW - 178, 108, 128, 42, 21);
+  ctx.fillStyle = isActive ? '#ecfdf5' : '#fef2f2';
   ctx.fill();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = isActive ? '#34d399' : '#f87171';
+  ctx.strokeStyle = isActive ? '#6ee7b7' : '#fca5a5';
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = isActive ? '#6ee7b7' : '#fca5a5';
-  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`● ${card.status.toUpperCase()}`, CW - 97, 91);
+  ctx.fillStyle = isActive ? '#047857' : '#b91c1c';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`● ${card.status.toUpperCase()}`, CW - 114, 135);
 
-  // Employee Photo Box
-  const photoW = 224;
-  const photoH = 224;
+  // Header Divider Rule
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(48, 192);
+  ctx.lineTo(CW - 48, 192);
+  ctx.stroke();
+
+  // Corporate Portrait Box
+  const photoW = 240;
+  const photoH = 240;
   const photoX = (CW - photoW) / 2;
   const photoY = 232;
 
   ctx.save();
-  roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
+  roundRectPath(ctx, photoX, photoY, photoW, photoH, 24);
   ctx.clip();
   if (assets.photoImg) {
     ctx.drawImage(assets.photoImg, photoX, photoY, photoW, photoH);
@@ -128,114 +178,135 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 82px "Times New Roman", Times, Georgia, serif';
+    ctx.font = 'bold 88px "Times New Roman", Times, Georgia, serif';
     ctx.fillText(getInitials(card.fullName), CW / 2, photoY + photoH / 2 + 4);
   }
   ctx.restore();
 
-  roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
-  ctx.lineWidth = 5;
+  roundRectPath(ctx, photoX, photoY, photoW, photoH, 24);
+  ctx.lineWidth = 4.5;
   ctx.strokeStyle = '#0a1d4e';
   ctx.stroke();
 
-  // Name, Designation & Department
+  // Dynamic Wrapped Name, Designation, Department (Zero Truncation!)
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'center';
+
   ctx.fillStyle = '#07122b';
   ctx.font = 'bold 42px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.fullName || '').slice(0, 26), CW / 2, 526);
+  let curY = wrapTextSmart(ctx, card.fullName || 'Employee Name', CW / 2, 534, CW - 108, 48);
 
   ctx.fillStyle = '#0284c7';
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  curY = wrapTextSmart(ctx, String(card.designation || 'Designation').toUpperCase(), CW / 2, curY + 42, CW - 108, 30);
+
+  ctx.fillStyle = '#475569';
   ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.designation || '').toUpperCase().slice(0, 34), CW / 2, 568);
+  curY = wrapTextSmart(ctx, card.department || 'Engineering & Mentorship', CW / 2, curY + 34, CW - 120, 28);
 
-  // Department Pill
-  const deptText = String(card.department || 'Engineering & Mentorship').slice(0, 34);
-  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
-  const pillW = Math.min(CW - 120, Math.max(240, ctx.measureText(deptText).width + 54));
-  roundRectPath(ctx, (CW - pillW) / 2, 592, pillW, 42, 21);
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
+  // Clean Accenture-Style Horizontal Table Rows
+  const tableStartY = Math.max(curY + 34, 690);
+  const leftX = 56;
+  const rightX = CW - 56;
+
   ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.5;
+
+  // Row 1: Employee ID
+  ctx.beginPath();
+  ctx.moveTo(leftX, tableStartY);
+  ctx.lineTo(rightX, tableStartY);
   ctx.stroke();
-  ctx.fillStyle = '#334155';
-  ctx.fillText(deptText, CW / 2, 619);
 
-  // Clean 2x2 Metadata Grid
-  const gridX = 54;
-  const gridY = 674;
-  const gridW = CW - 108;
-  const cellW = (gridW - 20) / 2;
-  const cellH = 104;
-  const fields = [
-    { label: 'EMPLOYEE ID', value: card.employeeId, accent: true },
-    { label: 'EMPLOYMENT TYPE', value: card.employmentType || 'Full-Time' },
-    { label: 'JOINING DATE', value: card.joiningDate },
-    { label: 'VALID THRU', value: card.validThru }
-  ];
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('EMPLOYEE ID', leftX, tableStartY + 40);
 
-  fields.forEach((f, idx) => {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const x = gridX + col * (cellW + 20);
-    const y = gridY + row * (cellH + 18);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0284c7';
+  ctx.font = 'bold 25px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.employeeId || ''), rightX, tableStartY + 42);
 
-    roundRectPath(ctx, x, y, cellW, cellH, 16);
-    ctx.fillStyle = '#f8fafc';
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.stroke();
+  // Row 2: Role Type
+  const row2Y = tableStartY + 64;
+  ctx.beginPath();
+  ctx.moveTo(leftX, row2Y);
+  ctx.lineTo(rightX, row2Y);
+  ctx.stroke();
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(f.label, x + 22, y + 34);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('ROLE TYPE', leftX, row2Y + 40);
 
-    ctx.fillStyle = f.accent ? '#0284c7' : '#07122b';
-    ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(String(f.value || '—').slice(0, 22), x + 22, y + 74);
-  });
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.employmentType || 'Full-Time'), rightX, row2Y + 42);
 
-  // Footer Divider
+  // Row 3: Joined | Valid Thru
+  const row3Y = row2Y + 64;
+  ctx.beginPath();
+  ctx.moveTo(leftX, row3Y);
+  ctx.lineTo(rightX, row3Y);
+  ctx.moveTo(leftX, row3Y + 76);
+  ctx.lineTo(rightX, row3Y + 76);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('JOINED', leftX, row3Y + 28);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 22px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.joiningDate || '—'), leftX, row3Y + 58);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('VALID THRU', rightX, row3Y + 28);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 22px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.validThru || '—'), rightX, row3Y + 58);
+
+  // Footer Band
+  const footerLineY = CH - 246;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, footerLineY, CW, CH - footerLineY);
   ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(54, 948);
-  ctx.lineTo(CW - 54, 948);
+  ctx.moveTo(0, footerLineY);
+  ctx.lineTo(CW, footerLineY);
   ctx.stroke();
 
   // Footer Left: Authorized Signatory + MSME Reg
   ctx.textAlign = 'left';
   ctx.fillStyle = '#07122b';
-  ctx.font = 'italic bold 34px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GenZ Ideology', 56, 1026);
+  ctx.font = 'italic bold 36px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GenZ Ideology', 56, CH - 146);
 
   ctx.strokeStyle = '#0284c7';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(56, 1042);
-  ctx.lineTo(310, 1042);
+  ctx.moveTo(56, CH - 130);
+  ctx.lineTo(316, CH - 130);
   ctx.stroke();
 
   ctx.fillStyle = '#0369a1';
-  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('AUTHORIZED SIGNATORY', 56, 1070);
-
-  ctx.fillStyle = '#475569';
-  ctx.font = '14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('Director, GenZ Ideology', 56, 1094);
+  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('AUTHORIZED SIGNATORY', 56, CH - 100);
 
   ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`MSME Reg: ${MSME_REG_NO}`, 56, 1122);
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`MSME Reg: ${MSME_REG_NO}`, 56, CH - 70);
 
-  // Footer Right: Verify QR Code
-  const qrSize = 148;
+  // Footer Right: Scan Verify QR Code
+  const qrSize = 152;
   const qrX = CW - 56 - qrSize;
-  const qrY = 976;
-  roundRectPath(ctx, qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 14);
+  const qrY = CH - 216;
+  roundRectPath(ctx, qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 12);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.lineWidth = 2;
@@ -245,20 +316,20 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#0369a1';
-  ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
+  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('SCAN TO VERIFY', qrX + qrSize / 2, qrY + qrSize + 28);
 
   if (!isActive) {
     ctx.save();
     ctx.translate(CW / 2, CH / 2);
     ctx.rotate(-0.24);
-    ctx.fillStyle = 'rgba(255,255,255,0.88)';
-    ctx.fillRect(-200, -48, 400, 96);
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.fillRect(-210, -50, 420, 100);
     ctx.strokeStyle = '#dc2626';
     ctx.lineWidth = 7;
-    ctx.strokeRect(-200, -48, 400, 96);
+    ctx.strokeRect(-210, -50, 420, 100);
     ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 54px "Times New Roman", Times, Georgia, serif';
+    ctx.font = 'bold 58px "Times New Roman", Times, Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('INACTIVE', 0, 0);
@@ -270,8 +341,8 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
 }
 
 function drawBackCard(ctx, ox, oy, card, settings, assets) {
-  const CW = 760;
-  const CH = 1210;
+  const CW = 820;
+  const CH = 1320;
 
   ctx.save();
   ctx.translate(ox, oy);
@@ -287,59 +358,89 @@ function drawBackCard(ctx, ox, oy, card, settings, assets) {
   roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 31);
   ctx.clip();
 
-  // Dark Navy Magnetic/Header Band
+  // Top Accent & Lanyard Punch Slot
   ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, 48, CW, 100);
+  ctx.fillRect(0, 0, CW, 24);
+  roundRectPath(ctx, CW / 2 - 64, 46, 128, 18, 9);
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.stroke();
+
+  // Executive Credential Header Band
+  roundRectPath(ctx, 48, 86, CW - 96, 96, 20);
+  ctx.fillStyle = '#07122b';
+  ctx.fill();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFICIAL STAFF CREDENTIAL', CW / 2, 96);
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('OFFICIAL STAFF CREDENTIAL', CW / 2, 130);
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 12px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`CARD ID: ${card.employeeId}`, CW / 2, 124);
+  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.employeeId || ''), CW / 2, 160);
 
-  // Contact Info Box
-  const boxX = 56;
-  const boxY = 204;
-  const boxW = CW - 112;
+  // Dynamic Wrapped Info Card (Zero Truncation!)
+  const boxX = 48;
+  const boxY = 216;
+  const boxW = CW - 96;
   const infoRows = [
-    ['EMPLOYEE NAME', card.fullName],
+    ['FULL NAME', card.fullName || '—'],
+    ['DESIGNATION', card.designation || '—'],
     ['OFFICIAL EMAIL', card.email || 'staff@genzideology.com'],
-    ['CONTACT NUMBER', card.phone || settings?.phoneDisplay || '+91 90435 77343'],
+    ['CONTACT PHONE', card.phone || settings?.phoneDisplay || '+91 90435 77343'],
     ['BLOOD GROUP', card.bloodGroup || 'On File']
   ];
 
-  roundRectPath(ctx, boxX, boxY, boxW, infoRows.length * 88 + 18, 20);
+  // Calculate height dynamically first
+  ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
+  let curY = boxY + 28;
+  const preparedRows = infoRows.map(([label, value]) => {
+    const startY = curY;
+    const endY = wrapTextSmart(
+      { measureText: (s) => ctx.measureText(s), fillText: () => {} },
+      value,
+      boxX + 26,
+      startY + 42,
+      boxW - 52,
+      26
+    );
+    const blockH = endY - startY + 26;
+    curY += blockH;
+    return { label, value, startY, blockH };
+  });
+
+  const totalBoxH = curY - boxY + 6;
+  roundRectPath(ctx, boxX, boxY, boxW, totalBoxH, 20);
   ctx.fillStyle = '#f8fafc';
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = '#cbd5e1';
   ctx.stroke();
 
-  infoRows.forEach(([label, val], idx) => {
-    const ry = boxY + 26 + idx * 88;
+  preparedRows.forEach((row, idx) => {
     if (idx > 0) {
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(boxX + 22, ry - 14);
-      ctx.lineTo(boxX + boxW - 22, ry - 14);
+      ctx.moveTo(boxX + 22, row.startY - 8);
+      ctx.lineTo(boxX + boxW - 22, row.startY - 8);
       ctx.stroke();
     }
     ctx.textAlign = 'left';
     ctx.fillStyle = '#64748b';
     ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(label, boxX + 28, ry + 12);
+    ctx.fillText(row.label, boxX + 26, row.startY + 12);
 
     ctx.fillStyle = '#07122b';
     ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(String(val || '').slice(0, 38), boxX + 28, ry + 48);
+    wrapTextSmart(ctx, row.value, boxX + 26, row.startY + 42, boxW - 52, 26);
   });
 
-  // Official Circular Seal + Official MSME Logo
-  const sealsY = 696;
-  drawOfficialSealImage(ctx, assets.sealNavyImg, CW / 2 - 120, sealsY, 96, 'light');
+  // Official Circular Seal + MSME Emblem
+  const sealsY = Math.max(boxY + totalBoxH + 110, 860);
+  drawOfficialSealImage(ctx, assets.sealNavyImg, CW / 2 - 126, sealsY, 96, 'light');
   if (assets.msmeLogoImg) {
     const mh = 148;
     const mw = Math.round(mh * (1024 / 810));
@@ -347,45 +448,46 @@ function drawBackCard(ctx, ox, oy, card, settings, assets) {
   }
 
   // Disclaimer Block
+  const discY = Math.max(sealsY + 126, 1012);
   ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(56, 860);
-  ctx.lineTo(CW - 56, 860);
+  ctx.moveTo(48, discY);
+  ctx.lineTo(CW - 48, discY);
   ctx.stroke();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#07122b';
   ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('INSTRUCTIONS & VERIFICATION', CW / 2, 902);
+  ctx.fillText('VERIFICATION & OWNERSHIP', CW / 2, discY + 34);
 
   ctx.fillStyle = '#475569';
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
-  const nextY = wrapCanvasText(
+  wrapCanvasText(
     ctx,
-    'This virtual employee card is an official credential of GenZ Ideology. Scan the QR code on the front side at any time to confirm active staff authorization.',
+    'Property of GenZ Ideology. Scan the QR code on the front side at any time to confirm active staff authorization.',
     CW / 2,
-    942,
-    CW - 120,
-    28
+    discY + 70,
+    CW - 110,
+    27
   );
 
   // Studio Footer Strip
   ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, CH - 138, CW, 138);
+  ctx.fillRect(0, CH - 124, CW, 124);
   ctx.fillStyle = '#0284c7';
-  ctx.fillRect(0, CH - 142, CW, 4);
+  ctx.fillRect(0, CH - 128, CW, 4);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY • ATTUR, SALEM, TAMIL NADU', CW / 2, Math.max(nextY + 60, CH - 82));
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillText('GENZ IDEOLOGY • ATTUR, SALEM, TAMIL NADU', CW / 2, CH - 74);
+  ctx.fillStyle = '#cbd5e1';
   ctx.font = '16px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(
     `${settings?.phoneDisplay || '+91 90435 77343'}  •  ${settings?.email || 'genzideology786@gmail.com'}`,
     CW / 2,
-    CH - 46
+    CH - 40
   );
 
   ctx.restore();
@@ -412,20 +514,20 @@ export async function downloadIdCardPNG(card, settings, mode = 'both') {
   const canvas = document.createElement('canvas');
 
   if (mode === 'front') {
-    canvas.width = 840;
-    canvas.height = 1290;
+    canvas.width = 900;
+    canvas.height = 1400;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#f1f5f9';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawFrontCard(ctx, 40, 40, card, assets);
   } else {
-    canvas.width = 1660;
-    canvas.height = 1310;
+    canvas.width = 1780;
+    canvas.height = 1420;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawFrontCard(ctx, 45, 50, card, assets);
-    drawBackCard(ctx, 855, 50, card, settings, assets);
+    drawBackCard(ctx, 915, 50, card, settings, assets);
   }
 
   const link = document.createElement('a');

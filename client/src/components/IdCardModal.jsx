@@ -12,126 +12,143 @@ function getInitials(name) {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
-export function IdCardFront({ card, compact = false }) {
+export function IdCardFront({ card }) {
   const isActive = card.status === 'Active';
   const verifyUrl = getIdCardUrl(card.employeeId);
 
   return (
     <div
       data-doc-sheet="idcard-front"
-      className={`relative shrink-0 ${
-        compact ? 'w-[280px]' : 'w-[320px] sm:w-[335px]'
-      } aspect-[54/86] rounded-2xl bg-white text-slate-900 border-[3px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col justify-between select-none`}
+      className="relative shrink-0 w-full max-w-[368px] min-h-[550px] rounded-2xl bg-white text-slate-900 border-[2.5px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between select-none"
     >
-      {/* Subtle Centered Watermark */}
+      {/* Top Corporate Navy Accent Strip + Lanyard Punch Slot */}
+      <div className="bg-[#07122b] h-2.5 w-full rounded-t-[13px]" />
+
+      {/* Faint Centered Watermark */}
       <img
         src="/gz-seal-navy.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 object-contain opacity-[0.04]"
+        className="pointer-events-none select-none absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 object-contain opacity-[0.035]"
       />
 
       {!isActive && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
-          <div className="border-4 border-red-600 text-red-600 text-2xl font-bold px-5 py-1.5 -rotate-12 bg-white/92 tracking-widest shadow-lg">
+          <div className="border-4 border-red-600 text-red-600 text-2xl font-bold px-5 py-1.5 -rotate-12 bg-white/95 tracking-widest shadow-lg">
             INACTIVE
           </div>
         </div>
       )}
 
-      {/* Top Navy Brand Header */}
-      <div className="relative z-10 bg-[#07122b] px-4 py-3 border-b-[3px] border-[#0284c7] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 shrink-0 rounded-full bg-[#020519] border border-cyanAurora/60 overflow-hidden flex items-center justify-center">
-            <img
-              src="/logo-genz.jpg"
-              alt="GenZ Ideology"
-              className="w-full h-full object-cover scale-[1.22] translate-y-[4%]"
-            />
-          </div>
-          <div className="min-w-0">
-            <div className="text-xs font-bold tracking-[0.14em] uppercase text-white leading-none truncate">
-              GenZ Ideology
-            </div>
-            <div className="text-[7.5px] uppercase tracking-[0.16em] text-cyanAurora font-bold mt-1 truncate">
-              From Conversation to Creation
-            </div>
-          </div>
-        </div>
+      {/* Lanyard Slot + Minimal Accenture-Style Header */}
+      <div className="relative z-10 px-5 pt-2.5 pb-3 border-b border-slate-200 space-y-2.5">
+        <div className="w-14 h-2 rounded-full bg-slate-100 border border-slate-300 mx-auto" />
 
-        <span
-          className={`shrink-0 px-2 py-0.5 rounded-full text-[8.5px] font-bold uppercase tracking-wider border ${
-            isActive
-              ? 'bg-emerald-950/90 text-emerald-300 border-emerald-400/60'
-              : 'bg-red-950/90 text-red-300 border-red-400/60'
-          }`}
-        >
-          &#9679; {card.status}
-        </span>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-[#020519] border border-[#0a1d4e] overflow-hidden flex items-center justify-center">
+              <img
+                src="/logo-genz.jpg"
+                alt="GenZ Ideology"
+                className="w-full h-full object-cover scale-[1.22] translate-y-[4%]"
+              />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold tracking-[0.08em] uppercase text-[#07122b] leading-snug break-words">
+                GenZ Ideology
+              </div>
+              <div className="text-[8.5px] uppercase tracking-[0.12em] text-[#0284c7] font-bold leading-snug">
+                &rsaquo; From Conversation to Creation
+              </div>
+            </div>
+          </div>
+
+          <span
+            className={`shrink-0 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
+              isActive
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                : 'bg-red-50 text-red-700 border-red-300'
+            }`}
+          >
+            &#9679; {card.status}
+          </span>
+        </div>
       </div>
 
-      {/* Clean White Centerpiece */}
-      <div className="relative z-10 px-4 pt-3 pb-2 flex-1 flex flex-col items-center justify-center text-center gap-2">
-        {/* Employee Photo or Monogram */}
-        <div className="w-24 h-24 rounded-2xl border-[2.5px] border-[#0a1d4e] overflow-hidden shadow-md bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0">
+      {/* Crisp Minimalist Body — Full Text Visibility (Zero Truncation) */}
+      <div className="relative z-10 px-5 py-4 flex-1 flex flex-col items-center justify-center text-center gap-3">
+        {/* Clean Portrait Frame */}
+        <div className="w-28 h-28 rounded-xl border-2 border-[#0a1d4e] overflow-hidden shadow-sm bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0">
           {card.photoDataUrl ? (
             <img src={card.photoDataUrl} alt={card.fullName} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-2xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
+            <span className="text-3xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
           )}
         </div>
 
-        <div className="space-y-0.5 w-full">
-          <h3 className="text-lg font-bold text-[#07122b] leading-tight truncate px-1">
+        {/* Name, Designation & Department — wraps naturally */}
+        <div className="space-y-1 w-full">
+          <h3 className="text-[20px] font-bold text-[#07122b] leading-snug break-words">
             {card.fullName || 'Employee Name'}
           </h3>
-          <div className="text-[10.5px] uppercase tracking-[0.15em] text-[#0284c7] font-bold truncate px-1">
+          <div className="text-xs uppercase tracking-[0.12em] text-[#0284c7] font-bold leading-snug break-words">
             {card.designation || 'Designation'}
           </div>
-          <div className="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-[9.5px] font-semibold text-slate-700">
+          <div className="text-[11px] font-semibold text-slate-600 leading-snug break-words pt-0.5">
             {card.department || 'Engineering & Mentorship'}
           </div>
         </div>
 
-        {/* Clean 2x2 Key Info Grid */}
-        <div className="w-full grid grid-cols-2 gap-1.5 pt-1 text-left">
-          {[
-            { label: 'Employee ID', value: card.employeeId, accent: true },
-            { label: 'Role Type', value: card.employmentType || 'Full-Time' },
-            { label: 'Joined', value: card.joiningDate },
-            { label: 'Valid Thru', value: card.validThru }
-          ].map((cell) => (
-            <div key={cell.label} className="rounded-lg bg-slate-50 border border-slate-200 px-2.5 py-1.5">
-              <div className="text-[7.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">{cell.label}</div>
-              <div
-                className={`text-[10.5px] font-bold mt-0.5 truncate ${
-                  cell.accent ? 'text-[#0284c7]' : 'text-[#07122b]'
-                }`}
-              >
-                {cell.value || '—'}
-              </div>
+        {/* Accenture-Style Clean Divider List (No Cramped Boxes, Full Wrapping) */}
+        <div className="w-full border-y border-slate-200 divide-y divide-slate-200 text-left mt-1">
+          <div className="py-2 flex items-baseline justify-between gap-3">
+            <span className="text-[9px] uppercase tracking-[0.14em] text-slate-500 font-bold shrink-0">
+              Employee ID
+            </span>
+            <span className="text-xs font-bold text-[#0284c7] text-right break-all">
+              {card.employeeId}
+            </span>
+          </div>
+          <div className="py-2 flex items-baseline justify-between gap-3">
+            <span className="text-[9px] uppercase tracking-[0.14em] text-slate-500 font-bold shrink-0">
+              Role Type
+            </span>
+            <span className="text-xs font-bold text-[#07122b] text-right break-words">
+              {card.employmentType || 'Full-Time'}
+            </span>
+          </div>
+          <div className="py-2 grid grid-cols-2 gap-3">
+            <div>
+              <div className="text-[8.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Joined</div>
+              <div className="text-[11px] font-bold text-[#07122b] mt-0.5">{card.joiningDate || '—'}</div>
             </div>
-          ))}
+            <div className="text-right">
+              <div className="text-[8.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Valid Thru</div>
+              <div className="text-[11px] font-bold text-[#07122b] mt-0.5">{card.validThru || '—'}</div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Crisp Signature & Verification QR Footer */}
-      <div className="relative z-10 px-4 py-2.5 border-t border-slate-200 bg-slate-50/70 flex items-end justify-between gap-2">
-        <div>
-          <div className="w-28 border-b border-[#0284c7] pb-0.5 font-bold italic text-sm text-[#07122b]">
+      {/* Crisp Footer: Signature + MSME Reg + Scannable Verify QR */}
+      <div className="relative z-10 px-5 py-3 border-t border-slate-200 bg-slate-50/70 rounded-b-[13px] flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="w-32 border-b border-[#0284c7] pb-0.5 font-bold italic text-[15px] text-[#07122b]">
             GenZ Ideology
           </div>
-          <div className="text-[7.5px] uppercase tracking-[0.14em] text-[#0369a1] font-bold mt-0.5">
+          <div className="text-[8px] uppercase tracking-[0.14em] text-[#0369a1] font-bold mt-1">
             Authorized Signatory
           </div>
-          <div className="text-[7.5px] font-bold text-[#07122b]">MSME: {MSME_REG_NO}</div>
+          <div className="text-[8px] font-bold text-[#07122b] leading-snug">
+            MSME: {MSME_REG_NO}
+          </div>
         </div>
 
-        <div className="flex flex-col items-center">
-          <div className="p-0.5 bg-white border border-[#0a1d4e] rounded">
-            <QrCodeBox value={verifyUrl} size={46} />
+        <div className="flex flex-col items-center shrink-0">
+          <div className="p-1 bg-white border border-[#0a1d4e] rounded-md">
+            <QrCodeBox value={verifyUrl} size={50} />
           </div>
-          <span className="text-[6.5px] uppercase tracking-[0.12em] font-bold text-[#0369a1] mt-0.5">
+          <span className="text-[7px] uppercase tracking-[0.12em] font-bold text-[#0369a1] mt-1">
             Scan Verify
           </span>
         </div>
@@ -144,57 +161,69 @@ export function IdCardBack({ card, settings }) {
   return (
     <div
       data-doc-sheet="idcard-back"
-      className="relative shrink-0 w-[320px] sm:w-[335px] aspect-[54/86] rounded-2xl bg-white text-slate-900 border-[3px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] overflow-hidden flex flex-col justify-between select-none"
+      className="relative shrink-0 w-full max-w-[368px] min-h-[550px] rounded-2xl bg-white text-slate-900 border-[2.5px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between select-none"
     >
-      {/* Top Smart Stripe Header */}
-      <div className="mt-4 bg-[#07122b] px-4 py-2.5 text-center border-y-2 border-[#0284c7]">
-        <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-white">
-          Official Staff Credential
-        </div>
-        <div className="text-[9px] text-cyanAurora font-semibold tracking-wider mt-0.5">
-          Card ID: {card.employeeId}
+      {/* Top Bar + Lanyard Punch Slot */}
+      <div className="bg-[#07122b] h-2.5 w-full rounded-t-[13px]" />
+
+      <div className="px-5 pt-2.5 pb-2 space-y-2.5">
+        <div className="w-14 h-2 rounded-full bg-slate-100 border border-slate-300 mx-auto" />
+        <div className="bg-[#07122b] rounded-xl px-4 py-2.5 text-center border-b-2 border-[#0284c7]">
+          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
+            Official Staff Credential
+          </div>
+          <div className="text-[9.5px] text-cyanAurora font-semibold tracking-wider mt-0.5">
+            {card.employeeId}
+          </div>
         </div>
       </div>
 
-      {/* Contact & Emergency Details */}
-      <div className="px-4 py-3 flex-1 flex flex-col justify-between gap-2">
+      {/* Contact & Emergency Details — Zero Truncation */}
+      <div className="px-5 py-2 flex-1 flex flex-col justify-between gap-3">
         <div className="rounded-xl bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-left">
           {[
-            { label: 'Employee Name', value: card.fullName },
-            { label: 'Official Email', value: card.email || 'staff@genzideology.com' },
+            { label: 'Full Name', value: card.fullName },
+            { label: 'Designation', value: card.designation },
+            { label: 'Official Email', value: card.email || 'staff@genzideology.com', breakAll: true },
             { label: 'Contact Phone', value: card.phone || settings?.phoneDisplay || '+91 90435 77343' },
             { label: 'Blood Group', value: card.bloodGroup || 'On File' }
           ].map((row) => (
-            <div key={row.label} className="px-3 py-1.5">
-              <div className="text-[7.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">{row.label}</div>
-              <div className="text-[11px] font-bold text-[#07122b] truncate">{row.value}</div>
+            <div key={row.label} className="px-3.5 py-2">
+              <div className="text-[8px] uppercase tracking-[0.14em] text-slate-500 font-bold">{row.label}</div>
+              <div
+                className={`text-[11.5px] font-bold text-[#07122b] leading-snug mt-0.5 ${
+                  row.breakAll ? 'break-all' : 'break-words'
+                }`}
+              >
+                {row.value || '—'}
+              </div>
             </div>
           ))}
         </div>
 
         {/* Official Seal + MSME Emblem */}
-        <div className="flex items-center justify-center gap-5 py-1">
+        <div className="flex items-center justify-center gap-6 py-1">
           <OfficialGzSeal theme="light" sizeClass="w-20 h-20" />
           <MsmeLogoBadge theme="light" heightClass="h-14" />
         </div>
 
         {/* Property & Verification Clause */}
         <div className="text-center border-t border-slate-200 pt-2">
-          <div className="text-[8px] uppercase tracking-[0.16em] font-bold text-[#07122b]">
-            Instructions &amp; Verification
+          <div className="text-[8.5px] uppercase tracking-[0.14em] font-bold text-[#07122b]">
+            Verification &amp; Ownership
           </div>
-          <p className="text-[9px] text-slate-600 leading-relaxed mt-1">
-            This virtual employee card is issued by GenZ Ideology. Scan the front QR code to verify active staff status online.
+          <p className="text-[9.5px] text-slate-600 leading-relaxed mt-1">
+            Property of GenZ Ideology. Scan the QR code on the front side at any time to confirm active staff authorization.
           </p>
         </div>
       </div>
 
       {/* Bottom Studio Contact Band */}
-      <div className="bg-[#07122b] text-center px-3 py-2.5 border-t-2 border-[#0284c7]">
-        <div className="text-[8.5px] font-bold uppercase tracking-[0.15em] text-white">
+      <div className="bg-[#07122b] text-center px-3 py-2.5 border-t-2 border-[#0284c7] rounded-b-[13px]">
+        <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-white">
           GenZ Ideology &bull; Attur, Salem, Tamil Nadu
         </div>
-        <div className="text-[8px] text-slate-300 mt-0.5">
+        <div className="text-[8.5px] text-slate-300 mt-0.5 break-all">
           {settings?.phoneDisplay || '+91 90435 77343'} &bull; {settings?.email || 'genzideology786@gmail.com'}
         </div>
       </div>

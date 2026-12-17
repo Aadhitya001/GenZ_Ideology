@@ -266,7 +266,7 @@ export default function AdminIdCardsTab({
               <h5 className="text-xs uppercase tracking-[0.2em] text-cyanAurora font-bold">Live ID Card Preview</h5>
               <span className="text-[11px] text-silverDim">{nextEmployeeId}</span>
             </div>
-            <IdCardFront card={previewCard} compact />
+            <IdCardFront card={previewCard} />
           </div>
         </div>
       )}
