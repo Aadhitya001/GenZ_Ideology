@@ -31,4 +31,6 @@ const enrollmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+enrollmentSchema.index({ studentEmail: 1, enrollmentId: 1 });
+
 module.exports = mongoose.model('Enrollment', enrollmentSchema);

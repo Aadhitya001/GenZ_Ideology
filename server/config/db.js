@@ -14,7 +14,9 @@ async function connectDB() {
   try {
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: 10000,
-      connectTimeoutMS: 10000
+      connectTimeoutMS: 10000,
+      maxPoolSize: 20,
+      minPoolSize: 2
     });
     console.log(`MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`);
     await initMongoStore();

@@ -179,39 +179,59 @@ const DEFAULT_OFFER_LETTERS = [
   }
 ];
 
-async function ensureSeeded() {
-  const existingSettings = await SiteSettings.findOne({ singletonKey: 'primary' });
-  if (!existingSettings) {
-    const adminPassHash = await bcrypt.hash(DEFAULT_SETTINGS.adminDefaultPass, 10);
-    await SiteSettings.create({
-      singletonKey: DEFAULT_SETTINGS.singletonKey,
-      phoneDisplay: DEFAULT_SETTINGS.phoneDisplay,
-      whatsappDigits: DEFAULT_SETTINGS.whatsappDigits,
-      email: DEFAULT_SETTINGS.email,
-      instagramHandle: DEFAULT_SETTINGS.instagramHandle,
-      instagramUrl: DEFAULT_SETTINGS.instagramUrl,
-      linkedinUrl: DEFAULT_SETTINGS.linkedinUrl,
-      communityUrl: DEFAULT_SETTINGS.communityUrl,
-      adminUser: DEFAULT_SETTINGS.adminUser,
-      adminPassHash
-    });
-  }
+let seedPromise = null;
 
-  if ((await Service.countDocuments()) === 0) {
-    await Service.insertMany(DEFAULT_SERVICES);
-  }
-  if ((await Program.countDocuments()) === 0) {
-    await Program.insertMany(DEFAULT_PROGRAMS);
-  }
-  if ((await Career.countDocuments()) === 0) {
-    await Career.insertMany(DEFAULT_CAREERS);
-  }
-  if ((await Certificate.countDocuments()) === 0) {
-    await Certificate.insertMany(DEFAULT_CERTIFICATES);
-  }
-  if ((await OfferLetter.countDocuments()) === 0) {
-    await OfferLetter.insertMany(DEFAULT_OFFER_LETTERS);
-  }
+async function ensureSeeded() {
+  if (seedPromise) return seedPromise;
+  seedPromise = (async () => {
+    try {
+      const existingSettings = await SiteSettings.findOne({ singletonKey: 'primary' }).lean();
+      if (!existingSettings) {
+        const adminPassHash = await bcrypt.hash(DEFAULT_SETTINGS.adminDefaultPass, 10);
+        await SiteSettings.updateOne(
+          { singletonKey: DEFAULT_SETTINGS.singletonKey },
+          {
+            $setOnInsert: {
+              singletonKey: DEFAULT_SETTINGS.singletonKey,
+              phoneDisplay: DEFAULT_SETTINGS.phoneDisplay,
+              whatsappDigits: DEFAULT_SETTINGS.whatsappDigits,
+              email: DEFAULT_SETTINGS.email,
+              instagramHandle: DEFAULT_SETTINGS.instagramHandle,
+              instagramUrl: DEFAULT_SETTINGS.instagramUrl,
+              linkedinUrl: DEFAULT_SETTINGS.linkedinUrl,
+              communityUrl: DEFAULT_SETTINGS.communityUrl,
+              adminUser: DEFAULT_SETTINGS.adminUser,
+              adminPassHash
+            }
+          },
+          { upsert: true }
+        );
+      }
+
+      if ((await Service.countDocuments()) === 0) {
+        await Service.insertMany(DEFAULT_SERVICES);
+      }
+      if ((await Program.countDocuments()) === 0) {
+        await Program.insertMany(DEFAULT_PROGRAMS);
+      }
+      if ((await Career.countDocuments()) === 0) {
+        await Career.insertMany(DEFAULT_CAREERS);
+      }
+      if ((await Certificate.countDocuments()) === 0) {
+        await Certificate.insertMany(DEFAULT_CERTIFICATES);
+      }
+      if ((await OfferLetter.countDocuments()) === 0) {
+        await OfferLetter.insertMany(DEFAULT_OFFER_LETTERS);
+      }
+    } catch (err) {
+      if (err && err.code !== 11000) {
+        throw err;
+      }
+    } finally {
+      seedPromise = null;
+    }
+  })();
+  return seedPromise;
 }
 
 async function resetDatabaseToDefaults() {

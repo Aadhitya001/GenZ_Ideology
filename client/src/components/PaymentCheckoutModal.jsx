@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
 import QrCodeBox from './QrCodeBox';
 
@@ -11,6 +11,17 @@ export default function PaymentCheckoutModal({ program, upiId, onClose, onUnlock
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState('');
   const [submittedEnrollment, setSubmittedEnrollment] = useState(null);
+
+  useEffect(() => {
+    setName('');
+    setEmail('');
+    setPhone('');
+    setMethod('UPI QR / Instant Pay');
+    setTxnRef('');
+    setProcessing(false);
+    setError('');
+    setSubmittedEnrollment(null);
+  }, [program]);
 
   if (!program) return null;
 
