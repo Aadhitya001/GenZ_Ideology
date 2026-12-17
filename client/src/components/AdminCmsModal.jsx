@@ -3,11 +3,13 @@ import { apiRequest } from '../utils/api';
 import { getVerifyUrl } from '../utils/certificateCanvas';
 import { getOfferUrl } from '../utils/offerLetterCanvas';
 import { getIdCardUrl } from '../utils/idCardCanvas';
+import { getExperienceUrl } from '../utils/experienceLetterCanvas';
 import GzLogo from './GzLogo';
 import AdminOverviewTab from './admin/AdminOverviewTab';
 import AdminCertificatesTab from './admin/AdminCertificatesTab';
 import AdminOfferLettersTab from './admin/AdminOfferLettersTab';
 import AdminIdCardsTab from './admin/AdminIdCardsTab';
+import AdminExperienceLettersTab from './admin/AdminExperienceLettersTab';
 import AdminProgramsTab from './admin/AdminProgramsTab';
 import { AdminCareersTab, AdminServicesTab } from './admin/AdminServicesCareersTab';
 import { AdminEnrollmentsTab, AdminInquiriesTab } from './admin/AdminLeadsTab';
@@ -70,6 +72,24 @@ const INITIAL_ID_CARD_FORM = () => {
   };
 };
 
+const INITIAL_EXP_FORM = () => {
+  const today = new Date().toISOString().split('T')[0];
+  return {
+    employeeName: '',
+    employeeEmail: '',
+    employeePhone: '',
+    employeeCode: '',
+    designation: '',
+    department: 'Engineering & Mentorship',
+    startDate: today,
+    endDate: today,
+    issueDate: today,
+    performanceNote:
+      'During this tenure with GenZ Ideology, their technical execution, professionalism, and teamwork were exemplary. We wish them continued success in all future endeavors.',
+    sendEmail: true
+  };
+};
+
 const INITIAL_PROGRAM_FORM = (fee) => ({
   title: '',
   duration: '',
@@ -94,6 +114,8 @@ export default function AdminCmsModal({
   onViewCertificate,
   onViewOfferLetter,
   onViewIdCard,
+  onViewExperience,
+  onViewInvoice,
   onToast
 }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -103,6 +125,8 @@ export default function AdminCmsModal({
   const [nextOfferId, setNextOfferId] = useState(`GZI-OFR-${new Date().getFullYear()}-1002`);
   const [idCards, setIdCards] = useState([]);
   const [nextEmployeeId, setNextEmployeeId] = useState(`GZI-EMP-${new Date().getFullYear()}-102`);
+  const [experienceLetters, setExperienceLetters] = useState([]);
+  const [nextExpId, setNextExpId] = useState(`GZI-EXP-${new Date().getFullYear()}-102`);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [adminPrograms, setAdminPrograms] = useState([]);
@@ -121,6 +145,7 @@ export default function AdminCmsModal({
   });
   const [offerForm, setOfferForm] = useState(() => INITIAL_OFFER_FORM());
   const [idCardForm, setIdCardForm] = useState(() => INITIAL_ID_CARD_FORM());
+  const [expForm, setExpForm] = useState(() => INITIAL_EXP_FORM());
 
   const [internForm, setInternForm] = useState(() => INITIAL_PROGRAM_FORM('1499'));
   const [courseForm, setCourseForm] = useState(() => INITIAL_PROGRAM_FORM('999'));
@@ -151,10 +176,11 @@ export default function AdminCmsModal({
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, offerRes, idCardRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
+      const [certRes, offerRes, idCardRes, expRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
         apiRequest('/api/admin/certificates'),
         apiRequest('/api/admin/offer-letters'),
         apiRequest('/api/admin/id-cards'),
+        apiRequest('/api/admin/experience-letters'),
         apiRequest('/api/admin/inquiries'),
         apiRequest('/api/admin/settings'),
         apiRequest('/api/admin/enrollments'),
@@ -167,6 +193,8 @@ export default function AdminCmsModal({
       if (offerRes.nextOfferId) setNextOfferId(offerRes.nextOfferId);
       setIdCards(idCardRes.idCards || []);
       if (idCardRes.nextEmployeeId) setNextEmployeeId(idCardRes.nextEmployeeId);
+      setExperienceLetters(expRes.experienceLetters || []);
+      if (expRes.nextExpId) setNextExpId(expRes.nextExpId);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
       if (Array.isArray(progRes?.programs)) setAdminPrograms(progRes.programs);
@@ -328,6 +356,49 @@ export default function AdminCmsModal({
       if (res.nextEmployeeId) setNextEmployeeId(res.nextEmployeeId);
       refreshStorageOnly();
       onToast(`ID Card ${card.employeeId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreateExperience = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/experience-letters', {
+        method: 'POST',
+        body: JSON.stringify(expForm)
+      });
+      setExperienceLetters((prev) => [res.experienceLetter, ...prev]);
+      if (res.nextExpId) setNextExpId(res.nextExpId);
+      setExpForm(INITIAL_EXP_FORM());
+      refreshStorageOnly();
+      onToast(
+        res.emailStatus?.sent
+          ? `Experience Letter ${res.experienceLetter.expId} issued & emailed to ${res.experienceLetter.employeeEmail}!`
+          : `Experience Letter ${res.experienceLetter.expId} issued!`
+      );
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleExpStatus = async (exp) => {
+    try {
+      const res = await apiRequest(`/api/admin/experience-letters/${exp._id}/status`, { method: 'PATCH' });
+      setExperienceLetters((prev) => prev.map((x) => (x._id === exp._id ? res.experienceLetter : x)));
+      onToast(`${res.experienceLetter.expId} marked as ${res.experienceLetter.status}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteExperience = async (exp) => {
+    try {
+      const res = await apiRequest(`/api/admin/experience-letters/${exp._id}`, { method: 'DELETE' });
+      setExperienceLetters((prev) => prev.filter((x) => x._id !== exp._id));
+      if (res.nextExpId) setNextExpId(res.nextExpId);
+      refreshStorageOnly();
+      onToast(`Experience Letter ${exp.expId} deleted`);
     } catch (err) {
       onToast(err.message);
     }
@@ -589,7 +660,8 @@ export default function AdminCmsModal({
       items: [
         { id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon },
         { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon },
-        { id: 'idCards', label: 'Employee ID Cards', badge: idCards.length, icon: IdCardIcon }
+        { id: 'idCards', label: 'Employee ID Cards', badge: idCards.length, icon: IdCardIcon },
+        { id: 'experienceLetters', label: 'Experience Letters', badge: experienceLetters.length, icon: CertIcon }
       ]
     },
     {
@@ -618,7 +690,7 @@ export default function AdminCmsModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#01030a]/90 backdrop-blur-xl no-print">
-      <div className="w-full max-w-7xl h-[93vh] rounded-3xl border border-cyanAurora/45 bg-[#030714] shadow-[0_0_80px_rgba(56,232,255,0.16)] flex flex-col overflow-hidden">
+      <div className="w-full max-w-7xl h-[93vh] rounded-3xl border border-cyanAurora/45 bg-[#030714]/95 backdrop-blur-2xl shadow-[0_32px_96px_rgba(0,0,0,0.88),0_0_55px_rgba(56,232,255,0.2)] flex flex-col overflow-hidden">
         {/* Top Executive Header */}
         <header className="px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-gradient-to-r from-[#060d22] via-[#091433] to-[#060d22] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
@@ -771,6 +843,7 @@ export default function AdminCmsModal({
                 certificates={certificates}
                 offerLetters={offerLetters}
                 idCards={idCards}
+                experienceLetters={experienceLetters}
                 programs={programs}
                 services={services}
                 careers={careers}
@@ -813,6 +886,21 @@ export default function AdminCmsModal({
                 onCopyUrl={(empId) => copyWithToast(getIdCardUrl(empId), 'Employee ID Verify URL')}
                 onViewIdCard={onViewIdCard}
                 onToast={onToast}
+              />
+            )}
+
+            {activeTab === 'experienceLetters' && (
+              <AdminExperienceLettersTab
+                experienceLetters={experienceLetters}
+                nextExpId={nextExpId}
+                expForm={expForm}
+                setExpForm={setExpForm}
+                idCards={idCards}
+                onCreateExperience={handleCreateExperience}
+                onToggleStatus={handleToggleExpStatus}
+                onDeleteExperience={handleDeleteExperience}
+                onCopyUrl={(expId) => copyWithToast(getExperienceUrl(expId), 'Experience Letter URL')}
+                onViewExperience={onViewExperience}
               />
             )}
 
@@ -897,6 +985,7 @@ export default function AdminCmsModal({
                 onToggleAccess={handleToggleEnrollmentAccess}
                 onCompleteEnrollment={handleCompleteEnrollmentAdmin}
                 onPrepareOfferFromEnrollment={handlePrepareOfferFromEnrollment}
+                onViewInvoice={onViewInvoice}
               />
             )}
 

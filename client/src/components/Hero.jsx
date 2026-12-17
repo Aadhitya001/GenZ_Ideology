@@ -15,8 +15,8 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
       <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Clean Editorial Typography Column */}
         <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
-          <div className="inline-flex items-center justify-center lg:justify-start gap-2 text-[10px] sm:text-xs tracking-[0.16em] sm:tracking-[0.24em] uppercase text-cyanAurora/90 font-semibold max-w-full">
-            <span className="w-4 sm:w-6 h-[1px] bg-cyanAurora/60 shrink-0" />
+          <div className="inline-flex items-center justify-center lg:justify-start gap-2 text-[10px] sm:text-xs tracking-[0.16em] sm:tracking-[0.24em] uppercase text-cyanAurora/95 font-semibold max-w-full px-4 py-1.5 rounded-full bg-white/[0.04] border border-cyanAurora/30 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.5)] floating-card-a">
+            <span className="w-3 sm:w-5 h-[1px] bg-cyanAurora/70 shrink-0" />
             <span className="truncate sm:whitespace-normal">From Ideas to Innovation &bull; Free Consultation</span>
           </div>
 

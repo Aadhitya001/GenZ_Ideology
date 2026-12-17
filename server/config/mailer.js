@@ -987,6 +987,70 @@ async function sendEmployeeIdCardEmail(card, settings) {
   return { sent: res.sent, reason: res.reason || null };
 }
 
+async function sendExperienceLetterEmails(exp, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  const expLink = `${appUrl}/#exp=${encodeURIComponent(exp.expId)}`;
+
+  const empRes = isValidEmail(exp.employeeEmail)
+    ? await sendMailSafe({
+        to: exp.employeeEmail,
+        replyTo: adminEmail,
+        subject: `Official Experience Letter (${exp.expId}) — GenZ Ideology`,
+        text: `Dear ${exp.employeeName}, your official GenZ Ideology Experience Letter (${exp.expId} — ${exp.designation}, ${exp.startDate} to ${exp.endDate}) is ready. View & download: ${expLink}`,
+        html: buildEmailShell({
+          badgeText: 'EXPERIENCE LETTER',
+          subtitle: 'Official Service Credential • MSME Reg: UDYAM-TN-20-0268169',
+          title: 'Your Official Experience Letter Is Ready',
+          refCode: exp.expId,
+          greetingName: exp.employeeName,
+          introHtml: `<p style="margin:0;">Thank you for your valuable contribution as <strong>${escapeHtml(exp.designation)}</strong> at GenZ Ideology. Your official signed &amp; MSME-sealed Experience Letter is ready to view and download in A4 format.</p>`,
+          spotlightLabel: exp.department || 'GenZ Ideology',
+          spotlightValue: exp.designation,
+          detailPairs: [
+            { label: 'Reference ID', value: exp.expId },
+            { label: 'Employee Code', value: exp.employeeCode || 'On File' },
+            { label: 'Tenure Period', value: `${exp.startDate} to ${exp.endDate}` },
+            { label: 'Issue Date', value: exp.issueDate }
+          ],
+          ctaPrimary: { label: 'View & Download Experience Letter', href: expLink },
+          settings
+        })
+      })
+    : { sent: false, reason: 'NO_VALID_EMPLOYEE_EMAIL' };
+
+  const adminRes = await sendMailSafe({
+    to: adminEmail,
+    replyTo: exp.employeeEmail || adminEmail,
+    subject: `[Experience Letter ${exp.expId}] ${exp.employeeName} — ${exp.designation}`,
+    text: `Experience Letter ${exp.expId} issued to ${exp.employeeName} (${exp.designation}).`,
+    html: buildEmailShell({
+      badgeText: 'EXP ISSUED',
+      badgeBg: '#0c2247',
+      badgeBorder: '#38bdf8',
+      badgeColor: '#7dd3fc',
+      subtitle: 'HR Credential Registry Update',
+      title: `Experience Letter ${exp.expId} Issued`,
+      refCode: exp.expId,
+      spotlightLabel: exp.department || 'Experience Letter',
+      spotlightValue: `${exp.employeeName} — ${exp.designation}`,
+      detailPairs: [
+        { label: 'Tenure', value: `${exp.startDate} to ${exp.endDate}` },
+        { label: 'Issue Date', value: exp.issueDate }
+      ],
+      ctaPrimary: { label: 'View Experience Letter', href: expLink },
+      settings
+    })
+  });
+
+  return {
+    employeeSent: empRes.sent,
+    adminSent: adminRes.sent,
+    employeeReason: empRes.reason || null,
+    adminReason: adminRes.reason || null
+  };
+}
+
 module.exports = {
   sendInquiryEmails,
   sendEnrollmentPendingApprovalEmails,
@@ -994,5 +1058,6 @@ module.exports = {
   sendCertificateIssuedEmails,
   sendOfferLetterEmails,
   sendEmployeeIdCardEmail,
+  sendExperienceLetterEmails,
   sendTestEmail
 };

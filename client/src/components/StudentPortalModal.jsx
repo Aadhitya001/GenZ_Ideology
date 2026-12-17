@@ -11,6 +11,7 @@ export default function StudentPortalModal({
   onClearSession,
   onOpenCertificate,
   onOpenOfferLetter,
+  onOpenInvoice,
   onToast
 }) {
   const [lookupEmail, setLookupEmail] = useState('');
@@ -260,9 +261,20 @@ export default function StudentPortalModal({
                         </div>
                       </div>
 
-                      <div className="text-right">
-                        <div className="text-xs text-silverDim">Progress</div>
-                        <div className="text-xl font-bold cyan-aurora-text">{isUnlocked ? `${pct}%` : 'Locked'}</div>
+                      <div className="text-right flex flex-col items-end gap-1.5">
+                        <div>
+                          <div className="text-xs text-silverDim">Progress</div>
+                          <div className="text-xl font-bold cyan-aurora-text">{isUnlocked ? `${pct}%` : 'Locked'}</div>
+                        </div>
+                        {isUnlocked && onOpenInvoice && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenInvoice(enr)}
+                            className="px-3 py-1 rounded-full text-[11px] font-bold border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/15 transition"
+                          >
+                            Payment Invoice &rarr;
+                          </button>
+                        )}
                       </div>
                     </div>
 

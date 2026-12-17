@@ -19,6 +19,7 @@ export default function AdminOverviewTab({
   certificates,
   offerLetters = [],
   idCards = [],
+  experienceLetters = [],
   programs,
   services,
   careers,
@@ -71,6 +72,7 @@ export default function AdminOverviewTab({
 
   const quickActions = [
     { tab: 'idCards', label: `Employee ID Cards (${idCards.length})`, icon: IdCardIcon, primary: true },
+    { tab: 'experienceLetters', label: `Experience Letters (${experienceLetters.length})`, icon: CertIcon },
     { tab: 'offerLetters', label: 'Issue Offer Letter', icon: PlusIcon },
     { tab: 'certificates', label: 'Issue Certificate', icon: CertIcon },
     { tab: 'internships', label: 'Manage Internships', icon: InternIcon },

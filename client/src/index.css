@@ -312,9 +312,11 @@ select:-webkit-autofill:focus {
   animation: orbDriftB 22s ease-in-out infinite;
 }
 
-/* Print-Only A4 Certificate, Offer Letter & Employee ID Card Outputs */
+/* Print-Only A4 Certificate, Offer Letter, Experience Letter, Invoice & Employee ID Card Outputs */
 #print-certificate-root,
 #print-offer-root,
+#print-experience-root,
+#print-invoice-root,
 #print-idcard-root {
   display: none;
 }
@@ -349,7 +351,9 @@ select:-webkit-autofill:focus {
     overflow: hidden;
     background: #ffffff !important;
   }
-  #print-offer-root {
+  #print-offer-root,
+  #print-experience-root,
+  #print-invoice-root {
     display: flex !important;
     align-items: stretch;
     justify-content: center;

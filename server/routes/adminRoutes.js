@@ -6,6 +6,7 @@ const {
   sendCertificateIssuedEmails,
   sendEmployeeIdCardEmail,
   sendEnrollmentUnlockEmails,
+  sendExperienceLetterEmails,
   sendOfferLetterEmails,
   sendTestEmail
 } = require('../config/mailer');
@@ -280,6 +281,92 @@ router.delete('/id-cards/:id', async (req, res) => {
     return res.json({ message: 'Employee ID card deleted.', nextEmployeeId });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to delete employee ID card.' });
+  }
+});
+
+// ---------- EXPERIENCE LETTERS ----------
+router.get('/experience-letters', async (req, res) => {
+  try {
+    const [experienceLetters, nextExpId] = await Promise.all([
+      dataStore.listExperienceLetters(),
+      dataStore.computeNextExpId()
+    ]);
+    return res.json({ experienceLetters, nextExpId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load experience letters.' });
+  }
+});
+
+router.post('/experience-letters', async (req, res) => {
+  try {
+    const {
+      employeeName,
+      employeeEmail,
+      employeePhone,
+      employeeCode,
+      designation,
+      department,
+      startDate,
+      endDate,
+      issueDate,
+      performanceNote,
+      sendEmail
+    } = req.body || {};
+
+    if (!employeeName || !designation || !startDate || !endDate || !issueDate) {
+      return res.status(400).json({
+        message: 'Employee name, designation, start date, end date, and issue date are required.'
+      });
+    }
+
+    const expLetter = await dataStore.createExperienceLetter({
+      employeeName: String(employeeName).trim(),
+      employeeEmail: String(employeeEmail || '').trim().toLowerCase(),
+      employeePhone: String(employeePhone || '').trim(),
+      employeeCode: String(employeeCode || '').trim().toUpperCase(),
+      designation: String(designation).trim(),
+      department: String(department || 'Engineering & Mentorship').trim(),
+      startDate: String(startDate).trim(),
+      endDate: String(endDate).trim(),
+      issueDate: String(issueDate).trim(),
+      performanceNote: String(
+        performanceNote ||
+          'During this tenure with GenZ Ideology, their technical execution, professionalism, and teamwork were exemplary. We wish them continued success in all future endeavors.'
+      ).trim()
+    });
+
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false && expLetter.employeeEmail) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendExperienceLetterEmails(expLetter, settings);
+    }
+
+    const nextExpId = await dataStore.computeNextExpId();
+    return res.status(201).json({ experienceLetter: expLetter, nextExpId, emailStatus });
+  } catch (err) {
+    console.error('Create experience letter error:', err);
+    return res.status(500).json({ message: 'Failed to issue experience letter.' });
+  }
+});
+
+router.patch('/experience-letters/:id/status', async (req, res) => {
+  try {
+    const experienceLetter = await dataStore.toggleExperienceStatus(req.params.id);
+    if (!experienceLetter) return res.status(404).json({ message: 'Experience letter not found.' });
+    return res.json({ experienceLetter });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update experience letter status.' });
+  }
+});
+
+router.delete('/experience-letters/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteExperienceLetter(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Experience letter not found.' });
+    const nextExpId = await dataStore.computeNextExpId();
+    return res.json({ message: 'Experience letter deleted.', nextExpId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete experience letter.' });
   }
 });
 

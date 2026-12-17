@@ -174,7 +174,7 @@ export default function CreationEngine() {
       </div>
 
       {/* Unified Obsidian Blueprint Console */}
-      <div className="holo-card-static rounded-3xl border border-white/[0.09] overflow-hidden relative bg-dot-matrix">
+      <div className="holo-card-static floating-card-a rounded-3xl border border-cyanAurora/20 overflow-hidden relative bg-dot-matrix shadow-[0_30px_90px_rgba(0,0,0,0.72),0_0_45px_rgba(56,232,255,0.12)]">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_45%_55%,rgba(0,114,255,0.16),transparent_60%)] pointer-events-none" />
 
         {/* Sleek Top Console Bar */}
@@ -276,7 +276,7 @@ export default function CreationEngine() {
                       setSelectedInput(idx);
                       handleStageSelect(2);
                     }}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${
+                    className={`floating-card-b w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl border text-left transition-all shadow-[0_12px_28px_rgba(0,0,0,0.45)] ${
                       isSelected
                         ? 'bg-cyanAurora/15 border-cyanAurora shadow-[0_0_24px_rgba(56,232,255,0.22)] translate-x-1'
                         : isLit
@@ -380,7 +380,9 @@ export default function CreationEngine() {
                   <a
                     key={pod.code}
                     href={pod.target}
-                    className="group relative rounded-2xl border border-white/[0.12] hover:border-cyanAurora/70 bg-[#04091b]/90 overflow-hidden p-4 min-h-[152px] flex flex-col justify-between transition-all hover:-translate-y-0.5"
+                    className={`group relative rounded-2xl border border-white/[0.12] hover:border-cyanAurora/70 bg-[#04091b]/90 overflow-hidden p-4 min-h-[152px] flex flex-col justify-between transition-all hover:-translate-y-1 shadow-[0_16px_38px_rgba(0,0,0,0.55)] ${
+                      pod.code === '01' || pod.code === '04' ? 'floating-card-a' : 'floating-card-b'
+                    }`}
                   >
                     {/* Rising Water 0% -> 100% */}
                     {podLevel > 0 && (

@@ -11,6 +11,8 @@ import CareersAndContactSection from './components/CareersAndContactSection';
 import CertificateModal from './components/CertificateModal';
 import OfferLetterModal from './components/OfferLetterModal';
 import IdCardModal from './components/IdCardModal';
+import ExperienceLetterModal from './components/ExperienceLetterModal';
+import InvoiceModal from './components/InvoiceModal';
 import PaymentCheckoutModal from './components/PaymentCheckoutModal';
 import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
@@ -44,6 +46,8 @@ export default function App() {
   const [activeCertModal, setActiveCertModal] = useState(null);
   const [activeOfferModal, setActiveOfferModal] = useState(null);
   const [activeIdCardModal, setActiveIdCardModal] = useState(null);
+  const [activeExpModal, setActiveExpModal] = useState(null);
+  const [activeInvoiceModal, setActiveInvoiceModal] = useState(null);
   const [offerLetters, setOfferLetters] = useState([]);
   const [checkoutProgram, setCheckoutProgram] = useState(null);
   const [portalOpen, setPortalOpen] = useState(false);
@@ -135,6 +139,16 @@ export default function App() {
             if (res.idCard) setActiveIdCardModal(res.idCard);
           })
           .catch(() => showToast(`Employee ID ${empId} could not be verified.`));
+        return;
+      }
+      const expMatch = hash.match(/^#exp=(.+)$/i);
+      if (expMatch && expMatch[1]) {
+        const expId = decodeURIComponent(expMatch[1]).trim().toUpperCase();
+        apiRequest(`/api/experience-letters/verify/${encodeURIComponent(expId)}`)
+          .then((res) => {
+            if (res.experienceLetter) setActiveExpModal(res.experienceLetter);
+          })
+          .catch(() => showToast(`Experience letter ${expId} could not be verified.`));
         return;
       }
       if (hash && !hash.startsWith('#verify=') && hash !== '#/admin') {
@@ -389,6 +403,10 @@ export default function App() {
           setPortalOpen(false);
           setActiveOfferModal(ofr);
         }}
+        onOpenInvoice={(enr) => {
+          setPortalOpen(false);
+          setActiveInvoiceModal(enr);
+        }}
         onToast={showToast}
       />
 
@@ -418,6 +436,8 @@ export default function App() {
         onViewCertificate={setActiveCertModal}
         onViewOfferLetter={setActiveOfferModal}
         onViewIdCard={setActiveIdCardModal}
+        onViewExperience={setActiveExpModal}
+        onViewInvoice={setActiveInvoiceModal}
         onToast={showToast}
       />
 
@@ -439,6 +459,20 @@ export default function App() {
         idCard={activeIdCardModal}
         settings={settings}
         onClose={() => setActiveIdCardModal(null)}
+        onToast={showToast}
+      />
+
+      <ExperienceLetterModal
+        experience={activeExpModal}
+        settings={settings}
+        onClose={() => setActiveExpModal(null)}
+        onToast={showToast}
+      />
+
+      <InvoiceModal
+        enrollment={activeInvoiceModal}
+        settings={settings}
+        onClose={() => setActiveInvoiceModal(null)}
         onToast={showToast}
       />
 

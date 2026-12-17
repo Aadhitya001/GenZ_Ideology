@@ -120,7 +120,8 @@ export function AdminEnrollmentsTab({
   enrollments,
   onToggleAccess,
   onCompleteEnrollment,
-  onPrepareOfferFromEnrollment
+  onPrepareOfferFromEnrollment,
+  onViewInvoice
 }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('All');
@@ -278,6 +279,16 @@ export function AdminEnrollmentsTab({
                       className="px-3.5 py-2 rounded-xl text-xs font-bold btn-silver-outline"
                     >
                       Issue Offer Letter
+                    </button>
+                  )}
+
+                  {onViewInvoice && (
+                    <button
+                      type="button"
+                      onClick={() => onViewInvoice(enr)}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/15 transition"
+                    >
+                      {enr.invoiceNumber ? `Invoice (${enr.invoiceNumber})` : 'Generate Invoice'}
                     </button>
                   )}
 

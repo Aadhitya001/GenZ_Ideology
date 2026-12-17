@@ -8,6 +8,7 @@ const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
 const EmployeeIdCard = require('../models/EmployeeIdCard');
+const ExperienceLetter = require('../models/ExperienceLetter');
 
 const DEFAULT_SETTINGS = {
   singletonKey: 'primary',
@@ -198,6 +199,24 @@ const DEFAULT_ID_CARDS = [
   }
 ];
 
+const DEFAULT_EXPERIENCE_LETTERS = [
+  {
+    expId: 'GZI-EXP-2026-101',
+    employeeName: 'Karthik Raja',
+    employeeEmail: 'genzideology786@gmail.com',
+    employeePhone: '+91 90435 77343',
+    employeeCode: 'GZI-EMP-2026-101',
+    designation: 'Lead Full-Stack Mentor',
+    department: 'Engineering & Mentorship',
+    startDate: '2026-01-15',
+    endDate: '2026-12-15',
+    issueDate: '2026-12-16',
+    performanceNote:
+      'During this tenure with GenZ Ideology, their technical execution, mentorship, architectural discipline, and dedication were exemplary. We wish them continued success in all future endeavors.',
+    status: 'Active'
+  }
+];
+
 let seedPromise = null;
 
 async function ensureSeeded() {
@@ -251,6 +270,9 @@ async function ensureSeeded() {
       if ((await EmployeeIdCard.countDocuments()) === 0) {
         await EmployeeIdCard.insertMany(DEFAULT_ID_CARDS);
       }
+      if ((await ExperienceLetter.countDocuments()) === 0) {
+        await ExperienceLetter.insertMany(DEFAULT_EXPERIENCE_LETTERS);
+      }
     } catch (err) {
       if (err && err.code !== 11000) {
         throw err;
@@ -271,6 +293,7 @@ async function resetDatabaseToDefaults() {
     Certificate.deleteMany({}),
     OfferLetter.deleteMany({}),
     EmployeeIdCard.deleteMany({}),
+    ExperienceLetter.deleteMany({}),
     Inquiry.deleteMany({}),
     Enrollment.deleteMany({})
   ]);
@@ -285,6 +308,7 @@ module.exports = {
   DEFAULT_CERTIFICATES,
   DEFAULT_OFFER_LETTERS,
   DEFAULT_ID_CARDS,
+  DEFAULT_EXPERIENCE_LETTERS,
   ensureSeeded,
   resetDatabaseToDefaults
 };

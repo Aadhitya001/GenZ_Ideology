@@ -13,6 +13,7 @@ const Inquiry = require('../models/Inquiry');
 const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
 const EmployeeIdCard = require('../models/EmployeeIdCard');
+const ExperienceLetter = require('../models/ExperienceLetter');
 const {
   DEFAULT_SETTINGS,
   DEFAULT_SERVICES,
@@ -21,6 +22,7 @@ const {
   DEFAULT_CERTIFICATES,
   DEFAULT_OFFER_LETTERS,
   DEFAULT_ID_CARDS,
+  DEFAULT_EXPERIENCE_LETTERS,
   ensureSeeded,
   resetDatabaseToDefaults
 } = require('./seedDefaults');
@@ -95,6 +97,7 @@ async function createSeededLocalData() {
     certificates: DEFAULT_CERTIFICATES.map((c) => ({ ...c, _id: makeId(), createdAt: now })),
     offerLetters: DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now })),
     idCards: DEFAULT_ID_CARDS.map((idC) => ({ ...idC, _id: makeId(), createdAt: now })),
+    experienceLetters: DEFAULT_EXPERIENCE_LETTERS.map((ex) => ({ ...ex, _id: makeId(), createdAt: now })),
     inquiries: [],
     enrollments: []
   };
@@ -125,6 +128,10 @@ async function initLocalStore() {
       if (!Array.isArray(loaded.idCards)) {
         const now = new Date().toISOString();
         loaded.idCards = DEFAULT_ID_CARDS.map((idC) => ({ ...idC, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.experienceLetters)) {
+        const now = new Date().toISOString();
+        loaded.experienceLetters = DEFAULT_EXPERIENCE_LETTERS.map((ex) => ({ ...ex, _id: makeId(), createdAt: now }));
       }
       if (Array.isArray(loaded.programs)) {
         loaded.programs = loaded.programs.map((p, idx) => {
@@ -605,12 +612,14 @@ async function findEnrollmentById(id) {
 
 async function createEnrollment(payload) {
   if (activeMode === 'mongodb') {
-    return createWithUniqueIdRetry(computeNextEnrollmentId, async (enrollmentId) =>
-      (await Enrollment.create({ ...payload, enrollmentId })).toObject()
-    );
+    return createWithUniqueIdRetry(computeNextEnrollmentId, async (enrollmentId) => {
+      const invoiceNumber = payload.invoiceNumber || enrollmentId.replace(/^ENR-/, 'INV-');
+      return (await Enrollment.create({ ...payload, enrollmentId, invoiceNumber })).toObject();
+    });
   }
   const enrollmentId = await computeNextEnrollmentId();
-  const item = { ...payload, enrollmentId, _id: makeId(), createdAt: new Date().toISOString() };
+  const invoiceNumber = payload.invoiceNumber || enrollmentId.replace(/^ENR-/, 'INV-');
+  const item = { ...payload, enrollmentId, invoiceNumber, _id: makeId(), createdAt: new Date().toISOString() };
   localData.enrollments.unshift(item);
   saveLocal();
   return item;
@@ -683,6 +692,7 @@ async function getStorageStats() {
     { key: 'certificates', label: 'Certificates', model: Certificate },
     { key: 'offerLetters', label: 'Offer Letters', model: OfferLetter },
     { key: 'idCards', label: 'Employee ID Cards', model: EmployeeIdCard },
+    { key: 'experienceLetters', label: 'Experience Letters', model: ExperienceLetter },
     { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
     { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
     { key: 'programs', label: 'Internships & Courses', model: Program },
@@ -750,6 +760,7 @@ async function getStorageStats() {
     { key: 'certificates', label: 'Certificates', rows: localData?.certificates || [] },
     { key: 'offerLetters', label: 'Offer Letters', rows: localData?.offerLetters || [] },
     { key: 'idCards', label: 'Employee ID Cards', rows: localData?.idCards || [] },
+    { key: 'experienceLetters', label: 'Experience Letters', rows: localData?.experienceLetters || [] },
     { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
     { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
     { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
@@ -874,6 +885,80 @@ async function deleteIdCard(id) {
   return localData.idCards.length < before;
 }
 
+// -------- EXPERIENCE LETTERS --------
+async function computeNextExpId() {
+  const year = new Date().getFullYear();
+  const prefix = `GZI-EXP-${year}-`;
+  const rows =
+    activeMode === 'mongodb'
+      ? await ExperienceLetter.find({ expId: { $regex: `^${prefix}` } }).select('expId').lean()
+      : (localData.experienceLetters || []).filter((e) => e.expId.startsWith(prefix));
+
+  let maxSeq = 100;
+  rows.forEach((r) => {
+    const num = parseInt(r.expId.slice(prefix.length), 10);
+    if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+  });
+  return `${prefix}${maxSeq + 1}`;
+}
+
+async function listExperienceLetters() {
+  if (activeMode === 'mongodb') {
+    return ExperienceLetter.find().sort({ createdAt: -1 }).lean();
+  }
+  return [...(localData.experienceLetters || [])];
+}
+
+async function findExpByExpId(expId) {
+  const clean = String(expId || '').trim().toUpperCase();
+  if (!clean) return null;
+  if (activeMode === 'mongodb') {
+    return ExperienceLetter.findOne({ expId: clean }).lean();
+  }
+  return (localData.experienceLetters || []).find((e) => String(e.expId || '').toUpperCase() === clean) || null;
+}
+
+async function createExperienceLetter(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextExpId, async (expId) =>
+      (await ExperienceLetter.create({ ...payload, expId, status: 'Active' })).toObject()
+    );
+  }
+  const expId = await computeNextExpId();
+  const item = { ...payload, expId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.experienceLetters)) localData.experienceLetters = [];
+  localData.experienceLetters.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function toggleExperienceStatus(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await ExperienceLetter.findById(id);
+    if (!doc) return null;
+    doc.status = doc.status === 'Active' ? 'Revoked' : 'Active';
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.experienceLetters || []).find((e) => e._id === id);
+  if (!item) return null;
+  item.status = item.status === 'Active' ? 'Revoked' : 'Active';
+  saveLocal();
+  return item;
+}
+
+async function deleteExperienceLetter(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return ExperienceLetter.findByIdAndDelete(id);
+  }
+  const before = (localData.experienceLetters || []).length;
+  localData.experienceLetters = (localData.experienceLetters || []).filter((e) => e._id !== id);
+  saveLocal();
+  return localData.experienceLetters.length < before;
+}
+
 // -------- RESET --------
 async function resetDefaults() {
   if (activeMode === 'mongodb') {
@@ -934,5 +1019,11 @@ module.exports = {
   createIdCard,
   toggleIdCardStatus,
   deleteIdCard,
+  computeNextExpId,
+  listExperienceLetters,
+  findExpByExpId,
+  createExperienceLetter,
+  toggleExperienceStatus,
+  deleteExperienceLetter,
   resetDefaults
 };

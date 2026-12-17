@@ -113,6 +113,21 @@ router.get('/id-cards/verify/:employeeId', async (req, res) => {
   }
 });
 
+// GET /api/experience-letters/verify/:expId
+router.get('/experience-letters/verify/:expId', async (req, res) => {
+  try {
+    const expId = decodeURIComponent(req.params.expId || '').trim().toUpperCase();
+    if (!expId) return res.status(400).json({ message: 'Experience Letter ID is required.' });
+    const experienceLetter = await dataStore.findExpByExpId(expId);
+    if (!experienceLetter) {
+      return res.status(404).json({ found: false, message: `No experience letter matching ${expId} found.` });
+    }
+    return res.json({ found: true, experienceLetter });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to verify experience letter.' });
+  }
+});
+
 // POST /api/inquiries - Consultation, Job, Internship & Course inquiry + Email dispatch
 router.post('/inquiries', async (req, res) => {
   try {
