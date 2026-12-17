@@ -83,6 +83,8 @@ function buildEmailShell({
   settings = null
 }) {
   const phoneDisplay = settings?.phoneDisplay || '+91 90435 77343';
+  const secondaryPhoneDisplay = settings?.secondaryPhoneDisplay || '+91 99657 46619';
+  const combinedPhoneDisplay = secondaryPhoneDisplay ? `${phoneDisplay} / ${secondaryPhoneDisplay}` : phoneDisplay;
   const contactEmail = settings?.email || 'genzideology786@gmail.com';
   const appUrl = getAppBaseUrl();
   const logoUrl = hasLogoAsset() ? 'cid:genz-official-logo' : `${appUrl}/logo-genz.jpg`;
@@ -300,7 +302,7 @@ function buildEmailShell({
                 GenZ Ideology &bull; From Conversation to Creation
               </div>
               <div style="margin-top:4px;">
-                WhatsApp / Call: <strong style="color:#0f172a;">${escapeHtml(phoneDisplay)}</strong>
+                WhatsApp / Call: <strong style="color:#0f172a;">${escapeHtml(combinedPhoneDisplay)}</strong>
                 &nbsp;&bull;&nbsp;
                 Email: <a href="mailto:${escapeHtml(contactEmail)}" style="color:#0284c7;text-decoration:none;font-weight:bold;">${escapeHtml(contactEmail)}</a>
               </div>
@@ -497,7 +499,7 @@ async function sendInquiryEmails(inquiry, settings) {
     `Phone: ${inquiry.phone}`,
     `Message: ${inquiry.message}`,
     '',
-    `GenZ Ideology | +91 90435 77343 | ${adminEmail}`
+    `GenZ Ideology | +91 90435 77343 / +91 99657 46619 | ${adminEmail}`
   ].join('\n');
 
   const adminHtml = buildEmailShell({

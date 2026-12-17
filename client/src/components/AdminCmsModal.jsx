@@ -128,6 +128,7 @@ export default function AdminCmsModal({
   const [careerForm, setCareerForm] = useState({ title: '', type: '', compensation: '', description: '' });
   const [settingsForm, setSettingsForm] = useState({
     phoneDisplay: '',
+    secondaryPhoneDisplay: '',
     whatsappDigits: '',
     email: '',
     instagramHandle: '',

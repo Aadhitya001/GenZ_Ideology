@@ -12,6 +12,7 @@ const EmployeeIdCard = require('../models/EmployeeIdCard');
 const DEFAULT_SETTINGS = {
   singletonKey: 'primary',
   phoneDisplay: '+91 90435 77343',
+  secondaryPhoneDisplay: '+91 99657 46619',
   whatsappDigits: '919043577343',
   email: 'genzideology786@gmail.com',
   instagramHandle: '@genz_ideology_',
@@ -212,6 +213,7 @@ async function ensureSeeded() {
             $setOnInsert: {
               singletonKey: DEFAULT_SETTINGS.singletonKey,
               phoneDisplay: DEFAULT_SETTINGS.phoneDisplay,
+              secondaryPhoneDisplay: DEFAULT_SETTINGS.secondaryPhoneDisplay,
               whatsappDigits: DEFAULT_SETTINGS.whatsappDigits,
               email: DEFAULT_SETTINGS.email,
               instagramHandle: DEFAULT_SETTINGS.instagramHandle,
@@ -223,6 +225,11 @@ async function ensureSeeded() {
             }
           },
           { upsert: true }
+        );
+      } else if (!existingSettings.secondaryPhoneDisplay) {
+        await SiteSettings.updateOne(
+          { singletonKey: 'primary' },
+          { $set: { secondaryPhoneDisplay: DEFAULT_SETTINGS.secondaryPhoneDisplay } }
         );
       }
 

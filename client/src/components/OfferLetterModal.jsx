@@ -48,8 +48,9 @@ function OfferLetterSheet({ offer, settings }) {
           <div className="text-left sm:text-right text-[10.5px] text-slate-300 leading-relaxed">
             <div className="font-semibold text-white">Attur, Salem, Tamil Nadu</div>
             <div>
-              {settings?.phoneDisplay || '+91 90435 77343'} &bull; {settings?.email || 'genzideology786@gmail.com'}
+              {settings?.phoneDisplay || '+91 90435 77343'} / {settings?.secondaryPhoneDisplay || '+91 99657 46619'}
             </div>
+            <div>{settings?.email || 'genzideology786@gmail.com'}</div>
           </div>
         </div>
 

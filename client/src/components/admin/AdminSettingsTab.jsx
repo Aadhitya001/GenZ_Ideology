@@ -46,14 +46,24 @@ export default function AdminSettingsTab({ settingsForm, setSettingsForm, onSave
         <h5 className="text-sm uppercase tracking-[0.18em] text-cyanAurora font-bold border-b border-slate-800 pb-2.5">
           1. Official Contact Channels
         </h5>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Display Phone / WhatsApp</label>
+            <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Primary Phone / WhatsApp</label>
             <input
               type="text"
               required
               value={settingsForm.phoneDisplay}
               onChange={(e) => setSettingsForm((p) => ({ ...p, phoneDisplay: e.target.value }))}
+              className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] uppercase tracking-wider text-silverMid mb-1">Secondary Contact Phone</label>
+            <input
+              type="text"
+              value={settingsForm.secondaryPhoneDisplay || ''}
+              onChange={(e) => setSettingsForm((p) => ({ ...p, secondaryPhoneDisplay: e.target.value }))}
+              placeholder="+91 99657 46619"
               className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>

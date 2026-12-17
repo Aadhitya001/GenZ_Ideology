@@ -79,6 +79,7 @@ async function createSeededLocalData() {
     settings: {
       singletonKey: DEFAULT_SETTINGS.singletonKey,
       phoneDisplay: DEFAULT_SETTINGS.phoneDisplay,
+      secondaryPhoneDisplay: DEFAULT_SETTINGS.secondaryPhoneDisplay,
       whatsappDigits: DEFAULT_SETTINGS.whatsappDigits,
       email: DEFAULT_SETTINGS.email,
       instagramHandle: DEFAULT_SETTINGS.instagramHandle,
@@ -113,6 +114,9 @@ async function initLocalStore() {
     try {
       const loaded = JSON.parse(fs.readFileSync(LOCAL_DB_PATH, 'utf8'));
       // Migrate older local-db files cleanly
+      if (loaded.settings && !loaded.settings.secondaryPhoneDisplay) {
+        loaded.settings.secondaryPhoneDisplay = DEFAULT_SETTINGS.secondaryPhoneDisplay;
+      }
       if (!Array.isArray(loaded.enrollments)) loaded.enrollments = [];
       if (!Array.isArray(loaded.offerLetters)) {
         const now = new Date().toISOString();
@@ -158,7 +162,14 @@ function getMode() {
 // -------- SETTINGS --------
 async function getSettings() {
   if (activeMode === 'mongodb') {
-    return SiteSettings.findOne({ singletonKey: 'primary' }).lean();
+    const doc = await SiteSettings.findOne({ singletonKey: 'primary' }).lean();
+    if (doc && !doc.secondaryPhoneDisplay) {
+      doc.secondaryPhoneDisplay = DEFAULT_SETTINGS.secondaryPhoneDisplay;
+    }
+    return doc;
+  }
+  if (localData?.settings && !localData.settings.secondaryPhoneDisplay) {
+    localData.settings.secondaryPhoneDisplay = DEFAULT_SETTINGS.secondaryPhoneDisplay;
   }
   return localData.settings;
 }

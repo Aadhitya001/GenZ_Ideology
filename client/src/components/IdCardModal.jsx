@@ -185,7 +185,12 @@ export function IdCardBack({ card, settings }) {
             { label: 'Full Name', value: card.fullName },
             { label: 'Designation', value: card.designation },
             { label: 'Official Email', value: card.email || 'staff@genzideology.com', breakAll: true },
-            { label: 'Contact Phone', value: card.phone || settings?.phoneDisplay || '+91 90435 77343' },
+            {
+              label: 'Contact Phone',
+              value:
+                card.phone ||
+                `${settings?.phoneDisplay || '+91 90435 77343'} / ${settings?.secondaryPhoneDisplay || '+91 99657 46619'}`
+            },
             { label: 'Blood Group', value: card.bloodGroup || 'On File' }
           ].map((row) => (
             <div key={row.label} className="px-3.5 py-2">
@@ -224,7 +229,8 @@ export function IdCardBack({ card, settings }) {
           GenZ Ideology &bull; Attur, Salem, Tamil Nadu
         </div>
         <div className="text-[8.5px] text-slate-300 mt-0.5 break-all">
-          {settings?.phoneDisplay || '+91 90435 77343'} &bull; {settings?.email || 'genzideology786@gmail.com'}
+          {settings?.phoneDisplay || '+91 90435 77343'} / {settings?.secondaryPhoneDisplay || '+91 99657 46619'} &bull;{' '}
+          {settings?.email || 'genzideology786@gmail.com'}
         </div>
       </div>
     </div>

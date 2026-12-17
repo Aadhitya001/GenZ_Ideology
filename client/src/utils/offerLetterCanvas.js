@@ -87,7 +87,7 @@ export async function downloadOfferLetterPNG(offer, settings) {
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '15px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(
-    `${settings?.phoneDisplay || '+91 90435 77343'}  •  ${settings?.email || 'genzideology786@gmail.com'}`,
+    `${settings?.phoneDisplay || '+91 90435 77343'} / ${settings?.secondaryPhoneDisplay || '+91 99657 46619'}  •  ${settings?.email || 'genzideology786@gmail.com'}`,
     W - 96,
     176
   );

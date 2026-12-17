@@ -20,6 +20,7 @@ import { EmailIcon, InstagramIcon, LinkedInIcon, PhoneIcon } from './components/
 
 const FALLBACK_SETTINGS = {
   phoneDisplay: '+91 90435 77343',
+  secondaryPhoneDisplay: '+91 99657 46619',
   whatsappDigits: '919043577343',
   email: 'genzideology786@gmail.com',
   instagramHandle: '@genz_ideology_',
@@ -268,7 +269,7 @@ export default function App() {
 
             <div className="space-y-2.5 text-sm">
               <h4 className="text-xs uppercase tracking-[0.22em] text-cyanAurora font-bold mb-3">Official Channels</h4>
-              <p>
+              <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <a
                   href={`https://wa.me/${settings.whatsappDigits}`}
                   target="_blank"
@@ -280,6 +281,17 @@ export default function App() {
                   <PhoneIcon className="w-4 h-4 text-cyanAurora shrink-0" />
                   <span>{settings.phoneDisplay}</span>
                 </a>
+                {(settings.secondaryPhoneDisplay || '+91 99657 46619') && (
+                  <a
+                    href={`tel:${(settings.secondaryPhoneDisplay || '+91 99657 46619').replace(/\s+/g, '')}`}
+                    aria-label="Secondary Phone"
+                    title="Call Alternate Number"
+                    className="inline-flex items-center gap-2 text-white hover:text-cyanAurora transition"
+                  >
+                    <PhoneIcon className="w-4 h-4 text-cyanAurora shrink-0" />
+                    <span>{settings.secondaryPhoneDisplay || '+91 99657 46619'}</span>
+                  </a>
+                )}
               </p>
               <p>
                 <a

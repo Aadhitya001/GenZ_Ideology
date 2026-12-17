@@ -4,6 +4,7 @@ const siteSettingsSchema = new mongoose.Schema(
   {
     singletonKey: { type: String, default: 'primary', unique: true },
     phoneDisplay: { type: String, required: true, default: '+91 90435 77343' },
+    secondaryPhoneDisplay: { type: String, default: '+91 99657 46619' },
     whatsappDigits: { type: String, required: true, default: '919043577343' },
     email: { type: String, required: true, default: 'genzideology786@gmail.com' },
     instagramHandle: { type: String, required: true, default: '@genz_ideology_' },

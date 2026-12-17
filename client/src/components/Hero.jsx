@@ -76,6 +76,16 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
             </a>
             <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
+              href={`tel:${(settings.secondaryPhoneDisplay || '+91 99657 46619').replace(/\s+/g, '')}`}
+              aria-label="Alternate Phone"
+              title="Call Alternate Phone"
+              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+            >
+              <PhoneIcon className="w-4 h-4 text-cyanAurora" />
+              <span>{settings.secondaryPhoneDisplay || '+91 99657 46619'}</span>
+            </a>
+            <span className="text-slate-700 hidden sm:inline">&bull;</span>
+            <a
               href={`mailto:${settings.email}`}
               aria-label="Email"
               title="Email"
