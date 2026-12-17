@@ -65,24 +65,26 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
 
           {/* Uncluttered Single-Line Floating Official Channels */}
           <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs sm:text-sm text-silverDim">
-            <a
-              href={`tel:${settings.phoneDisplay.replace(/\s+/g, '')}`}
-              aria-label="Phone"
-              title="Call Phone"
-              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
-            >
-              <PhoneIcon className="w-4 h-4 text-cyanAurora" />
-              <span>{settings.phoneDisplay}</span>
-            </a>
-            <a
-              href={`tel:${(settings.secondaryPhoneDisplay || '+91 99657 46619').replace(/\s+/g, '')}`}
-              aria-label="Alternate Phone"
-              title="Call Alternate Phone"
-              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
-            >
-              <PhoneIcon className="w-4 h-4 text-cyanAurora" />
-              <span>{settings.secondaryPhoneDisplay || '+91 99657 46619'}</span>
-            </a>
+            <div className="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 transition inline-flex items-center gap-1.5 shadow-md">
+              <PhoneIcon className="w-4 h-4 text-cyanAurora shrink-0" />
+              <a
+                href={`tel:${(settings.phoneDisplay || '+91 9043577343').replace(/\s+/g, '')}`}
+                aria-label="Primary Phone"
+                title="Call +91 9043577343"
+                className="hover:text-cyanAurora transition"
+              >
+                {settings.phoneDisplay || '+91 9043577343'}
+              </a>
+              <span className="text-silverDim">/</span>
+              <a
+                href={`tel:${(settings.secondaryPhoneDisplay || '+91 9965746619').replace(/\s+/g, '')}`}
+                aria-label="Secondary Phone"
+                title="Call +91 9965746619"
+                className="hover:text-cyanAurora transition"
+              >
+                {settings.secondaryPhoneDisplay || '+91 9965746619'}
+              </a>
+            </div>
             <a
               href={`mailto:${settings.email}`}
               aria-label="Email"

@@ -13,7 +13,7 @@ function sanitizeSettings(doc) {
   if (!doc) return null;
   return {
     phoneDisplay: doc.phoneDisplay,
-    secondaryPhoneDisplay: doc.secondaryPhoneDisplay || '+91 99657 46619',
+    secondaryPhoneDisplay: doc.secondaryPhoneDisplay || '+91 9965746619',
     whatsappDigits: doc.whatsappDigits,
     email: doc.email,
     instagramHandle: doc.instagramHandle,

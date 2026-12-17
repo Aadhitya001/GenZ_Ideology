@@ -82,8 +82,8 @@ function buildEmailShell({
   ctaPrimary = null,
   settings = null
 }) {
-  const phoneDisplay = settings?.phoneDisplay || '+91 90435 77343';
-  const secondaryPhoneDisplay = settings?.secondaryPhoneDisplay || '+91 99657 46619';
+  const phoneDisplay = settings?.phoneDisplay || '+91 9043577343';
+  const secondaryPhoneDisplay = settings?.secondaryPhoneDisplay || '+91 9965746619';
   const combinedPhoneDisplay = secondaryPhoneDisplay ? `${phoneDisplay} / ${secondaryPhoneDisplay}` : phoneDisplay;
   const contactEmail = settings?.email || 'genzideology786@gmail.com';
   const appUrl = getAppBaseUrl();
@@ -499,7 +499,7 @@ async function sendInquiryEmails(inquiry, settings) {
     `Phone: ${inquiry.phone}`,
     `Message: ${inquiry.message}`,
     '',
-    `GenZ Ideology | +91 90435 77343 / +91 99657 46619 | ${adminEmail}`
+    `GenZ Ideology | +91 9043577343 / +91 9965746619 | ${adminEmail}`
   ].join('\n');
 
   const adminHtml = buildEmailShell({

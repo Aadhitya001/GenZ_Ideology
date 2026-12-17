@@ -41,7 +41,7 @@ function PayslipSheet({ payslip, settings }) {
           <div className="text-left sm:text-right text-[10.5px] text-slate-300 leading-relaxed">
             <div className="text-sm font-bold uppercase tracking-[0.16em] text-cyanAurora">Salary / Stipend Payslip</div>
             <div>
-              {settings?.phoneDisplay || '+91 90435 77343'} / {settings?.secondaryPhoneDisplay || '+91 99657 46619'}
+              {settings?.phoneDisplay || '+91 9043577343'} / {settings?.secondaryPhoneDisplay || '+91 9965746619'}
             </div>
             <div>{settings?.email || 'genzideology786@gmail.com'}</div>
           </div>

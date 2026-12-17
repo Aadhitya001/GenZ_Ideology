@@ -74,7 +74,7 @@ export async function downloadPayslipPNG(payslip, settings) {
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(
-    `${settings?.phoneDisplay || '+91 90435 77343'} / ${settings?.secondaryPhoneDisplay || '+91 99657 46619'}`,
+    `${settings?.phoneDisplay || '+91 9043577343'} / ${settings?.secondaryPhoneDisplay || '+91 9965746619'}`,
     W - 96,
     170
   );

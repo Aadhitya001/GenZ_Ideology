@@ -657,7 +657,7 @@ router.get('/settings', async (req, res) => {
     return res.json({
       settings: {
         phoneDisplay: doc.phoneDisplay,
-        secondaryPhoneDisplay: doc.secondaryPhoneDisplay || '+91 99657 46619',
+        secondaryPhoneDisplay: doc.secondaryPhoneDisplay || '+91 9965746619',
         whatsappDigits: doc.whatsappDigits,
         email: doc.email,
         instagramHandle: doc.instagramHandle,
@@ -690,7 +690,7 @@ router.put('/settings', async (req, res) => {
     const updates = {};
     if (phoneDisplay) updates.phoneDisplay = String(phoneDisplay).trim();
     if (secondaryPhoneDisplay !== undefined) {
-      updates.secondaryPhoneDisplay = String(secondaryPhoneDisplay || '').trim() || '+91 99657 46619';
+      updates.secondaryPhoneDisplay = String(secondaryPhoneDisplay || '').trim() || '+91 9965746619';
     }
     if (whatsappDigits) updates.whatsappDigits = String(whatsappDigits).replace(/\D/g, '');
     if (email) updates.email = String(email).trim();
@@ -709,7 +709,7 @@ router.put('/settings', async (req, res) => {
     return res.json({
       settings: {
         phoneDisplay: updated.phoneDisplay,
-        secondaryPhoneDisplay: updated.secondaryPhoneDisplay || '+91 99657 46619',
+        secondaryPhoneDisplay: updated.secondaryPhoneDisplay || '+91 9965746619',
         whatsappDigits: updated.whatsappDigits,
         email: updated.email,
         instagramHandle: updated.instagramHandle,

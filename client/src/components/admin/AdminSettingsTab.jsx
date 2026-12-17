@@ -63,7 +63,7 @@ export default function AdminSettingsTab({ settingsForm, setSettingsForm, onSave
               type="text"
               value={settingsForm.secondaryPhoneDisplay || ''}
               onChange={(e) => setSettingsForm((p) => ({ ...p, secondaryPhoneDisplay: e.target.value }))}
-              placeholder="+91 99657 46619"
+              placeholder="+91 9965746619"
               className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
             />
           </div>

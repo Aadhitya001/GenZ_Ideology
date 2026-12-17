@@ -165,9 +165,8 @@ export default function CareersAndContactSection({
             <h2 className="text-3xl sm:text-4xl font-bold silver-foil-text mt-2">Book Free Consultation</h2>
             <p className="text-sm text-silverDim mt-2.5 leading-relaxed">
               Saved directly to our studio desk with email confirmation and instant pre-filled WhatsApp dispatch to{' '}
-              <span className="text-cyanAurora font-semibold">{settings.phoneDisplay}</span> &bull; Call:{' '}
               <span className="text-cyanAurora font-semibold">
-                {settings.secondaryPhoneDisplay || '+91 99657 46619'}
+                {settings.phoneDisplay || '+91 9043577343'} / {settings.secondaryPhoneDisplay || '+91 9965746619'}
               </span>.
             </p>
           </div>

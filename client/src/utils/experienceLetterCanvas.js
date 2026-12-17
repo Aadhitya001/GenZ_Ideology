@@ -80,7 +80,7 @@ export async function downloadExperienceLetterPNG(exp, settings) {
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
   ctx.fillText('Attur, Salem, Tamil Nadu', W - 96, 138);
   ctx.fillText(
-    `${settings?.phoneDisplay || '+91 90435 77343'} / ${settings?.secondaryPhoneDisplay || '+91 99657 46619'}`,
+    `${settings?.phoneDisplay || '+91 9043577343'} / ${settings?.secondaryPhoneDisplay || '+91 9965746619'}`,
     W - 96,
     168
   );
