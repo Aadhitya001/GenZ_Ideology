@@ -12,25 +12,57 @@ function getInitials(name) {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
+function isInternCard(card) {
+  return (
+    card?.cardType === 'Intern' ||
+    String(card?.employeeId || '').toUpperCase().startsWith('GZI-INT')
+  );
+}
+
+function SecurityBarcode({ code }) {
+  const seed = String(code || 'GZI-2026-101');
+  const bars = [];
+  for (let i = 0; i < 34; i += 1) {
+    const ch = seed.charCodeAt(i % seed.length);
+    const w = (ch + i) % 3 === 0 ? 3 : (ch + i) % 2 === 0 ? 2 : 1;
+    bars.push(w);
+  }
+  return (
+    <div className="flex items-center justify-center gap-[1.5px] h-5 px-2 select-none" aria-hidden="true">
+      {bars.map((w, idx) => (
+        <span
+          key={idx}
+          className="bg-[#07122b] h-full block rounded-[0.5px]"
+          style={{ width: `${w}px`, opacity: idx % 5 === 0 ? 0.95 : 0.72 }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function IdCardFront({ card }) {
   const isActive = card.status === 'Active';
+  const isIntern = isInternCard(card);
   const verifyUrl = getIdCardUrl(card.employeeId);
+
+  const headerBg = isIntern
+    ? 'bg-gradient-to-r from-[#0c4a6e] via-[#0e7490] to-[#0284c7]'
+    : 'bg-[#07122b]';
+  const accentText = isIntern ? 'text-[#0e7490]' : 'text-[#1e3a8a]';
+  const borderCol = isIntern ? 'border-[#0e7490]' : 'border-[#0a1d4e]';
+  const pillBg = isIntern
+    ? 'bg-[#0284c7] text-white border-[#0284c7]'
+    : 'bg-[#0f172a] text-cyanAurora border-[#1e3a8a]';
 
   return (
     <div
       data-doc-sheet="idcard-front"
-      className="relative shrink-0 w-full max-w-[368px] min-h-[550px] rounded-2xl bg-white text-slate-900 border-[2.5px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between select-none"
+      className={`relative shrink-0 w-[336px] sm:w-[348px] h-[552px] rounded-2xl bg-white text-slate-900 border-[2.5px] ${borderCol} shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between overflow-hidden select-none`}
     >
-      {/* Top Corporate Navy Accent Strip + Lanyard Punch Slot */}
-      <div className="bg-[#07122b] h-2.5 w-full rounded-t-[13px]" />
-
-      {/* Faint Centered Watermark */}
-      <img
-        src="/gz-seal-navy.png"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-48 h-48 object-contain opacity-[0.035]"
-      />
+      {/* Left vertical stripe for Intern badge differentiation (MNC style) */}
+      {isIntern && (
+        <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#06b6d4] via-[#0284c7] to-[#0c4a6e] z-20" />
+      )}
 
       {!isActive && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-30">
@@ -40,13 +72,12 @@ export function IdCardFront({ card }) {
         </div>
       )}
 
-      {/* Lanyard Slot + Minimal Accenture-Style Header */}
-      <div className="relative z-10 px-5 pt-2.5 pb-3 border-b border-slate-200 space-y-2.5">
-        <div className="w-14 h-2 rounded-full bg-slate-100 border border-slate-300 mx-auto" />
-
-        <div className="flex items-start justify-between gap-2">
+      {/* Corporate Header Band + Lanyard Punch Slot */}
+      <div className={`${headerBg} text-white px-5 pt-2.5 pb-3.5 relative z-10 border-b-[3px] border-cyanAurora`}>
+        <div className="w-14 h-2 rounded-full bg-white/25 border border-white/40 mx-auto mb-2.5" />
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 shrink-0 rounded-full bg-[#020519] border border-[#0a1d4e] overflow-hidden flex items-center justify-center">
+            <div className="w-10 h-10 shrink-0 rounded-full bg-[#020519] border border-cyanAurora/60 overflow-hidden flex items-center justify-center">
               <img
                 src="/logo-genz.jpg"
                 alt="GenZ Ideology"
@@ -54,83 +85,76 @@ export function IdCardFront({ card }) {
               />
             </div>
             <div className="min-w-0">
-              <div className="text-[14px] font-bold tracking-[0.08em] uppercase text-[#07122b] leading-snug break-words">
+              <div className="text-[14px] font-bold tracking-[0.1em] uppercase text-white leading-none">
                 GenZ Ideology
               </div>
-              <div className="text-[8.5px] uppercase tracking-[0.12em] text-[#0284c7] font-bold leading-snug">
-                &rsaquo; From Conversation to Creation
+              <div className="text-[8px] uppercase tracking-[0.14em] text-cyanAurora font-semibold mt-1 leading-none">
+                From Conversation to Creation
               </div>
             </div>
           </div>
 
-          <span
-            className={`shrink-0 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${
-              isActive
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                : 'bg-red-50 text-red-700 border-red-300'
-            }`}
+          <span className={`shrink-0 px-2.5 py-1 rounded-full text-[8.5px] font-bold uppercase tracking-[0.16em] border ${pillBg}`}>
+            {isIntern ? 'INTERN' : 'EMPLOYEE'}
+          </span>
+        </div>
+      </div>
+
+      {/* Centered Corporate Portrait & Identity */}
+      <div className="relative z-10 px-6 py-4 flex-1 flex flex-col items-center justify-between text-center">
+        <div className="flex flex-col items-center gap-3 w-full my-auto">
+          <div
+            className={`w-36 h-40 rounded-xl border-[2.5px] ${borderCol} overflow-hidden shadow-md bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0`}
           >
-            &#9679; {card.status}
-          </span>
+            {card.photoDataUrl ? (
+              <img src={card.photoDataUrl} alt={card.fullName} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-4xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
+            )}
+          </div>
+
+          <div className="space-y-1 w-full">
+            <h3 className="text-[20px] font-bold text-[#07122b] leading-tight break-words">
+              {card.fullName || (isIntern ? 'Intern Name' : 'Employee Name')}
+            </h3>
+            <div className={`text-[11px] uppercase tracking-[0.13em] ${accentText} font-bold leading-snug break-words`}>
+              {card.designation || (isIntern ? 'Engineering Intern' : 'Software Engineer')}
+            </div>
+            <div className="text-[11px] font-medium text-slate-500 leading-snug break-words">
+              {card.department || 'Engineering & Mentorship'}
+            </div>
+          </div>
+        </div>
+
+        {/* Crisp MNC ID Strip + Micro Barcode */}
+        <div className="w-full space-y-2.5 pt-2">
+          <div className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 flex items-center justify-between gap-2">
+            <span className="text-[9px] uppercase tracking-[0.15em] text-slate-500 font-bold shrink-0">
+              {isIntern ? 'Intern ID' : 'Employee ID'}
+            </span>
+            <span className={`text-[13px] font-bold ${accentText} tracking-wide`}>
+              {card.employeeId}
+            </span>
+          </div>
+
+          <SecurityBarcode code={card.employeeId} />
         </div>
       </div>
 
-      {/* Crisp Minimalist Body — Full Text Visibility (Zero Truncation) */}
-      <div className="relative z-10 px-5 py-4 flex-1 flex flex-col items-center justify-center text-center gap-3">
-        {/* Larger Clean Corporate Portrait Frame */}
-        <div className="w-40 h-44 rounded-2xl border-[2.5px] border-[#0a1d4e] overflow-hidden shadow-md bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0">
-          {card.photoDataUrl ? (
-            <img src={card.photoDataUrl} alt={card.fullName} className="w-full h-full object-cover" />
-          ) : (
-            <span className="text-4xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
-          )}
+      {/* Crisp Footer Signatory & Status */}
+      <div className={`relative z-10 px-5 py-2.5 ${headerBg} text-white flex items-center justify-between text-[9px]`}>
+        <div>
+          <div className="font-bold tracking-[0.12em] uppercase">Authorized Identity</div>
+          <div className="text-[8px] text-slate-300">MSME: {MSME_REG_NO}</div>
         </div>
-
-        {/* Name, Designation & Department — wraps naturally */}
-        <div className="space-y-1 w-full">
-          <h3 className="text-[21px] font-bold text-[#07122b] leading-snug break-words">
-            {card.fullName || 'Employee Name'}
-          </h3>
-          <div className="text-xs uppercase tracking-[0.12em] text-[#0284c7] font-bold leading-snug break-words">
-            {card.designation || 'Designation'}
-          </div>
-          <div className="text-[11px] font-semibold text-slate-600 leading-snug break-words pt-0.5">
-            {card.department || 'Engineering & Mentorship'}
-          </div>
-        </div>
-
-        {/* Clean Single Employee ID Row (No Role Type / Joined / Valid Thru clutter) */}
-        <div className="w-full border-y border-slate-200 py-2.5 flex items-baseline justify-between gap-3 text-left mt-1">
-          <span className="text-[9.5px] uppercase tracking-[0.16em] text-slate-500 font-bold shrink-0">
-            Employee ID
-          </span>
-          <span className="text-sm font-bold text-[#0284c7] text-right break-all">
-            {card.employeeId}
-          </span>
-        </div>
-      </div>
-
-      {/* Crisp Footer: Signature + MSME Reg + Scannable Verify QR */}
-      <div className="relative z-10 px-5 py-3 border-t border-slate-200 bg-slate-50/70 rounded-b-[13px] flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="w-32 border-b border-[#0284c7] pb-0.5 font-bold italic text-[15px] text-[#07122b]">
-            GenZ Ideology
-          </div>
-          <div className="text-[8px] uppercase tracking-[0.14em] text-[#0369a1] font-bold mt-1">
-            Authorized Signatory
-          </div>
-          <div className="text-[8px] font-bold text-[#07122b] leading-snug">
-            MSME: {MSME_REG_NO}
-          </div>
-        </div>
-
-        <div className="flex flex-col items-center shrink-0">
-          <div className="p-1 bg-white border border-[#0a1d4e] rounded-md">
-            <QrCodeBox value={verifyUrl} size={50} />
-          </div>
-          <span className="text-[7px] uppercase tracking-[0.12em] font-bold text-[#0369a1] mt-1">
-            Scan Verify
-          </span>
+        <div
+          className={`px-2 py-0.5 rounded-full text-[8.5px] font-bold uppercase tracking-wider border ${
+            isActive
+              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-400/50'
+              : 'bg-red-950/80 text-red-300 border-red-400/50'
+          }`}
+        >
+          &#9679; {card.status}
         </div>
       </div>
     </div>
@@ -138,79 +162,92 @@ export function IdCardFront({ card }) {
 }
 
 export function IdCardBack({ card, settings }) {
+  const isIntern = isInternCard(card);
+  const verifyUrl = getIdCardUrl(card.employeeId);
+
+  const headerBg = isIntern
+    ? 'bg-gradient-to-r from-[#0c4a6e] via-[#0e7490] to-[#0284c7]'
+    : 'bg-[#07122b]';
+  const borderCol = isIntern ? 'border-[#0e7490]' : 'border-[#0a1d4e]';
+
   return (
     <div
       data-doc-sheet="idcard-back"
-      className="relative shrink-0 w-full max-w-[368px] min-h-[550px] rounded-2xl bg-white text-slate-900 border-[2.5px] border-[#0a1d4e] shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between select-none"
+      className={`relative shrink-0 w-[336px] sm:w-[348px] h-[552px] rounded-2xl bg-white text-slate-900 border-[2.5px] ${borderCol} shadow-[0_24px_60px_rgba(0,0,0,0.55)] flex flex-col justify-between overflow-hidden select-none`}
     >
-      {/* Top Bar + Lanyard Punch Slot */}
-      <div className="bg-[#07122b] h-2.5 w-full rounded-t-[13px]" />
+      {isIntern && (
+        <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#06b6d4] via-[#0284c7] to-[#0c4a6e] z-20" />
+      )}
 
-      <div className="px-5 pt-2.5 pb-2 space-y-2.5">
-        <div className="w-14 h-2 rounded-full bg-slate-100 border border-slate-300 mx-auto" />
-        <div className="bg-[#07122b] rounded-xl px-4 py-2.5 text-center border-b-2 border-[#0284c7]">
-          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-white">
-            Official Staff Credential
-          </div>
-          <div className="text-[9.5px] text-cyanAurora font-semibold tracking-wider mt-0.5">
-            {card.employeeId}
-          </div>
+      {/* Matching Top Accent Bar + Lanyard Slot */}
+      <div className={`${headerBg} text-white px-5 pt-2.5 pb-3 text-center border-b-[3px] border-cyanAurora`}>
+        <div className="w-14 h-2 rounded-full bg-white/25 border border-white/40 mx-auto mb-2" />
+        <div className="text-[11px] font-bold uppercase tracking-[0.18em]">
+          {isIntern ? 'Official Intern Credential' : 'Official Employee Credential'}
         </div>
+        <div className="text-[9.5px] text-cyanAurora font-semibold tracking-wider mt-0.5">{card.employeeId}</div>
       </div>
 
-      {/* Contact & Emergency Details — Zero Truncation */}
-      <div className="px-5 py-2 flex-1 flex flex-col justify-between gap-3">
+      {/* Centered Scannable QR + Compact Verification Details */}
+      <div className="px-5 py-3 flex-1 flex flex-col justify-between gap-2.5">
+        {/* Scannable Verification QR */}
+        <div className="flex flex-col items-center pt-1">
+          <div className={`p-1.5 bg-white rounded-xl border-2 ${borderCol} shadow-sm`}>
+            <QrCodeBox value={verifyUrl} size={92} />
+          </div>
+          <span className="text-[8px] uppercase tracking-[0.15em] font-bold text-slate-500 mt-1.5">
+            Scan to Verify Active Card
+          </span>
+        </div>
+
+        {/* Clean 3-Row Info Box */}
         <div className="rounded-xl bg-slate-50 border border-slate-200 divide-y divide-slate-200 text-left">
-          {[
-            { label: 'Full Name', value: card.fullName },
-            { label: 'Designation', value: card.designation },
-            { label: 'Official Email', value: card.email || 'staff@genzideology.com', breakAll: true },
-            {
-              label: 'Contact Phone',
-              value:
-                card.phone ||
-                `${settings?.phoneDisplay || '+91 9043577343'} / ${settings?.secondaryPhoneDisplay || '+91 9965746619'}`
-            },
-            { label: 'Blood Group', value: card.bloodGroup || 'On File' }
-          ].map((row) => (
-            <div key={row.label} className="px-3.5 py-2">
-              <div className="text-[8px] uppercase tracking-[0.14em] text-slate-500 font-bold">{row.label}</div>
-              <div
-                className={`text-[11.5px] font-bold text-[#07122b] leading-snug mt-0.5 ${
-                  row.breakAll ? 'break-all' : 'break-words'
-                }`}
-              >
-                {row.value || '—'}
+          <div className="px-3 py-1.5">
+            <div className="text-[7.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Official Email</div>
+            <div className="text-[11px] font-bold text-[#07122b] truncate">
+              {card.email || (isIntern ? 'intern@genzideology.com' : 'staff@genzideology.com')}
+            </div>
+          </div>
+          <div className="px-3 py-1.5 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[7.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Holder Phone</div>
+              <div className="text-[11px] font-bold text-[#07122b]">
+                {card.phone || settings?.phoneDisplay || '+91 9043577343'}
               </div>
             </div>
-          ))}
-        </div>
-
-        {/* Official Seal + MSME Emblem */}
-        <div className="flex items-center justify-center gap-6 py-1">
-          <OfficialGzSeal theme="light" sizeClass="w-20 h-20" />
-          <MsmeLogoBadge theme="light" heightClass="h-14" />
-        </div>
-
-        {/* Property & Verification Clause */}
-        <div className="text-center border-t border-slate-200 pt-2">
-          <div className="text-[8.5px] uppercase tracking-[0.14em] font-bold text-[#07122b]">
-            Verification &amp; Ownership
+            <div className="text-right">
+              <div className="text-[7.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Blood Group</div>
+              <div className="text-[11px] font-bold text-[#07122b]">{card.bloodGroup || 'On File'}</div>
+            </div>
           </div>
-          <p className="text-[9.5px] text-slate-600 leading-relaxed mt-1">
-            Property of GenZ Ideology. Scan the QR code on the front side at any time to confirm active staff authorization.
-          </p>
         </div>
+
+        {/* Authorized Signatory + Official Seal + MSME Emblem */}
+        <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
+          <div className="text-left">
+            <div className="text-[13px] font-bold italic text-[#07122b] border-b border-[#0284c7] inline-block pr-2">
+              GenZ Ideology
+            </div>
+            <div className="text-[7.5px] uppercase tracking-[0.12em] font-bold text-[#0369a1] mt-0.5">
+              Authorized Signatory
+            </div>
+          </div>
+          <OfficialGzSeal theme="light" sizeClass="w-14 h-14" />
+          <MsmeLogoBadge theme="light" heightClass="h-9" />
+        </div>
+
+        <p className="text-[8.5px] text-slate-500 text-center leading-snug">
+          This card remains the property of GenZ Ideology. If found, please return to our corporate desk below.
+        </p>
       </div>
 
-      {/* Bottom Studio Contact Band */}
-      <div className="bg-[#07122b] text-center px-3 py-2.5 border-t-2 border-[#0284c7] rounded-b-[13px]">
-        <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-white">
+      {/* Matching Bottom Return Strip */}
+      <div className={`${headerBg} text-center px-3 py-2.5 text-white border-t-2 border-cyanAurora`}>
+        <div className="text-[8.5px] font-bold uppercase tracking-[0.14em]">
           GenZ Ideology &bull; Attur, Salem, Tamil Nadu
         </div>
-        <div className="text-[8.5px] text-slate-300 mt-0.5 break-all">
-          {settings?.phoneDisplay || '+91 9043577343'} / {settings?.secondaryPhoneDisplay || '+91 9965746619'} &bull;{' '}
-          {settings?.email || 'genzideology786@gmail.com'}
+        <div className="text-[8px] text-slate-200 mt-0.5">
+          {settings?.phoneDisplay || '+91 9043577343'} / {settings?.secondaryPhoneDisplay || '+91 9965746619'}
         </div>
       </div>
     </div>
@@ -221,6 +258,7 @@ export default function IdCardModal({ idCard, settings, onClose, onToast }) {
   const [viewMode, setViewMode] = useState('both'); // 'both' | 'front' | 'back'
 
   if (!idCard) return null;
+  const isIntern = isInternCard(idCard);
 
   const handleDownloadFront = async () => {
     onToast('Rendering High-Res Front ID Card PNG...');
@@ -238,7 +276,7 @@ export default function IdCardModal({ idCard, settings, onClose, onToast }) {
     const url = getIdCardUrl(idCard.employeeId);
     try {
       await navigator.clipboard.writeText(url);
-      onToast('Employee ID verify URL copied!');
+      onToast('ID verification URL copied!');
     } catch {
       onToast(url);
     }
@@ -255,7 +293,8 @@ export default function IdCardModal({ idCard, settings, onClose, onToast }) {
         <div className="holo-card-static w-full max-w-4xl max-h-[95vh] rounded-3xl border border-cyanAurora/50 flex flex-col overflow-hidden">
           <div className="px-5 py-3.5 border-b border-white/10 bg-abyss flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="text-sm sm:text-base font-bold silver-foil-text">
-              Official Staff ID Card &mdash; <span className="text-cyanAurora">{idCard.employeeId}</span>
+              {isIntern ? 'Official Intern ID Card' : 'Official Employee ID Card'} &mdash;{' '}
+              <span className="text-cyanAurora">{idCard.employeeId}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={handleDownloadBoth} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora">
@@ -307,7 +346,6 @@ export default function IdCardModal({ idCard, settings, onClose, onToast }) {
         </div>
       </div>
 
-      {/* Print Sheet */}
       <div id="print-idcard-root">
         <div className="flex flex-wrap items-center justify-center gap-8 p-6">
           <IdCardFront card={idCard} />

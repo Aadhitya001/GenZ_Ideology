@@ -201,22 +201,24 @@ router.delete('/offer-letters/:id', async (req, res) => {
   }
 });
 
-// ---------- EMPLOYEE VIRTUAL ID CARDS ----------
+// ---------- EMPLOYEE & INTERN VIRTUAL ID CARDS ----------
 router.get('/id-cards', async (req, res) => {
   try {
-    const [idCards, nextEmployeeId] = await Promise.all([
+    const [idCards, nextEmployeeId, nextInternId] = await Promise.all([
       dataStore.listIdCards(),
-      dataStore.computeNextEmployeeId()
+      dataStore.computeNextEmployeeId('Employee'),
+      dataStore.computeNextEmployeeId('Intern')
     ]);
-    return res.json({ idCards, nextEmployeeId });
+    return res.json({ idCards, nextEmployeeId, nextInternId });
   } catch (err) {
-    return res.status(500).json({ message: 'Failed to load employee ID cards.' });
+    return res.status(500).json({ message: 'Failed to load ID cards.' });
   }
 });
 
 router.post('/id-cards', async (req, res) => {
   try {
     const {
+      cardType,
       fullName,
       designation,
       department,
@@ -236,10 +238,17 @@ router.post('/id-cards', async (req, res) => {
       });
     }
 
+    const cleanCardType = cardType === 'Intern' ? 'Intern' : 'Employee';
     const allowedEmpTypes = ['Full-Time', 'Part-Time', 'Internship / Trainee', 'Consultant'];
-    const cleanType = allowedEmpTypes.includes(employmentType) ? employmentType : 'Full-Time';
+    const cleanType =
+      cleanCardType === 'Intern'
+        ? 'Internship / Trainee'
+        : allowedEmpTypes.includes(employmentType)
+        ? employmentType
+        : 'Full-Time';
 
     const card = await dataStore.createIdCard({
+      cardType: cleanCardType,
       fullName: String(fullName).trim(),
       designation: String(designation).trim(),
       department: String(department || 'Engineering & Mentorship').trim(),
@@ -258,8 +267,11 @@ router.post('/id-cards', async (req, res) => {
       emailStatus = await sendEmployeeIdCardEmail(card, settings);
     }
 
-    const nextEmployeeId = await dataStore.computeNextEmployeeId();
-    return res.status(201).json({ idCard: card, nextEmployeeId, emailStatus });
+    const [nextEmployeeId, nextInternId] = await Promise.all([
+      dataStore.computeNextEmployeeId('Employee'),
+      dataStore.computeNextEmployeeId('Intern')
+    ]);
+    return res.status(201).json({ idCard: card, nextEmployeeId, nextInternId, emailStatus });
   } catch (err) {
     console.error('Create ID card error:', err);
     return res.status(500).json({ message: 'Failed to generate virtual ID card.' });
@@ -280,8 +292,11 @@ router.delete('/id-cards/:id', async (req, res) => {
   try {
     const deleted = await dataStore.deleteIdCard(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Employee ID card not found.' });
-    const nextEmployeeId = await dataStore.computeNextEmployeeId();
-    return res.json({ message: 'Employee ID card deleted.', nextEmployeeId });
+    const [nextEmployeeId, nextInternId] = await Promise.all([
+      dataStore.computeNextEmployeeId('Employee'),
+      dataStore.computeNextEmployeeId('Intern')
+    ]);
+    return res.json({ message: 'ID card deleted.', nextEmployeeId, nextInternId });
   } catch (err) {
     return res.status(500).json({ message: 'Failed to delete employee ID card.' });
   }

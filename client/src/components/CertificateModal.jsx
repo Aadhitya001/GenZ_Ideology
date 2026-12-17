@@ -33,12 +33,12 @@ function CertificateSheet({ certificate }) {
         src="/gz-seal-navy.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] object-contain opacity-[0.04]"
+        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[310px] h-[310px] object-contain opacity-[0.025]"
       />
 
-      {/* Crisp Executive Navy Blue Double Frame */}
-      <div className="relative border-2 border-[#0f296b] p-1.5 sm:p-2 bg-white/80 flex-1 flex flex-col">
-        <div className="relative border border-[#1e3a8a]/40 px-6 sm:px-9 py-5 sm:py-6 flex-1 flex flex-col justify-between">
+      {/* Crisp Executive Navy Blue Frame */}
+      <div className="relative border-[1.5px] border-[#0f296b] p-2 sm:p-2.5 bg-white/85 flex-1 flex flex-col">
+        <div className="relative border border-[#cbd5e1] px-7 sm:px-12 py-6 sm:py-7 flex-1 flex flex-col justify-between">
           <FourPointStar className="w-4 h-4 absolute -top-2 -left-2" />
           <FourPointStar className="w-4 h-4 absolute -top-2 -right-2" />
           <FourPointStar className="w-4 h-4 absolute -bottom-2 -left-2" />

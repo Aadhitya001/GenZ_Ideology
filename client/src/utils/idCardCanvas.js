@@ -15,6 +15,13 @@ function getInitials(name) {
   return `${parts[0][0] || ''}${parts[parts.length - 1][0] || ''}`.toUpperCase();
 }
 
+function isInternCard(card) {
+  return (
+    card?.cardType === 'Intern' ||
+    String(card?.employeeId || '').toUpperCase().startsWith('GZI-INT')
+  );
+}
+
 function roundRectPath(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -29,268 +36,246 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function wrapTextSmart(ctx, text, x, y, maxWidth, lineHeight) {
-  const words = String(text || '—').trim().split(/\s+/);
-  let line = '';
-  let curY = y;
-  for (let i = 0; i < words.length; i += 1) {
-    const word = words[i];
-    // Handle single extra-long token (like email addresses) cleanly
-    if (ctx.measureText(word).width > maxWidth) {
-      if (line.trim()) {
-        ctx.fillText(line.trim(), x, curY);
-        curY += lineHeight;
-        line = '';
-      }
-      let chunk = '';
-      for (const ch of word) {
-        if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
-          ctx.fillText(chunk, x, curY);
-          curY += lineHeight;
-          chunk = ch;
-        } else {
-          chunk += ch;
-        }
-      }
-      line = `${chunk} `;
-      continue;
-    }
-
-    const testLine = `${line}${word} `;
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      ctx.fillText(line.trim(), x, curY);
-      curY += lineHeight;
-      line = `${word} `;
-    } else {
-      line = testLine;
-    }
+function drawHeaderBand(ctx, CW, H, isIntern) {
+  if (isIntern) {
+    const grad = ctx.createLinearGradient(0, 0, CW, 0);
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(0.55, '#0e7490');
+    grad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = '#07122b';
   }
-  if (line.trim()) ctx.fillText(line.trim(), x, curY);
-  return curY;
+  ctx.fillRect(0, 0, CW, H);
+  ctx.fillStyle = '#38e8ff';
+  ctx.fillRect(0, H, CW, 6);
+}
+
+function drawBarcodeStrip(ctx, cx, y, code) {
+  const seed = String(code || 'GZI-2026-101');
+  const bars = [];
+  let totalW = 0;
+  for (let i = 0; i < 42; i += 1) {
+    const ch = seed.charCodeAt(i % seed.length);
+    const w = (ch + i) % 3 === 0 ? 7 : (ch + i) % 2 === 0 ? 5 : 2.5;
+    bars.push(w);
+    totalW += w + 4;
+  }
+  let x = cx - totalW / 2;
+  bars.forEach((w, idx) => {
+    ctx.fillStyle = idx % 5 === 0 ? '#07122b' : 'rgba(7,18,43,0.72)';
+    ctx.fillRect(x, y, w, 46);
+    x += w + 4;
+  });
 }
 
 function drawFrontCard(ctx, ox, oy, card, assets) {
   const CW = 820;
   const CH = 1320;
   const isActive = card.status === 'Active';
+  const isIntern = isInternCard(card);
+  const strokeCol = isIntern ? '#0e7490' : '#0a1d4e';
+  const accentCol = isIntern ? '#0e7490' : '#1e3a8a';
 
   ctx.save();
   ctx.translate(ox, oy);
 
-  // Outer Crisp White Corporate Card
-  roundRectPath(ctx, 0, 0, CW, CH, 34);
+  // Outer Card Container
+  roundRectPath(ctx, 0, 0, CW, CH, 36);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.lineWidth = 6;
-  ctx.strokeStyle = '#0a1d4e';
+  ctx.strokeStyle = strokeCol;
   ctx.stroke();
 
   ctx.save();
-  roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 31);
+  roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 33);
   ctx.clip();
 
-  // Top Minimal Corporate Navy Accent Strip
-  ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, 0, CW, 24);
+  // Corporate Top Header Block
+  drawHeaderBand(ctx, CW, 178, isIntern);
 
-  // Subtle Lanyard Punch Slot
-  roundRectPath(ctx, CW / 2 - 64, 46, 128, 18, 9);
-  ctx.fillStyle = '#f1f5f9';
-  ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.stroke();
-
-  // Faint Seal Watermark in Body
-  if (assets.sealNavyImg) {
-    ctx.save();
-    ctx.globalAlpha = 0.035;
-    ctx.drawImage(assets.sealNavyImg, CW / 2 - 210, CH / 2 - 120, 420, 420);
-    ctx.restore();
+  // Intern vertical edge stripe
+  if (isIntern) {
+    const vg = ctx.createLinearGradient(0, 0, 0, CH);
+    vg.addColorStop(0, '#06b6d4');
+    vg.addColorStop(0.5, '#0284c7');
+    vg.addColorStop(1, '#0c4a6e');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, 14, CH);
   }
 
-  // Exact Uploaded GZ Logo + Brand Name + Status Badge
-  const logoCx = 94;
-  const logoCy = 130;
-  const logoR = 40;
+  // Lanyard Slot
+  roundRectPath(ctx, CW / 2 - 64, 24, 128, 16, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+
+  // Brand Circle Logo
   if (assets.logoImg) {
     ctx.save();
     ctx.beginPath();
-    ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
+    ctx.arc(100, 114, 42, 0, Math.PI * 2);
     ctx.clip();
     ctx.fillStyle = '#020519';
-    ctx.fillRect(logoCx - logoR, logoCy - logoR, logoR * 2, logoR * 2);
-    const drawD = logoR * 2.48;
-    ctx.drawImage(assets.logoImg, logoCx - drawD / 2, logoCy - drawD / 2 + 5, drawD, drawD);
+    ctx.fillRect(58, 72, 84, 84);
+    ctx.drawImage(assets.logoImg, 47, 65, 106, 106);
     ctx.restore();
     ctx.beginPath();
-    ctx.arc(logoCx, logoCy, logoR, 0, Math.PI * 2);
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#0a1d4e';
+    ctx.arc(100, 114, 42, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(56,232,255,0.65)';
     ctx.stroke();
   }
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#07122b';
+  ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 31px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY', 150, 126);
-  ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('> FROM CONVERSATION TO CREATION', 150, 152);
+  ctx.fillText('GENZ IDEOLOGY', 162, 110);
 
-  // Active / Inactive Pill
-  roundRectPath(ctx, CW - 178, 108, 128, 42, 21);
-  ctx.fillStyle = isActive ? '#ecfdf5' : '#fef2f2';
+  ctx.fillStyle = '#38e8ff';
+  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('FROM CONVERSATION TO CREATION', 162, 140);
+
+  // Employee / Intern Role Pill
+  roundRectPath(ctx, CW - 208, 90, 162, 46, 23);
+  ctx.fillStyle = isIntern ? '#0284c7' : '#0f172a';
   ctx.fill();
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = isActive ? '#6ee7b7' : '#fca5a5';
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = isIntern ? '#e0f2fe' : '#38e8ff';
   ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = isActive ? '#047857' : '#b91c1c';
-  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`● ${card.status.toUpperCase()}`, CW - 114, 135);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(isIntern ? 'INTERN' : 'EMPLOYEE', CW - 127, 119);
 
-  // Header Divider Rule
-  ctx.strokeStyle = '#e2e8f0';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(48, 192);
-  ctx.lineTo(CW - 48, 192);
-  ctx.stroke();
-
-  // Larger Corporate Portrait Box
-  const photoW = 340;
-  const photoH = 365;
+  // Crisp Centered Portrait Frame
+  const photoW = 320;
+  const photoH = 360;
   const photoX = (CW - photoW) / 2;
-  const photoY = 224;
+  const photoY = 236;
 
-  ctx.save();
   roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
-  ctx.clip();
+  const bg = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
+  bg.addColorStop(0, '#07122b');
+  bg.addColorStop(1, '#1e3a8a');
+  ctx.fillStyle = bg;
+  ctx.fill();
+
   if (assets.photoImg) {
-    ctx.drawImage(assets.photoImg, photoX, photoY, photoW, photoH);
+    ctx.save();
+    roundRectPath(ctx, photoX + 4, photoY + 4, photoW - 8, photoH - 8, 24);
+    ctx.clip();
+    ctx.drawImage(assets.photoImg, photoX + 4, photoY + 4, photoW - 8, photoH - 8);
+    ctx.restore();
   } else {
-    const grad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
-    grad.addColorStop(0, '#07122b');
-    grad.addColorStop(1, '#1e3a8a');
-    ctx.fillStyle = grad;
-    ctx.fillRect(photoX, photoY, photoW, photoH);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 118px "Times New Roman", Times, Georgia, serif';
+    ctx.font = 'bold 96px "Times New Roman", Times, Georgia, serif';
     ctx.fillText(getInitials(card.fullName), CW / 2, photoY + photoH / 2 + 4);
+    ctx.textBaseline = 'alphabetic';
   }
-  ctx.restore();
 
   roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
   ctx.lineWidth = 5;
-  ctx.strokeStyle = '#0a1d4e';
+  ctx.strokeStyle = strokeCol;
   ctx.stroke();
 
-  // Dynamic Wrapped Name, Designation, Department (Zero Truncation!)
-  ctx.textBaseline = 'alphabetic';
+  // Name, Designation & Department
   ctx.textAlign = 'center';
-
   ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 44px "Times New Roman", Times, Georgia, serif';
-  let curY = wrapTextSmart(ctx, card.fullName || 'Employee Name', CW / 2, 654, CW - 108, 50);
+  ctx.font = 'bold 46px "Times New Roman", Times, Georgia, serif';
+  let y = wrapCanvasText(
+    ctx,
+    card.fullName || (isIntern ? 'Intern Name' : 'Employee Name'),
+    CW / 2,
+    photoY + photoH + 74,
+    CW - 120,
+    54
+  );
 
-  ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 24px "Times New Roman", Times, Georgia, serif';
-  curY = wrapTextSmart(ctx, String(card.designation || 'Designation').toUpperCase(), CW / 2, curY + 42, CW - 108, 30);
+  ctx.fillStyle = accentCol;
+  ctx.font = 'bold 25px "Times New Roman", Times, Georgia, serif';
+  y = wrapCanvasText(
+    ctx,
+    String(card.designation || (isIntern ? 'ENGINEERING INTERN' : 'SOFTWARE ENGINEER')).toUpperCase(),
+    CW / 2,
+    y + 46,
+    CW - 120,
+    32
+  );
 
-  ctx.fillStyle = '#475569';
-  ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-  curY = wrapTextSmart(ctx, card.department || 'Engineering & Mentorship', CW / 2, curY + 34, CW - 120, 28);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '24px "Times New Roman", Times, Georgia, serif';
+  wrapCanvasText(ctx, card.department || 'Engineering & Mentorship', CW / 2, y + 40, CW - 120, 30);
 
-  // Clean Single Employee ID Row (No Role Type / Joined / Valid Thru clutter)
-  const tableStartY = Math.max(curY + 38, 860);
-  const leftX = 56;
-  const rightX = CW - 56;
-
+  // Employee / Intern ID Pill Row + Security Barcode
+  const idBoxY = 995;
+  roundRectPath(ctx, 74, idBoxY, CW - 148, 84, 20);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fill();
+  ctx.lineWidth = 1.8;
   ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(leftX, tableStartY);
-  ctx.lineTo(rightX, tableStartY);
-  ctx.moveTo(leftX, tableStartY + 74);
-  ctx.lineTo(rightX, tableStartY + 74);
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#64748b';
   ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('EMPLOYEE ID', leftX, tableStartY + 46);
+  ctx.fillText(isIntern ? 'INTERN ID' : 'EMPLOYEE ID', 112, idBoxY + 49);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 28px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.employeeId || ''), rightX, tableStartY + 48);
+  ctx.fillStyle = accentCol;
+  ctx.font = 'bold 29px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.employeeId || ''), CW - 112, idBoxY + 51);
 
-  // Footer Band
-  const footerLineY = CH - 246;
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, footerLineY, CW, CH - footerLineY);
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, footerLineY);
-  ctx.lineTo(CW, footerLineY);
-  ctx.stroke();
+  drawBarcodeStrip(ctx, CW / 2, 1110, card.employeeId);
 
-  // Footer Left: Authorized Signatory + MSME Reg
+  // Matching Bottom Bar
+  const footH = 104;
+  if (isIntern) {
+    const grad = ctx.createLinearGradient(0, 0, CW, 0);
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = '#07122b';
+  }
+  ctx.fillRect(0, CH - footH, CW, footH);
+  ctx.fillStyle = '#38e8ff';
+  ctx.fillRect(0, CH - footH - 4, CW, 4);
+
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#07122b';
-  ctx.font = 'italic bold 36px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GenZ Ideology', 56, CH - 146);
-
-  ctx.strokeStyle = '#0284c7';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(56, CH - 130);
-  ctx.lineTo(316, CH - 130);
-  ctx.stroke();
-
-  ctx.fillStyle = '#0369a1';
-  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('AUTHORIZED SIGNATORY', 56, CH - 100);
-
-  ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`MSME Reg: ${MSME_REG_NO}`, 56, CH - 70);
-
-  // Footer Right: Scan Verify QR Code
-  const qrSize = 152;
-  const qrX = CW - 56 - qrSize;
-  const qrY = CH - 216;
-  roundRectPath(ctx, qrX - 8, qrY - 8, qrSize + 16, qrSize + 16, 12);
   ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#0a1d4e';
-  ctx.stroke();
-  if (assets.qrImg) ctx.drawImage(assets.qrImg, qrX, qrY, qrSize, qrSize);
+  ctx.font = 'bold 20px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('AUTHORIZED IDENTITY', 58, CH - 56);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`MSME: ${MSME_REG_NO}`, 58, CH - 28);
 
+  roundRectPath(ctx, CW - 208, CH - 74, 154, 42, 21);
+  ctx.fillStyle = isActive ? '#064e3b' : '#7f1d1d';
+  ctx.fill();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#0369a1';
-  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('SCAN TO VERIFY', qrX + qrSize / 2, qrY + qrSize + 28);
+  ctx.fillStyle = isActive ? '#6ee7b7' : '#fca5a5';
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(`● ${String(card.status || 'Active').toUpperCase()}`, CW - 131, CH - 47);
 
   if (!isActive) {
     ctx.save();
     ctx.translate(CW / 2, CH / 2);
-    ctx.rotate(-0.24);
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillRect(-210, -50, 420, 100);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.fillRect(-190, -48, 380, 96);
     ctx.strokeStyle = '#dc2626';
-    ctx.lineWidth = 7;
-    ctx.strokeRect(-210, -50, 420, 100);
-    ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 58px "Times New Roman", Times, Georgia, serif';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(-190, -48, 380, 96);
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('INACTIVE', 0, 0);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 48px "Times New Roman", Times, Georgia, serif';
+    ctx.fillText('INACTIVE', 0, 16);
     ctx.restore();
   }
 
@@ -301,155 +286,176 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
 function drawBackCard(ctx, ox, oy, card, settings, assets) {
   const CW = 820;
   const CH = 1320;
+  const isIntern = isInternCard(card);
+  const strokeCol = isIntern ? '#0e7490' : '#0a1d4e';
 
   ctx.save();
   ctx.translate(ox, oy);
 
-  roundRectPath(ctx, 0, 0, CW, CH, 34);
+  roundRectPath(ctx, 0, 0, CW, CH, 36);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.lineWidth = 6;
-  ctx.strokeStyle = '#0a1d4e';
+  ctx.strokeStyle = strokeCol;
   ctx.stroke();
 
   ctx.save();
-  roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 31);
+  roundRectPath(ctx, 3, 3, CW - 6, CH - 6, 33);
   ctx.clip();
 
-  // Top Accent & Lanyard Punch Slot
-  ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, 0, CW, 24);
-  roundRectPath(ctx, CW / 2 - 64, 46, 128, 18, 9);
-  ctx.fillStyle = '#f1f5f9';
+  // Matching Top Header Bar + Lanyard Slot
+  drawHeaderBand(ctx, CW, 178, isIntern);
+  if (isIntern) {
+    const vg = ctx.createLinearGradient(0, 0, 0, CH);
+    vg.addColorStop(0, '#06b6d4');
+    vg.addColorStop(0.5, '#0284c7');
+    vg.addColorStop(1, '#0c4a6e');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, 14, CH);
+  }
+
+  roundRectPath(ctx, CW / 2 - 64, 24, 128, 16, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
   ctx.fill();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
   ctx.stroke();
-
-  // Executive Credential Header Band
-  roundRectPath(ctx, 48, 86, CW - 96, 96, 20);
-  ctx.fillStyle = '#07122b';
-  ctx.fill();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFICIAL STAFF CREDENTIAL', CW / 2, 130);
+  ctx.font = 'bold 26px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(isIntern ? 'OFFICIAL INTERN CREDENTIAL' : 'OFFICIAL EMPLOYEE CREDENTIAL', CW / 2, 108);
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.employeeId || ''), CW / 2, 160);
-
-  // Dynamic Wrapped Info Card (Zero Truncation!)
-  const boxX = 48;
-  const boxY = 216;
-  const boxW = CW - 96;
-  const infoRows = [
-    ['FULL NAME', card.fullName || '—'],
-    ['DESIGNATION', card.designation || '—'],
-    ['OFFICIAL EMAIL', card.email || 'staff@genzideology.com'],
-    [
-      'CONTACT PHONE',
-      card.phone ||
-        `${settings?.phoneDisplay || '+91 9043577343'} / ${settings?.secondaryPhoneDisplay || '+91 9965746619'}`
-    ],
-    ['BLOOD GROUP', card.bloodGroup || 'On File']
-  ];
-
-  // Calculate height dynamically first
   ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-  let curY = boxY + 28;
-  const preparedRows = infoRows.map(([label, value]) => {
-    const startY = curY;
-    const endY = wrapTextSmart(
-      { measureText: (s) => ctx.measureText(s), fillText: () => {} },
-      value,
-      boxX + 26,
-      startY + 42,
-      boxW - 52,
-      26
-    );
-    const blockH = endY - startY + 26;
-    curY += blockH;
-    return { label, value, startY, blockH };
-  });
+  ctx.fillText(String(card.employeeId || ''), CW / 2, 146);
 
-  const totalBoxH = curY - boxY + 6;
-  roundRectPath(ctx, boxX, boxY, boxW, totalBoxH, 20);
+  // Scannable Centered QR Code
+  const qrSize = 240;
+  const qrX = (CW - qrSize) / 2;
+  const qrY = 236;
+  roundRectPath(ctx, qrX - 18, qrY - 18, qrSize + 36, qrSize + 36, 24);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = strokeCol;
+  ctx.stroke();
+  if (assets.qrImg) ctx.drawImage(assets.qrImg, qrX, qrY, qrSize, qrSize);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('SCAN QR TO VERIFY ACTIVE AUTHORIZATION', CW / 2, qrY + qrSize + 52);
+
+  // Compact Details Card
+  const boxX = 68;
+  const boxY = 580;
+  const boxW = CW - 136;
+  const boxH = 220;
+  roundRectPath(ctx, boxX, boxY, boxW, boxH, 22);
   ctx.fillStyle = '#f8fafc';
   ctx.fill();
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = '#cbd5e1';
   ctx.stroke();
 
-  preparedRows.forEach((row, idx) => {
-    if (idx > 0) {
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(boxX + 22, row.startY - 8);
-      ctx.lineTo(boxX + boxW - 22, row.startY - 8);
-      ctx.stroke();
-    }
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 13px "Times New Roman", Times, Georgia, serif';
-    ctx.fillText(row.label, boxX + 26, row.startY + 12);
-
-    ctx.fillStyle = '#07122b';
-    ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
-    wrapTextSmart(ctx, row.value, boxX + 26, row.startY + 42, boxW - 52, 26);
-  });
-
-  // Official Circular Seal + MSME Emblem
-  const sealsY = Math.max(boxY + totalBoxH + 110, 860);
-  drawOfficialSealImage(ctx, assets.sealNavyImg, CW / 2 - 126, sealsY, 96, 'light');
-  if (assets.msmeLogoImg) {
-    const mh = 148;
-    const mw = Math.round(mh * (1024 / 810));
-    ctx.drawImage(assets.msmeLogoImg, CW / 2 + 24, sealsY - mh / 2, mw, mh);
-  }
-
-  // Disclaimer Block
-  const discY = Math.max(sealsY + 126, 1012);
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#e2e8f0';
   ctx.beginPath();
-  ctx.moveTo(48, discY);
-  ctx.lineTo(CW - 48, discY);
+  ctx.moveTo(boxX + 24, boxY + 110);
+  ctx.lineTo(boxX + boxW - 24, boxY + 110);
   ctx.stroke();
 
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('OFFICIAL EMAIL', boxX + 28, boxY + 38);
   ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 16px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('VERIFICATION & OWNERSHIP', CW / 2, discY + 34);
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(
+    String(card.email || (isIntern ? 'intern@genzideology.com' : 'staff@genzideology.com')).slice(0, 40),
+    boxX + 28,
+    boxY + 76
+  );
 
-  ctx.fillStyle = '#475569';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('HOLDER PHONE', boxX + 28, boxY + 148);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(card.phone || settings?.phoneDisplay || '+91 9043577343', boxX + 28, boxY + 186);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#64748b';
+  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('BLOOD GROUP', boxX + boxW - 28, boxY + 148);
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(card.bloodGroup || 'On File', boxX + boxW - 28, boxY + 186);
+
+  // Authorized Signatory + Seal + MSME Emblem Row
+  const sigY = 890;
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(68, sigY - 26);
+  ctx.lineTo(CW - 68, sigY - 26);
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#07122b';
+  ctx.font = 'italic bold 30px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GenZ Ideology', 68, sigY + 40);
+  ctx.strokeStyle = '#0284c7';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(68, sigY + 52);
+  ctx.lineTo(290, sigY + 52);
+  ctx.stroke();
+  ctx.fillStyle = '#0369a1';
+  ctx.font = 'bold 14px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('AUTHORIZED SIGNATORY', 68, sigY + 76);
+
+  drawOfficialSealImage(ctx, assets.sealNavyImg, CW / 2 + 10, sigY + 42, 74, 'light');
+  if (assets.msmeLogoImg) {
+    const mh = 112;
+    const mw = Math.round(mh * (1024 / 810));
+    ctx.drawImage(assets.msmeLogoImg, CW - 68 - mw, sigY - 12, mw, mh);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#64748b';
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
   wrapCanvasText(
     ctx,
-    'Property of GenZ Ideology. Scan the QR code on the front side at any time to confirm active staff authorization.',
+    'This card remains the property of GenZ Ideology. If found, please return to our corporate desk below.',
     CW / 2,
-    discY + 70,
-    CW - 110,
-    27
+    1070,
+    CW - 130,
+    26
   );
 
-  // Studio Footer Strip
-  ctx.fillStyle = '#07122b';
-  ctx.fillRect(0, CH - 124, CW, 124);
-  ctx.fillStyle = '#0284c7';
-  ctx.fillRect(0, CH - 128, CW, 4);
+  // Matching Bottom Strip
+  const footH = 114;
+  if (isIntern) {
+    const grad = ctx.createLinearGradient(0, 0, CW, 0);
+    grad.addColorStop(0, '#0c4a6e');
+    grad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grad;
+  } else {
+    ctx.fillStyle = '#07122b';
+  }
+  ctx.fillRect(0, CH - footH, CW, footH);
+  ctx.fillStyle = '#38e8ff';
+  ctx.fillRect(0, CH - footH - 4, CW, 4);
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('GENZ IDEOLOGY • ATTUR, SALEM, TAMIL NADU', CW / 2, CH - 74);
-  ctx.fillStyle = '#cbd5e1';
-  ctx.font = '16px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('GENZ IDEOLOGY • ATTUR, SALEM, TAMIL NADU', CW / 2, CH - 66);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '17px "Times New Roman", Times, Georgia, serif';
   ctx.fillText(
     `${settings?.phoneDisplay || '+91 9043577343'} / ${settings?.secondaryPhoneDisplay || '+91 9965746619'}  •  ${settings?.email || 'genzideology786@gmail.com'}`,
     CW / 2,
-    CH - 40
+    CH - 30
   );
 
   ctx.restore();
@@ -458,7 +464,7 @@ function drawBackCard(ctx, ox, oy, card, settings, assets) {
 
 export async function downloadIdCardPNG(card, settings, mode = 'both') {
   const qrDataUrl = await QRCode.toDataURL(getIdCardUrl(card.employeeId), {
-    width: 180,
+    width: 240,
     margin: 1,
     color: { dark: '#07122b', light: '#ffffff' },
     errorCorrectionLevel: 'H'

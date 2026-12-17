@@ -29,6 +29,7 @@ function resizeImageToSquareDataUrl(file, size = 400) {
 export default function AdminIdCardsTab({
   idCards,
   nextEmployeeId,
+  nextInternId,
   idCardForm,
   setIdCardForm,
   onCreateIdCard,
@@ -40,11 +41,18 @@ export default function AdminIdCardsTab({
 }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [typeFilter, setTypeFilter] = useState('All');
   const [showCreator, setShowCreator] = useState(true);
+
+  const isInternMode = idCardForm.cardType === 'Intern';
+  const activeNextId = isInternMode ? (nextInternId || `GZI-INT-${new Date().getFullYear()}-101`) : nextEmployeeId;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return idCards.filter((c) => {
+      const cardCat =
+        c.cardType === 'Intern' || String(c.employeeId || '').startsWith('GZI-INT') ? 'Intern' : 'Employee';
+      if (typeFilter !== 'All' && cardCat !== typeFilter) return false;
       if (statusFilter !== 'All' && c.status !== statusFilter) return false;
       if (!q) return true;
       return (
@@ -54,7 +62,7 @@ export default function AdminIdCardsTab({
         (c.department || '').toLowerCase().includes(q)
       );
     });
-  }, [idCards, search, statusFilter]);
+  }, [idCards, search, statusFilter, typeFilter]);
 
   const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0];
@@ -69,11 +77,12 @@ export default function AdminIdCardsTab({
   };
 
   const previewCard = {
-    employeeId: nextEmployeeId,
-    fullName: idCardForm.fullName || 'Employee Full Name',
-    designation: idCardForm.designation || 'Full-Stack Mentor',
+    employeeId: activeNextId,
+    cardType: idCardForm.cardType || 'Employee',
+    fullName: idCardForm.fullName || (isInternMode ? 'Intern Full Name' : 'Employee Full Name'),
+    designation: idCardForm.designation || (isInternMode ? 'Full-Stack Web Intern' : 'Software Engineer'),
     department: idCardForm.department || 'Engineering & Mentorship',
-    employmentType: idCardForm.employmentType || 'Full-Time',
+    employmentType: isInternMode ? 'Internship / Trainee' : (idCardForm.employmentType || 'Full-Time'),
     photoDataUrl: idCardForm.photoDataUrl || '',
     joiningDate: idCardForm.joiningDate,
     validThru: idCardForm.validThru,
@@ -85,10 +94,9 @@ export default function AdminIdCardsTab({
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-xl font-bold text-white">Employee Virtual ID Cards</h4>
+          <h4 className="text-xl font-bold text-white">Employee &amp; Intern Corporate ID Cards</h4>
           <p className="text-xs text-silverDim">
-            Generate crisp, corporate QR-verified digital staff ID cards for employees &amp; mentors. Next ID:{' '}
-            <strong className="text-cyanAurora">{nextEmployeeId}</strong>
+            Distinct MNC layouts for Permanent Staff (<strong className="text-cyanAurora">{nextEmployeeId}</strong>) and Interns (<strong className="text-cyanAurora">{nextInternId}</strong>).
           </p>
         </div>
         <button
@@ -107,9 +115,40 @@ export default function AdminIdCardsTab({
             onSubmit={onCreateIdCard}
             className="xl:col-span-7 rounded-2xl p-5 border border-slate-700/75 bg-[#060d20]/90 space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-              <h5 className="text-base font-bold text-white">Staff Credential Details</h5>
-              <span className="text-xs text-cyanAurora font-bold">{nextEmployeeId}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h5 className="text-base font-bold text-white">ID Card Category &amp; Details</h5>
+              <span className="text-xs text-cyanAurora font-bold">{activeNextId}</span>
+            </div>
+
+            {/* Distinct Employee vs Intern Card Type Selector */}
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { type: 'Employee', title: 'Employee ID Card', desc: 'Midnight Navy Staff Badge (GZI-EMP)' },
+                { type: 'Intern', title: 'Intern ID Card', desc: 'Teal-Cyan Cohort Badge (GZI-INT)' }
+              ].map((opt) => {
+                const selected = (idCardForm.cardType || 'Employee') === opt.type;
+                return (
+                  <button
+                    key={opt.type}
+                    type="button"
+                    onClick={() =>
+                      setIdCardForm((p) => ({
+                        ...p,
+                        cardType: opt.type,
+                        employmentType: opt.type === 'Intern' ? 'Internship / Trainee' : 'Full-Time'
+                      }))
+                    }
+                    className={`p-3 rounded-xl border text-left transition ${
+                      selected
+                        ? 'bg-cyanAurora/15 border-cyanAurora text-white shadow-[0_0_20px_rgba(56,232,255,0.18)]'
+                        : 'bg-[#040917] border-slate-700/80 text-silverDim hover:border-cyanAurora/40'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-cyanAurora">{opt.title}</div>
+                    <div className="text-[10.5px] text-silverDim mt-0.5">{opt.desc}</div>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="grid sm:grid-cols-2 gap-3.5">
@@ -218,7 +257,7 @@ export default function AdminIdCardsTab({
             </label>
 
             <button type="submit" className="w-full py-3 rounded-xl text-xs font-bold uppercase tracking-wider btn-aurora">
-              Generate &amp; Issue Virtual ID Card ({nextEmployeeId})
+              Generate &amp; Issue {isInternMode ? 'Intern' : 'Employee'} ID Card ({activeNextId})
             </button>
           </form>
 
@@ -226,7 +265,7 @@ export default function AdminIdCardsTab({
           <div className="xl:col-span-5 rounded-2xl p-5 border border-cyanAurora/35 bg-gradient-to-b from-[#071128] to-[#040917] flex flex-col items-center space-y-3">
             <div className="w-full flex items-center justify-between">
               <h5 className="text-xs uppercase tracking-[0.2em] text-cyanAurora font-bold">Live ID Card Preview</h5>
-              <span className="text-[11px] text-silverDim">{nextEmployeeId}</span>
+              <span className="text-[11px] text-silverDim">{activeNextId}</span>
             </div>
             <IdCardFront card={previewCard} />
           </div>
@@ -237,10 +276,19 @@ export default function AdminIdCardsTab({
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h5 className="text-base font-bold text-white">
-            Issued Staff ID Cards <span className="text-xs font-normal text-silverDim">({filtered.length} of {idCards.length})</span>
+            Issued ID Cards <span className="text-xs font-normal text-silverDim">({filtered.length} of {idCards.length})</span>
           </h5>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            <AdminSearchInput value={search} onChange={setSearch} placeholder="Search EMP ID, name, role, or dept..." />
+            <AdminSearchInput value={search} onChange={setSearch} placeholder="Search EMP/INT ID, name, role..." />
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="luxury-input px-3 py-2 rounded-xl text-xs"
+            >
+              <option value="All">All Types</option>
+              <option value="Employee">Employees Only</option>
+              <option value="Intern">Interns Only</option>
+            </select>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}

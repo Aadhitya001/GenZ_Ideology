@@ -26,19 +26,15 @@ export async function downloadInvoicePNG(enrollment, settings) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
 
-  ctx.strokeStyle = '#07122b';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(36, 36, W - 72, H - 72);
-
   ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(52, 52, W - 104, H - 104);
+  ctx.lineWidth = 2;
+  ctx.strokeRect(44, 44, W - 88, H - 88);
 
   // Midnight Navy Executive Header
   ctx.fillStyle = '#07122b';
-  ctx.fillRect(52, 52, W - 104, 210);
+  ctx.fillRect(44, 44, W - 88, 212);
   ctx.fillStyle = '#38e8ff';
-  ctx.fillRect(52, 262, W - 104, 5);
+  ctx.fillRect(44, 256, W - 88, 5);
 
   const portalUrl = `${window.location.href.split('#')[0]}#intern-courses`;
   const qrDataUrl = await QRCode.toDataURL(portalUrl, {

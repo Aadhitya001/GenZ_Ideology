@@ -874,21 +874,26 @@ async function getStorageStats() {
   };
 }
 
-// -------- EMPLOYEE ID CARDS --------
-async function computeNextEmployeeId() {
+// -------- EMPLOYEE & INTERN ID CARDS --------
+async function computeNextEmployeeId(cardType = 'Employee') {
   const year = new Date().getFullYear();
-  const prefix = `GZI-EMP-${year}-`;
+  const isIntern = String(cardType || '').toLowerCase() === 'intern';
+  const prefix = isIntern ? `GZI-INT-${year}-` : `GZI-EMP-${year}-`;
   const rows =
     activeMode === 'mongodb'
       ? await EmployeeIdCard.find({ employeeId: { $regex: `^${prefix}` } }).select('employeeId').lean()
-      : (localData.idCards || []).filter((c) => c.employeeId.startsWith(prefix));
+      : (localData.idCards || []).filter((c) => String(c.employeeId || '').startsWith(prefix));
 
   let maxSeq = 100;
   rows.forEach((r) => {
-    const num = parseInt(r.employeeId.slice(prefix.length), 10);
+    const num = parseInt(String(r.employeeId || '').slice(prefix.length), 10);
     if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
   });
   return `${prefix}${maxSeq + 1}`;
+}
+
+async function computeNextInternId() {
+  return computeNextEmployeeId('Intern');
 }
 
 async function listIdCards() {
@@ -908,13 +913,15 @@ async function findIdCardByEmpId(employeeId) {
 }
 
 async function createIdCard(payload) {
+  const cardType = payload.cardType === 'Intern' ? 'Intern' : 'Employee';
+  const getId = () => computeNextEmployeeId(cardType);
   if (activeMode === 'mongodb') {
-    return createWithUniqueIdRetry(computeNextEmployeeId, async (employeeId) =>
-      (await EmployeeIdCard.create({ ...payload, employeeId, status: 'Active' })).toObject()
+    return createWithUniqueIdRetry(getId, async (employeeId) =>
+      (await EmployeeIdCard.create({ ...payload, cardType, employeeId, status: 'Active' })).toObject()
     );
   }
-  const employeeId = await computeNextEmployeeId();
-  const item = { ...payload, employeeId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
+  const employeeId = await getId();
+  const item = { ...payload, cardType, employeeId, status: 'Active', _id: makeId(), createdAt: new Date().toISOString() };
   if (!Array.isArray(localData.idCards)) localData.idCards = [];
   localData.idCards.unshift(item);
   saveLocal();
@@ -1490,6 +1497,7 @@ module.exports = {
   updateEnrollmentModule,
   markEnrollmentCompleted,
   computeNextEmployeeId,
+  computeNextInternId,
   listIdCards,
   findIdCardByEmpId,
   createIdCard,

@@ -95,23 +95,19 @@ export async function downloadCertificatePNG(cert, settings) {
   ctx.fillStyle = tintBR;
   ctx.fillRect(0, 0, W, H);
 
-  // Outer Thick Navy Blue & Inner Navy Double Frame
+  // Crisp Executive Navy Blue Double Frame
   ctx.strokeStyle = '#0a1d4e';
   ctx.lineWidth = 14;
   ctx.strokeRect(32, 32, W - 64, H - 64);
 
-  ctx.strokeStyle = '#0f296b';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(54, 54, W - 108, H - 108);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 56, W - 112, H - 112);
 
-  ctx.strokeStyle = 'rgba(30, 58, 138, 0.45)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(68, 68, W - 136, H - 136);
-
-  drawNavyStar(ctx, 68, 68, 16);
-  drawNavyStar(ctx, W - 68, 68, 16);
-  drawNavyStar(ctx, 68, H - 68, 16);
-  drawNavyStar(ctx, W - 68, H - 68, 16);
+  drawNavyStar(ctx, 56, 56, 15);
+  drawNavyStar(ctx, W - 56, 56, 15);
+  drawNavyStar(ctx, 56, H - 56, 15);
+  drawNavyStar(ctx, W - 56, H - 56, 15);
 
   const qrDataUrl = await QRCode.toDataURL(getVerifyUrl(cert.certId), {
     width: 150,
@@ -130,7 +126,7 @@ export async function downloadCertificatePNG(cert, settings) {
   // Subtle Centered Seal Watermark
   if (sealNavyImg) {
     ctx.save();
-    ctx.globalAlpha = 0.045;
+    ctx.globalAlpha = 0.025;
     ctx.drawImage(sealNavyImg, W / 2 - 230, H / 2 - 230, 460, 460);
     ctx.restore();
   }

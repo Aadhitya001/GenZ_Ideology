@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const employeeIdCardSchema = new mongoose.Schema(
   {
     employeeId: { type: String, required: true, unique: true, uppercase: true, trim: true },
+    cardType: { type: String, enum: ['Employee', 'Intern'], default: 'Employee' },
     fullName: { type: String, required: true, trim: true },
     designation: { type: String, required: true, trim: true },
     department: { type: String, default: 'Engineering & Mentorship', trim: true },

@@ -192,6 +192,7 @@ const DEFAULT_OFFER_LETTERS = [
 const DEFAULT_ID_CARDS = [
   {
     employeeId: 'GZI-EMP-2026-101',
+    cardType: 'Employee',
     fullName: 'Karthik Raja',
     designation: 'Lead Full-Stack Mentor',
     department: 'Engineering & Mentorship',
@@ -202,6 +203,21 @@ const DEFAULT_ID_CARDS = [
     photoDataUrl: '',
     joiningDate: '2026-01-15',
     validThru: '2027-01-14',
+    status: 'Active'
+  },
+  {
+    employeeId: 'GZI-INT-2026-101',
+    cardType: 'Intern',
+    fullName: 'Divya Bharathi',
+    designation: 'Full-Stack Web Engineering Intern',
+    department: 'MERN Stack Internship Cohort',
+    employmentType: 'Internship / Trainee',
+    email: 'intern@genzideology.com',
+    phone: '+91 9965746619',
+    bloodGroup: 'B+',
+    photoDataUrl: '',
+    joiningDate: '2026-12-01',
+    validThru: '2027-03-01',
     status: 'Active'
   }
 ];

@@ -17,11 +17,11 @@ function InvoiceSheet({ enrollment, settings }) {
   return (
     <div
       data-doc-sheet="invoice-a4-portrait"
-      className="relative shrink-0 w-full max-w-[794px] sm:aspect-[210/297] flex flex-col bg-white text-slate-900 p-4 sm:p-5 shadow-[0_28px_90px_rgba(0,0,0,0.88)] border-2 border-[#07122b] overflow-hidden print:w-[210mm] print:h-[297mm] print:max-w-none print:shadow-none"
+      className="relative shrink-0 w-full max-w-[794px] sm:min-h-[1122px] flex flex-col bg-white text-slate-900 shadow-[0_28px_90px_rgba(0,0,0,0.85)] border border-slate-200 overflow-hidden print:w-[210mm] print:h-[297mm] print:max-w-none print:shadow-none"
     >
-      <div className="relative border border-slate-300 overflow-hidden flex-1 flex flex-col">
+      <div className="relative overflow-hidden flex-1 flex flex-col">
         {/* Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.03] z-0">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.022] z-0">
           <img src="/gz-seal-navy.png" alt="" className="w-[380px] h-[380px] object-contain" />
         </div>
 
@@ -50,7 +50,7 @@ function InvoiceSheet({ enrollment, settings }) {
           </div>
         </div>
 
-        <div className="relative z-10 px-6 sm:px-9 py-6 flex-1 flex flex-col justify-between gap-4 bg-white/95">
+        <div className="relative z-10 px-7 sm:px-12 py-8 flex-1 flex flex-col justify-between gap-5 bg-white/95">
           {/* Top Ref Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 border-b border-slate-200 pb-2.5">
             <span>

@@ -68,6 +68,7 @@ const INITIAL_ID_CARD_FORM = () => {
   const today = new Date().toISOString().split('T')[0];
   const nextYear = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   return {
+    cardType: 'Employee',
     fullName: '',
     designation: '',
     department: 'Engineering & Mentorship',
@@ -198,6 +199,7 @@ export default function AdminCmsModal({
   const [nextOfferId, setNextOfferId] = useState(`GZI-OFR-${new Date().getFullYear()}-1002`);
   const [idCards, setIdCards] = useState([]);
   const [nextEmployeeId, setNextEmployeeId] = useState(`GZI-EMP-${new Date().getFullYear()}-102`);
+  const [nextInternId, setNextInternId] = useState(`GZI-INT-${new Date().getFullYear()}-102`);
   const [experienceLetters, setExperienceLetters] = useState([]);
   const [nextExpId, setNextExpId] = useState(`GZI-EXP-${new Date().getFullYear()}-102`);
   const [projects, setProjects] = useState([]);
@@ -305,6 +307,7 @@ export default function AdminCmsModal({
       if (offerRes.nextOfferId) setNextOfferId(offerRes.nextOfferId);
       setIdCards(idCardRes.idCards || []);
       if (idCardRes.nextEmployeeId) setNextEmployeeId(idCardRes.nextEmployeeId);
+      if (idCardRes.nextInternId) setNextInternId(idCardRes.nextInternId);
       setExperienceLetters(expRes.experienceLetters || []);
       if (expRes.nextExpId) setNextExpId(expRes.nextExpId);
       setProjects(projRes.projects || []);
@@ -449,6 +452,7 @@ export default function AdminCmsModal({
       });
       setIdCards((prev) => [res.idCard, ...prev]);
       if (res.nextEmployeeId) setNextEmployeeId(res.nextEmployeeId);
+      if (res.nextInternId) setNextInternId(res.nextInternId);
       setIdCardForm(INITIAL_ID_CARD_FORM());
       refreshStorageOnly();
       onToast(
@@ -476,6 +480,7 @@ export default function AdminCmsModal({
       const res = await apiRequest(`/api/admin/id-cards/${card._id}`, { method: 'DELETE' });
       setIdCards((prev) => prev.filter((c) => c._id !== card._id));
       if (res.nextEmployeeId) setNextEmployeeId(res.nextEmployeeId);
+      if (res.nextInternId) setNextInternId(res.nextInternId);
       refreshStorageOnly();
       onToast(`ID Card ${card.employeeId} deleted`);
     } catch (err) {
@@ -1259,6 +1264,7 @@ export default function AdminCmsModal({
               <AdminIdCardsTab
                 idCards={idCards}
                 nextEmployeeId={nextEmployeeId}
+                nextInternId={nextInternId}
                 idCardForm={idCardForm}
                 setIdCardForm={setIdCardForm}
                 onCreateIdCard={handleCreateIdCard}
