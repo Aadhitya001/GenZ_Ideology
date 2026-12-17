@@ -30,35 +30,36 @@ export default function Navbar({
   };
 
   return (
-    <div className="sticky top-0 z-40 no-print">
-      {isAdmin && (
-        <div className="bg-gradient-to-r from-[#041428] via-[#082447] to-[#041428] border-b border-cyanAurora/40 px-4 py-1.5 text-xs">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-white font-semibold tracking-wide">
-              <span className="inline-block w-2 h-2 rounded-full bg-cyanAurora animate-pulse" />
-              <span>ADMIN STUDIO ACTIVE</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={onOpenAdmin}
-                className="px-3 py-1 rounded bg-cyanAurora/15 border border-cyanAurora/50 text-cyanAurora hover:bg-cyanAurora hover:text-obsidian font-semibold transition"
-              >
-                Open CMS Studio
-              </button>
-              <button
-                onClick={onLogout}
-                className="px-3 py-1 rounded bg-red-600/90 hover:bg-red-500 text-white font-semibold transition"
-              >
-                Logout
-              </button>
+    <div className="sticky top-3 z-40 px-3 sm:px-6 pointer-events-none no-print">
+      <div className="max-w-7xl mx-auto space-y-2 pointer-events-auto">
+        {isAdmin && (
+          <div className="rounded-full bg-gradient-to-r from-[#041428]/95 via-[#082447]/95 to-[#041428]/95 border border-cyanAurora/45 backdrop-blur-xl shadow-[0_12px_32px_rgba(0,0,0,0.6)] px-4 py-1.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-white font-semibold tracking-wide">
+                <span className="inline-block w-2 h-2 rounded-full bg-cyanAurora animate-pulse" />
+                <span>ADMIN STUDIO ACTIVE</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={onOpenAdmin}
+                  className="px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/50 text-cyanAurora hover:bg-cyanAurora hover:text-obsidian font-semibold transition"
+                >
+                  Open CMS Studio
+                </button>
+                <button
+                  onClick={onLogout}
+                  className="px-3 py-1 rounded-full bg-red-600/90 hover:bg-red-500 text-white font-semibold transition"
+                >
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <header className="border-b border-white/[0.06] bg-obsidian/75 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <header className="rounded-2xl xl:rounded-full border border-cyanAurora/25 bg-[#050a18]/80 backdrop-blur-2xl shadow-[0_20px_55px_rgba(0,0,0,0.72),0_0_28px_rgba(56,232,255,0.12),inset_0_1px_0_rgba(255,255,255,0.12)]">
+          <div className="px-4 sm:px-6">
+            <div className="flex items-center justify-between h-16 sm:h-[68px] gap-3">
             {/* Compact Brand Lockup */}
             <a href="#hero" onClick={(e) => handleNavClick(e, '#hero')} className="flex items-center gap-2.5 group shrink-0">
               <GzLogo variant="emblem" className="w-10 h-10 group-hover:scale-105 transition-transform" />
@@ -134,8 +135,8 @@ export default function Navbar({
           </div>
         </div>
 
-        {drawerOpen && (
-          <div className="xl:hidden border-t border-white/10 bg-abyss/95 backdrop-blur-2xl px-4 py-5 space-y-4">
+          {drawerOpen && (
+            <div className="xl:hidden border-t border-white/10 bg-[#050b1c]/95 rounded-b-2xl backdrop-blur-2xl px-4 py-5 space-y-4">
             <div className="grid grid-cols-2 gap-2 text-sm">
               {navLinks.map((item) => (
                 <a
@@ -189,9 +190,9 @@ export default function Navbar({
                 </>
               )}
             </div>
-          </div>
-        )}
-      </header>
+          )}
+        </header>
+      </div>
     </div>
   );
 }

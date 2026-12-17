@@ -22,6 +22,7 @@ export default function ServicesSection({ services, onConsult }) {
             <SpotlightCard
               as="article"
               key={srv._id || srv.title}
+              floatVariant={idx % 2 === 0 ? 'a' : 'b'}
               className="holo-card rounded-3xl p-7 sm:p-8"
             >
               <div>

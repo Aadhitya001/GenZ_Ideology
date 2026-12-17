@@ -63,57 +63,53 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
             </a>
           </div>
 
-          {/* Uncluttered Single-Line Official Channels */}
-          <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs sm:text-sm text-silverDim">
+          {/* Uncluttered Single-Line Floating Official Channels */}
+          <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs sm:text-sm text-silverDim">
             <a
               href={`tel:${settings.phoneDisplay.replace(/\s+/g, '')}`}
               aria-label="Phone"
               title="Call Phone"
-              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
             >
               <PhoneIcon className="w-4 h-4 text-cyanAurora" />
               <span>{settings.phoneDisplay}</span>
             </a>
-            <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
               href={`tel:${(settings.secondaryPhoneDisplay || '+91 99657 46619').replace(/\s+/g, '')}`}
               aria-label="Alternate Phone"
               title="Call Alternate Phone"
-              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
             >
               <PhoneIcon className="w-4 h-4 text-cyanAurora" />
               <span>{settings.secondaryPhoneDisplay || '+91 99657 46619'}</span>
             </a>
-            <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
               href={`mailto:${settings.email}`}
               aria-label="Email"
               title="Email"
-              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
             >
               <EmailIcon className="w-4 h-4 text-cyanAurora" />
               <span>{settings.email}</span>
             </a>
-            <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
               href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram"
               title="Instagram"
-              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
             >
               <InstagramIcon className="w-4 h-4 text-cyanAurora" />
               <span>{settings.instagramHandle}</span>
             </a>
-            <span className="text-slate-700 hidden sm:inline">&bull;</span>
             <a
               href={settings.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="LinkedIn"
               title="LinkedIn"
-              className="hover:text-cyanAurora transition inline-flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] backdrop-blur-md hover:border-cyanAurora/50 hover:text-cyanAurora transition inline-flex items-center gap-1.5 shadow-md"
             >
               <LinkedInIcon className="w-4 h-4 text-cyanAurora" />
               <span>/genz-ideology</span>
@@ -157,8 +153,8 @@ export default function Hero({ settings, onBookConsultation, onNavigateSection }
         </div>
       </div>
 
-      {/* Unified Architectural Telemetry Bar (1 cohesive glass bar instead of 4 noisy boxes) */}
-      <div className="mt-16 holo-card-static rounded-2xl border border-white/[0.08] overflow-hidden">
+      {/* Floating Glass Telemetry Bar */}
+      <div className="mt-16 holo-card-static floating-card-b rounded-3xl border border-cyanAurora/20 overflow-hidden">
         <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
           {METRICS.map((item) => (
             <div key={item.label} className="px-6 py-5 flex items-center gap-4">

@@ -137,31 +137,16 @@ export default function AdminIdCardsTab({
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverDim mb-1">Department *</label>
-                <input
-                  type="text"
-                  required
-                  value={idCardForm.department}
-                  onChange={(e) => setIdCardForm((p) => ({ ...p, department: e.target.value }))}
-                  placeholder="e.g., Engineering & Mentorship"
-                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverDim mb-1">Employment Type</label>
-                <select
-                  value={idCardForm.employmentType}
-                  onChange={(e) => setIdCardForm((p) => ({ ...p, employmentType: e.target.value }))}
-                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-                >
-                  <option value="Full-Time">Full-Time</option>
-                  <option value="Part-Time">Part-Time</option>
-                  <option value="Internship / Trainee">Internship / Trainee</option>
-                  <option value="Consultant">Consultant</option>
-                </select>
-              </div>
+            <div>
+              <label className="block text-[11px] uppercase tracking-wider text-silverDim mb-1">Department *</label>
+              <input
+                type="text"
+                required
+                value={idCardForm.department}
+                onChange={(e) => setIdCardForm((p) => ({ ...p, department: e.target.value }))}
+                placeholder="e.g., Engineering & Mentorship"
+                className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
+              />
             </div>
 
             <div className="grid sm:grid-cols-3 gap-3.5">
@@ -193,29 +178,6 @@ export default function AdminIdCardsTab({
                   onChange={(e) => setIdCardForm((p) => ({ ...p, bloodGroup: e.target.value }))}
                   placeholder="e.g., O+"
                   className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm uppercase"
-                />
-              </div>
-            </div>
-
-            <div className="grid sm:grid-cols-2 gap-3.5">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverDim mb-1">Joining Date *</label>
-                <input
-                  type="date"
-                  required
-                  value={idCardForm.joiningDate}
-                  onChange={(e) => setIdCardForm((p) => ({ ...p, joiningDate: e.target.value }))}
-                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-silverDim mb-1">Valid Thru *</label>
-                <input
-                  type="date"
-                  required
-                  value={idCardForm.validThru}
-                  onChange={(e) => setIdCardForm((p) => ({ ...p, validThru: e.target.value }))}
-                  className="luxury-input w-full px-3.5 py-2.5 rounded-xl text-sm"
                 />
               </div>
             </div>
@@ -327,12 +289,9 @@ export default function AdminIdCardsTab({
                         >
                           {card.status}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] bg-slate-800 border border-slate-700 text-silverMid">
-                          {card.employmentType}
-                        </span>
                       </div>
                       <div className="text-xs text-silverDim">
-                        {card.designation} &bull; {card.department} &bull; Valid Thru: {card.validThru}
+                        {card.designation} &bull; {card.department}
                       </div>
                     </div>
                   </div>

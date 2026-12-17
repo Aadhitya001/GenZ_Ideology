@@ -226,9 +226,9 @@ router.post('/id-cards', async (req, res) => {
       sendEmail
     } = req.body || {};
 
-    if (!fullName || !designation || !joiningDate || !validThru) {
+    if (!fullName || !designation) {
       return res.status(400).json({
-        message: 'Full name, designation, joining date, and valid-thru date are required.'
+        message: 'Full name and designation are required.'
       });
     }
 
@@ -244,8 +244,8 @@ router.post('/id-cards', async (req, res) => {
       phone: String(phone || '').trim(),
       bloodGroup: String(bloodGroup || '').trim().toUpperCase(),
       photoDataUrl: String(photoDataUrl || '').slice(0, 450000),
-      joiningDate: String(joiningDate).trim(),
-      validThru: String(validThru).trim()
+      joiningDate: String(joiningDate || '').trim(),
+      validThru: String(validThru || '').trim()
     });
 
     let emailStatus = { skipped: true };

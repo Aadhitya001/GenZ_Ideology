@@ -158,14 +158,14 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
   ctx.lineTo(CW - 48, 192);
   ctx.stroke();
 
-  // Corporate Portrait Box
-  const photoW = 240;
-  const photoH = 240;
+  // Larger Corporate Portrait Box
+  const photoW = 340;
+  const photoH = 365;
   const photoX = (CW - photoW) / 2;
-  const photoY = 232;
+  const photoY = 224;
 
   ctx.save();
-  roundRectPath(ctx, photoX, photoY, photoW, photoH, 24);
+  roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
   ctx.clip();
   if (assets.photoImg) {
     ctx.drawImage(assets.photoImg, photoX, photoY, photoW, photoH);
@@ -178,13 +178,13 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 88px "Times New Roman", Times, Georgia, serif';
+    ctx.font = 'bold 118px "Times New Roman", Times, Georgia, serif';
     ctx.fillText(getInitials(card.fullName), CW / 2, photoY + photoH / 2 + 4);
   }
   ctx.restore();
 
-  roundRectPath(ctx, photoX, photoY, photoW, photoH, 24);
-  ctx.lineWidth = 4.5;
+  roundRectPath(ctx, photoX, photoY, photoW, photoH, 28);
+  ctx.lineWidth = 5;
   ctx.strokeStyle = '#0a1d4e';
   ctx.stroke();
 
@@ -193,82 +193,40 @@ function drawFrontCard(ctx, ox, oy, card, assets) {
   ctx.textAlign = 'center';
 
   ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 42px "Times New Roman", Times, Georgia, serif';
-  let curY = wrapTextSmart(ctx, card.fullName || 'Employee Name', CW / 2, 534, CW - 108, 48);
+  ctx.font = 'bold 44px "Times New Roman", Times, Georgia, serif';
+  let curY = wrapTextSmart(ctx, card.fullName || 'Employee Name', CW / 2, 654, CW - 108, 50);
 
   ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
+  ctx.font = 'bold 24px "Times New Roman", Times, Georgia, serif';
   curY = wrapTextSmart(ctx, String(card.designation || 'Designation').toUpperCase(), CW / 2, curY + 42, CW - 108, 30);
 
   ctx.fillStyle = '#475569';
   ctx.font = 'bold 21px "Times New Roman", Times, Georgia, serif';
   curY = wrapTextSmart(ctx, card.department || 'Engineering & Mentorship', CW / 2, curY + 34, CW - 120, 28);
 
-  // Clean Accenture-Style Horizontal Table Rows
-  const tableStartY = Math.max(curY + 34, 690);
+  // Clean Single Employee ID Row (No Role Type / Joined / Valid Thru clutter)
+  const tableStartY = Math.max(curY + 38, 860);
   const leftX = 56;
   const rightX = CW - 56;
 
   ctx.strokeStyle = '#cbd5e1';
   ctx.lineWidth = 1.5;
-
-  // Row 1: Employee ID
   ctx.beginPath();
   ctx.moveTo(leftX, tableStartY);
   ctx.lineTo(rightX, tableStartY);
+  ctx.moveTo(leftX, tableStartY + 74);
+  ctx.lineTo(rightX, tableStartY + 74);
   ctx.stroke();
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('EMPLOYEE ID', leftX, tableStartY + 40);
+  ctx.font = 'bold 18px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('EMPLOYEE ID', leftX, tableStartY + 46);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#0284c7';
-  ctx.font = 'bold 25px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.employeeId || ''), rightX, tableStartY + 42);
-
-  // Row 2: Role Type
-  const row2Y = tableStartY + 64;
-  ctx.beginPath();
-  ctx.moveTo(leftX, row2Y);
-  ctx.lineTo(rightX, row2Y);
-  ctx.stroke();
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 17px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('ROLE TYPE', leftX, row2Y + 40);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 23px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.employmentType || 'Full-Time'), rightX, row2Y + 42);
-
-  // Row 3: Joined | Valid Thru
-  const row3Y = row2Y + 64;
-  ctx.beginPath();
-  ctx.moveTo(leftX, row3Y);
-  ctx.lineTo(rightX, row3Y);
-  ctx.moveTo(leftX, row3Y + 76);
-  ctx.lineTo(rightX, row3Y + 76);
-  ctx.stroke();
-
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('JOINED', leftX, row3Y + 28);
-  ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 22px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.joiningDate || '—'), leftX, row3Y + 58);
-
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#64748b';
-  ctx.font = 'bold 15px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('VALID THRU', rightX, row3Y + 28);
-  ctx.fillStyle = '#07122b';
-  ctx.font = 'bold 22px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(String(card.validThru || '—'), rightX, row3Y + 58);
+  ctx.font = 'bold 28px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText(String(card.employeeId || ''), rightX, tableStartY + 48);
 
   // Footer Band
   const footerLineY = CH - 246;

@@ -77,18 +77,18 @@ export function IdCardFront({ card }) {
 
       {/* Crisp Minimalist Body — Full Text Visibility (Zero Truncation) */}
       <div className="relative z-10 px-5 py-4 flex-1 flex flex-col items-center justify-center text-center gap-3">
-        {/* Clean Portrait Frame */}
-        <div className="w-28 h-28 rounded-xl border-2 border-[#0a1d4e] overflow-hidden shadow-sm bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0">
+        {/* Larger Clean Corporate Portrait Frame */}
+        <div className="w-40 h-44 rounded-2xl border-[2.5px] border-[#0a1d4e] overflow-hidden shadow-md bg-gradient-to-br from-[#07122b] to-[#1e3a8a] flex items-center justify-center shrink-0">
           {card.photoDataUrl ? (
             <img src={card.photoDataUrl} alt={card.fullName} className="w-full h-full object-cover" />
           ) : (
-            <span className="text-3xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
+            <span className="text-4xl font-bold text-white tracking-wider">{getInitials(card.fullName)}</span>
           )}
         </div>
 
         {/* Name, Designation & Department — wraps naturally */}
         <div className="space-y-1 w-full">
-          <h3 className="text-[20px] font-bold text-[#07122b] leading-snug break-words">
+          <h3 className="text-[21px] font-bold text-[#07122b] leading-snug break-words">
             {card.fullName || 'Employee Name'}
           </h3>
           <div className="text-xs uppercase tracking-[0.12em] text-[#0284c7] font-bold leading-snug break-words">
@@ -99,34 +99,14 @@ export function IdCardFront({ card }) {
           </div>
         </div>
 
-        {/* Accenture-Style Clean Divider List (No Cramped Boxes, Full Wrapping) */}
-        <div className="w-full border-y border-slate-200 divide-y divide-slate-200 text-left mt-1">
-          <div className="py-2 flex items-baseline justify-between gap-3">
-            <span className="text-[9px] uppercase tracking-[0.14em] text-slate-500 font-bold shrink-0">
-              Employee ID
-            </span>
-            <span className="text-xs font-bold text-[#0284c7] text-right break-all">
-              {card.employeeId}
-            </span>
-          </div>
-          <div className="py-2 flex items-baseline justify-between gap-3">
-            <span className="text-[9px] uppercase tracking-[0.14em] text-slate-500 font-bold shrink-0">
-              Role Type
-            </span>
-            <span className="text-xs font-bold text-[#07122b] text-right break-words">
-              {card.employmentType || 'Full-Time'}
-            </span>
-          </div>
-          <div className="py-2 grid grid-cols-2 gap-3">
-            <div>
-              <div className="text-[8.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Joined</div>
-              <div className="text-[11px] font-bold text-[#07122b] mt-0.5">{card.joiningDate || '—'}</div>
-            </div>
-            <div className="text-right">
-              <div className="text-[8.5px] uppercase tracking-[0.14em] text-slate-500 font-bold">Valid Thru</div>
-              <div className="text-[11px] font-bold text-[#07122b] mt-0.5">{card.validThru || '—'}</div>
-            </div>
-          </div>
+        {/* Clean Single Employee ID Row (No Role Type / Joined / Valid Thru clutter) */}
+        <div className="w-full border-y border-slate-200 py-2.5 flex items-baseline justify-between gap-3 text-left mt-1">
+          <span className="text-[9.5px] uppercase tracking-[0.16em] text-slate-500 font-bold shrink-0">
+            Employee ID
+          </span>
+          <span className="text-sm font-bold text-[#0284c7] text-right break-all">
+            {card.employeeId}
+          </span>
         </div>
       </div>
 

@@ -968,9 +968,9 @@ async function sendEmployeeIdCardEmail(card, settings) {
     spotlightValue: card.designation,
     detailPairs: [
       { label: 'Employee ID', value: card.employeeId },
-      { label: 'Employment Type', value: card.employmentType },
-      { label: 'Joining Date', value: card.joiningDate },
-      { label: 'Valid Thru', value: card.validThru }
+      { label: 'Designation', value: card.designation },
+      { label: 'Department', value: card.department || 'Engineering & Mentorship' },
+      { label: 'Status', value: card.status || 'Active' }
     ],
     ctaPrimary: { label: 'Open & Download Virtual ID Card', href: cardLink },
     settings

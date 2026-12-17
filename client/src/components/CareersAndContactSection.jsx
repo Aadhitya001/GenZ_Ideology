@@ -124,6 +124,7 @@ export default function CareersAndContactSection({
               <SpotlightCard
                 as="article"
                 key={car._id || car.title}
+                floatVariant={idx % 2 === 0 ? 'a' : 'b'}
                 className="holo-card rounded-3xl p-6 sm:p-7"
               >
                 <div>
@@ -156,9 +157,9 @@ export default function CareersAndContactSection({
 
       <div className="luxury-divider max-w-6xl mx-auto" />
 
-      {/* SECTION 2: DIRECT CONCIERGE / BOOK FREE CONSULTATION (Centered Standalone Card) */}
+      {/* SECTION 2: DIRECT CONCIERGE / BOOK FREE CONSULTATION (Floating Centered Card) */}
       <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-[820px] mx-auto">
-        <div className="holo-card-static rounded-3xl p-7 sm:p-10 lg:p-12 border border-white/[0.1]">
+        <div className="holo-card-static floating-card-a rounded-3xl p-7 sm:p-10 lg:p-12 border border-cyanAurora/20">
           <div className="text-center max-w-xl mx-auto mb-8">
             <span className="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Direct Concierge</span>
             <h2 className="text-3xl sm:text-4xl font-bold silver-foil-text mt-2">Book Free Consultation</h2>

@@ -59,7 +59,7 @@ export default function ProgramsSection({
         <div className="text-center text-silverDim py-10 holo-card-static rounded-2xl">No programs match this filter.</div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((prog) => {
+          {filtered.map((prog, idx) => {
             const isOpen = prog.status === 'Applications Open';
             const isUnlocked = unlockedProgramIds.includes(String(prog._id));
             const isPending = !isUnlocked && pendingProgramIds.includes(String(prog._id));
@@ -67,7 +67,12 @@ export default function ProgramsSection({
             const typeLabel = prog.type === 'internship' ? 'Internship' : 'Industry Course';
 
             return (
-              <SpotlightCard as="article" key={prog._id || prog.title} className="holo-card rounded-3xl p-6 sm:p-7">
+              <SpotlightCard
+                as="article"
+                key={prog._id || prog.title}
+                floatVariant={idx % 2 === 0 ? 'a' : 'b'}
+                className="holo-card rounded-3xl p-6 sm:p-7"
+              >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-4">
                     <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-cyanAurora">

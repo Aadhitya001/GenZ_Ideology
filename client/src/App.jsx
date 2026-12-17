@@ -16,6 +16,7 @@ import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
 import AdminCmsModal from './components/AdminCmsModal';
 import GzLogo from './components/GzLogo';
+import FloatSection from './components/FloatSection';
 import { EmailIcon, InstagramIcon, LinkedInIcon, PhoneIcon } from './components/SocialIcons';
 
 const FALLBACK_SETTINGS = {
@@ -194,7 +195,7 @@ export default function App() {
       <StarfieldCanvas />
 
       <div className="aurora-orb w-[520px] h-[520px] -top-40 -left-40 bg-electricBlue/15 no-print" />
-      <div className="aurora-orb w-[460px] h-[460px] top-1/3 -right-40 bg-cyanAurora/10 no-print" />
+      <div className="aurora-orb aurora-orb-alt w-[460px] h-[460px] top-1/3 -right-40 bg-cyanAurora/10 no-print" />
 
       <Navbar
         settings={settings}
@@ -224,35 +225,45 @@ export default function App() {
           onNavigateSection={navigateToSection}
         />
         <div className="luxury-divider max-w-6xl mx-auto" />
-        <CreationEngine />
+        <FloatSection>
+          <CreationEngine />
+        </FloatSection>
         <div className="luxury-divider max-w-6xl mx-auto" />
-        <ServicesSection services={services} onConsult={handleBookConsultation} />
+        <FloatSection>
+          <ServicesSection services={services} onConsult={handleBookConsultation} />
+        </FloatSection>
         <div className="luxury-divider max-w-6xl mx-auto" />
-        <ProgramsSection
-          programs={programs}
-          unlockedProgramIds={unlockedProgramIds}
-          pendingProgramIds={pendingProgramIds}
-          onPayAndUnlock={setCheckoutProgram}
-          onApplyProgram={handleBookConsultation}
-          onJoinWaitlist={handleBookConsultation}
-          onOpenPortal={() => setPortalOpen(true)}
-        />
+        <FloatSection>
+          <ProgramsSection
+            programs={programs}
+            unlockedProgramIds={unlockedProgramIds}
+            pendingProgramIds={pendingProgramIds}
+            onPayAndUnlock={setCheckoutProgram}
+            onApplyProgram={handleBookConsultation}
+            onJoinWaitlist={handleBookConsultation}
+            onOpenPortal={() => setPortalOpen(true)}
+          />
+        </FloatSection>
         <div className="luxury-divider max-w-6xl mx-auto" />
-        <VerifyCertSection onViewCertificate={setActiveCertModal} />
+        <FloatSection>
+          <VerifyCertSection onViewCertificate={setActiveCertModal} />
+        </FloatSection>
         <div className="luxury-divider max-w-6xl mx-auto" />
-        <CareersAndContactSection
-          careers={careers}
-          services={services}
-          programs={programs}
-          settings={settings}
-          selectedInterest={selectedInterest}
-          onSelectInterest={setSelectedInterest}
-          onToast={showToast}
-        />
+        <FloatSection>
+          <CareersAndContactSection
+            careers={careers}
+            services={services}
+            programs={programs}
+            settings={settings}
+            selectedInterest={selectedInterest}
+            onSelectInterest={setSelectedInterest}
+            onToast={showToast}
+          />
+        </FloatSection>
       </main>
 
-      <footer className="relative z-10 border-t border-slate-800/80 bg-abyss/90 mt-12 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <footer className="relative z-10 px-4 sm:px-6 lg:px-8 pb-20 sm:pb-12 pt-4 no-print">
+        <FloatSection className="max-w-7xl mx-auto holo-card-static rounded-3xl border border-cyanAurora/20 px-6 sm:px-10 py-10 sm:py-12">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
@@ -351,7 +362,7 @@ export default function App() {
               <p className="text-xs text-silverDim pt-2">&copy; 2026 GenZ Ideology. All Rights Reserved.</p>
             </div>
           </div>
-        </div>
+        </FloatSection>
       </footer>
 
       <PaymentCheckoutModal
@@ -431,8 +442,38 @@ export default function App() {
         onToast={showToast}
       />
 
+      {/* Floating Quick Concierge Dock */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 p-1.5 rounded-full floating-dock no-print">
+        <a
+          href={`https://wa.me/${settings.whatsappDigits}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Chat on WhatsApp"
+          className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 hover:bg-emerald-500/35 transition inline-flex items-center gap-1.5"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={() => setPortalOpen(true)}
+          className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+        >
+          Portal
+        </button>
+        <button
+          type="button"
+          onClick={() => navigateToSection('#hero')}
+          aria-label="Scroll to top"
+          title="Back to top"
+          className="w-9 h-9 rounded-full border border-white/15 bg-white/[0.04] text-silverLight hover:text-cyanAurora hover:border-cyanAurora/50 transition flex items-center justify-center text-sm font-bold"
+        >
+          &uarr;
+        </button>
+      </div>
+
       {toast && (
-        <div className="fixed bottom-5 right-5 z-[60] px-5 py-3 rounded-xl bg-slateDark border border-cyanAurora/60 text-white text-sm font-semibold shadow-cyan-strong no-print">
+        <div className="fixed bottom-20 right-4 sm:right-6 z-[60] px-5 py-3 rounded-xl bg-slateDark border border-cyanAurora/60 text-white text-sm font-semibold shadow-cyan-strong no-print">
           {toast}
         </div>
       )}

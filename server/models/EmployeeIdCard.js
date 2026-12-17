@@ -15,8 +15,8 @@ const employeeIdCardSchema = new mongoose.Schema(
     phone: { type: String, default: '', trim: true },
     bloodGroup: { type: String, default: '', trim: true },
     photoDataUrl: { type: String, default: '' },
-    joiningDate: { type: String, required: true, trim: true },
-    validThru: { type: String, required: true, trim: true },
+    joiningDate: { type: String, default: '', trim: true },
+    validThru: { type: String, default: '', trim: true },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active' }
   },
   { timestamps: true }

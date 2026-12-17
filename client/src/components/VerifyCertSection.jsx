@@ -76,7 +76,7 @@ export default function VerifyCertSection({ onViewCertificate }) {
 
   return (
     <section id="verify-cert" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-      <div className="holo-card-static rounded-3xl p-7 sm:p-12 border border-white/[0.1] bg-dot-matrix relative overflow-hidden">
+      <div className="holo-card-static floating-card-b rounded-3xl p-7 sm:p-12 border border-cyanAurora/20 bg-dot-matrix relative overflow-hidden">
         <div className="relative z-10 text-center max-w-2xl mx-auto mb-8 space-y-3">
           <span className="text-xs uppercase tracking-[0.28em] text-cyanAurora font-semibold">Credential Vault</span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold silver-foil-text">Verify Official Certificate</h2>
