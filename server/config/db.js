@@ -23,13 +23,19 @@ async function connectDB() {
     console.log('Factory seed check completed (MongoDB).');
   } catch (err) {
     const isLocalDefault = uri.includes('127.0.0.1') || uri.includes('localhost');
-    if (!isLocalDefault) {
-      throw err;
-    }
     if (process.env.VERCEL) {
+      if (!isLocalDefault) {
+        throw err;
+      }
       console.error(
         'CRITICAL: MONGO_URI is not configured in Vercel Environment Variables! Falling back to ephemeral /tmp JSON — data will NOT persist across serverless requests.'
       );
+    } else if (!isLocalDefault) {
+      console.warn(`MongoDB Atlas unavailable on current network (${err.message}).`);
+      console.warn('Activating local JSON persistence store (server/.local-db.json) so local dev stays online.');
+      await initLocalStore();
+      console.log('Local store initialized and seeded.');
+      return;
     }
     console.warn(`Local MongoDB at ${uri} unavailable (${err.message}).`);
     console.warn('Activating local JSON persistence store (server/.local-db.json) so the app runs seamlessly.');
