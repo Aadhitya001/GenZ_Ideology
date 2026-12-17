@@ -1,19 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../utils/api';
+import UserProjectsPanel from './portal/UserProjectsPanel';
+import UserEmployeeHrPanel from './portal/UserEmployeeHrPanel';
+import UserHelpdeskPanel from './portal/UserHelpdeskPanel';
+
+const PORTAL_TABS = [
+  { id: 'learning', label: 'Learning & Invoices' },
+  { id: 'projects', label: 'My Projects' },
+  { id: 'employee', label: 'Employee HR & Payslips' },
+  { id: 'helpdesk', label: 'Helpdesk & Notices' }
+];
 
 export default function StudentPortalModal({
   isOpen,
   onClose,
   enrollments,
   offerLetters = [],
+  announcements = [],
   onUpdateEnrollments,
   onUpdateOfferLetters,
   onClearSession,
   onOpenCertificate,
   onOpenOfferLetter,
   onOpenInvoice,
+  onOpenIdCard,
+  onOpenExperience,
+  onOpenPayslip,
   onToast
 }) {
+  const [portalTab, setPortalTab] = useState('learning');
   const [lookupEmail, setLookupEmail] = useState('');
   const [lookupVerify, setLookupVerify] = useState('');
   const [searching, setSearching] = useState(false);
@@ -125,14 +140,14 @@ export default function StudentPortalModal({
         <div className="px-6 py-4 border-b border-white/10 bg-abyss flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div>
             <span className="text-[10px] uppercase tracking-[0.24em] text-cyanAurora font-bold">
-              Student Learning Portal
+              Unified User ERP Workspace
             </span>
             <h3 className="text-xl sm:text-2xl font-bold silver-foil-text">
-              Unlocked Internships &amp; Courses
+              Student, Employee &amp; Client Portal
             </h3>
           </div>
           <div className="flex items-center gap-2">
-            {(enrollments.length > 0 || offerLetters.length > 0) && onClearSession && (
+            {(enrollments.length > 0 || offerLetters.length > 0) && onClearSession && portalTab === 'learning' && (
               <button
                 type="button"
                 onClick={onClearSession}
@@ -150,7 +165,46 @@ export default function StudentPortalModal({
           </div>
         </div>
 
+        {/* ERP Workspace Role Switcher */}
+        <div className="px-6 py-2.5 border-b border-white/10 bg-[#050c1d] flex flex-wrap gap-2 shrink-0">
+          {PORTAL_TABS.map((t) => {
+            const active = portalTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setPortalTab(t.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                  active
+                    ? 'btn-aurora border-cyanAurora'
+                    : 'bg-white/[0.04] border-white/15 text-silverMid hover:text-white hover:border-cyanAurora/40'
+                }`}
+              >
+                {t.label}
+                {t.id === 'helpdesk' && announcements.length > 0 ? ` (${announcements.length})` : ''}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="p-6 overflow-y-auto space-y-6">
+          {portalTab === 'projects' && <UserProjectsPanel onToast={onToast} />}
+
+          {portalTab === 'employee' && (
+            <UserEmployeeHrPanel
+              onOpenIdCard={onOpenIdCard}
+              onOpenExperience={onOpenExperience}
+              onOpenPayslip={onOpenPayslip}
+              onToast={onToast}
+            />
+          )}
+
+          {portalTab === 'helpdesk' && (
+            <UserHelpdeskPanel announcements={announcements} onToast={onToast} />
+          )}
+
+          {portalTab === 'learning' && (
+            <>
           {/* Two-Field Enrollment ID Ownership Lookup */}
           <form onSubmit={handleLookup} className="grid sm:grid-cols-5 gap-2.5">
             <input
@@ -391,6 +445,8 @@ export default function StudentPortalModal({
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

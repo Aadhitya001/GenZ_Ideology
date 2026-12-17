@@ -7,8 +7,11 @@ const {
   sendEmployeeIdCardEmail,
   sendEnrollmentUnlockEmails,
   sendExperienceLetterEmails,
+  sendLeaveStatusEmail,
   sendOfferLetterEmails,
-  sendTestEmail
+  sendPayslipEmail,
+  sendTestEmail,
+  sendTicketUpdateEmail
 } = require('../config/mailer');
 
 const router = express.Router();
@@ -729,6 +732,403 @@ router.post('/reset', async (req, res) => {
   } catch (err) {
     console.error('Factory reset error:', err);
     return res.status(500).json({ message: 'Failed to reset factory defaults.' });
+  }
+});
+
+// ---------- ERP: PROJECTS & DELIVERABLES ----------
+router.get('/projects', async (req, res) => {
+  try {
+    const [projects, nextProjectCode] = await Promise.all([
+      dataStore.listProjects(),
+      dataStore.computeNextProjectCode()
+    ]);
+    return res.json({ projects, nextProjectCode });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load projects.' });
+  }
+});
+
+router.post('/projects', async (req, res) => {
+  try {
+    const {
+      title,
+      category,
+      clientName,
+      clientEmail,
+      clientPhone,
+      assignedTo,
+      status,
+      progress,
+      totalBudget,
+      paidAmount,
+      dueDate,
+      deliverableUrl,
+      milestones,
+      notes
+    } = req.body || {};
+
+    if (!title || !clientName) {
+      return res.status(400).json({ message: 'Project title and client/student name are required.' });
+    }
+    const parsedMilestones = Array.isArray(milestones)
+      ? milestones
+      : String(milestones || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((t) => ({ title: t, completed: false }));
+
+    const project = await dataStore.createProject({
+      title: String(title).trim(),
+      category: category || 'Client Website',
+      clientName: String(clientName).trim(),
+      clientEmail: String(clientEmail || '').trim().toLowerCase(),
+      clientPhone: String(clientPhone || '').trim(),
+      assignedTo: String(assignedTo || 'GenZ Engineering Studio').trim(),
+      status: status || 'Planning',
+      progress: Number(progress) >= 0 ? Math.min(100, Number(progress)) : 15,
+      totalBudget: Math.max(0, Number(totalBudget) || 0),
+      paidAmount: Math.max(0, Number(paidAmount) || 0),
+      dueDate: String(dueDate || '').trim(),
+      deliverableUrl: String(deliverableUrl || '').trim(),
+      milestones: parsedMilestones,
+      notes: String(notes || '').trim()
+    });
+    const nextProjectCode = await dataStore.computeNextProjectCode();
+    return res.status(201).json({ project, nextProjectCode });
+  } catch (err) {
+    console.error('Create project error:', err);
+    return res.status(500).json({ message: 'Failed to create project.' });
+  }
+});
+
+router.patch('/projects/:id', async (req, res) => {
+  try {
+    const updates = { ...(req.body || {}) };
+    if (updates.totalBudget !== undefined) updates.totalBudget = Math.max(0, Number(updates.totalBudget) || 0);
+    if (updates.paidAmount !== undefined) updates.paidAmount = Math.max(0, Number(updates.paidAmount) || 0);
+    if (updates.progress !== undefined) updates.progress = Math.min(100, Math.max(0, Number(updates.progress) || 0));
+    const project = await dataStore.updateProject(req.params.id, updates);
+    if (!project) return res.status(404).json({ message: 'Project not found.' });
+    return res.json({ project });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update project.' });
+  }
+});
+
+router.patch('/projects/:id/milestones/:idx', async (req, res) => {
+  try {
+    const idx = parseInt(req.params.idx, 10);
+    if (Number.isNaN(idx) || idx < 0) return res.status(400).json({ message: 'Invalid milestone index.' });
+    const project = await dataStore.toggleProjectMilestone(req.params.id, idx);
+    if (!project) return res.status(404).json({ message: 'Project or milestone not found.' });
+    return res.json({ project });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to toggle milestone.' });
+  }
+});
+
+router.delete('/projects/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteProject(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Project not found.' });
+    const nextProjectCode = await dataStore.computeNextProjectCode();
+    return res.json({ message: 'Project deleted.', nextProjectCode });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete project.' });
+  }
+});
+
+// ---------- ERP: HR ATTENDANCE & LEAVES ----------
+router.get('/attendance', async (req, res) => {
+  try {
+    const attendance = await dataStore.listAttendance();
+    return res.json({ attendance });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load attendance.' });
+  }
+});
+
+router.post('/attendance', async (req, res) => {
+  try {
+    const { employeeId, employeeName, date, status, checkInTime, checkOutTime, workLog } = req.body || {};
+    if (!employeeId || !employeeName || !date) {
+      return res.status(400).json({ message: 'Employee ID, name, and date are required.' });
+    }
+    const record = await dataStore.createAttendance({
+      employeeId: String(employeeId).trim().toUpperCase(),
+      employeeName: String(employeeName).trim(),
+      date: String(date).trim(),
+      status: status || 'Present',
+      checkInTime: String(checkInTime || '').trim(),
+      checkOutTime: String(checkOutTime || '').trim(),
+      workLog: String(workLog || '').trim()
+    });
+    return res.status(201).json({ record });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to log attendance.' });
+  }
+});
+
+router.delete('/attendance/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteAttendance(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Attendance log not found.' });
+    return res.json({ message: 'Attendance log deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete attendance log.' });
+  }
+});
+
+router.get('/leaves', async (req, res) => {
+  try {
+    const leaves = await dataStore.listLeaves();
+    return res.json({ leaves });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load leave requests.' });
+  }
+});
+
+router.patch('/leaves/:id/status', async (req, res) => {
+  try {
+    const { status, adminNote, sendEmail } = req.body || {};
+    if (!['Pending', 'Approved', 'Rejected'].includes(status)) {
+      return res.status(400).json({ message: 'Valid leave status is required.' });
+    }
+    const leave = await dataStore.updateLeaveStatus(req.params.id, status, String(adminNote || '').trim());
+    if (!leave) return res.status(404).json({ message: 'Leave request not found.' });
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false && leave.employeeEmail) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendLeaveStatusEmail(leave, settings);
+    }
+    return res.json({ leave, emailStatus });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update leave request.' });
+  }
+});
+
+router.delete('/leaves/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteLeave(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Leave request not found.' });
+    return res.json({ message: 'Leave request deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete leave request.' });
+  }
+});
+
+// ---------- ERP: PAYROLL & PAYSLIPS ----------
+router.get('/payslips', async (req, res) => {
+  try {
+    const [payslips, nextPayslipId] = await Promise.all([
+      dataStore.listPayslips(),
+      dataStore.computeNextPayslipId()
+    ]);
+    return res.json({ payslips, nextPayslipId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load payslips.' });
+  }
+});
+
+router.post('/payslips', async (req, res) => {
+  try {
+    const {
+      employeeId,
+      employeeName,
+      employeeEmail,
+      designation,
+      department,
+      payPeriod,
+      payDate,
+      basicPay,
+      bonus,
+      deductions,
+      paymentMode,
+      transactionRef,
+      notes,
+      sendEmail
+    } = req.body || {};
+
+    if (!employeeId || !employeeName || !payPeriod || !payDate) {
+      return res.status(400).json({ message: 'Employee ID, name, pay period, and pay date are required.' });
+    }
+    const baseNum = Math.max(0, Number(basicPay) || 0);
+    const bonusNum = Math.max(0, Number(bonus) || 0);
+    const deductNum = Math.max(0, Number(deductions) || 0);
+    const netPay = Math.max(0, baseNum + bonusNum - deductNum);
+
+    const payslip = await dataStore.createPayslip({
+      employeeId: String(employeeId).trim().toUpperCase(),
+      employeeName: String(employeeName).trim(),
+      employeeEmail: String(employeeEmail || '').trim().toLowerCase(),
+      designation: String(designation || '').trim(),
+      department: String(department || 'Engineering & Mentorship').trim(),
+      payPeriod: String(payPeriod).trim(),
+      payDate: String(payDate).trim(),
+      basicPay: baseNum,
+      bonus: bonusNum,
+      deductions: deductNum,
+      netPay,
+      paymentMode: String(paymentMode || 'Bank Transfer / UPI').trim(),
+      transactionRef: String(transactionRef || '').trim(),
+      notes: String(notes || '').trim()
+    });
+
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false && payslip.employeeEmail) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendPayslipEmail(payslip, settings);
+    }
+
+    const nextPayslipId = await dataStore.computeNextPayslipId();
+    return res.status(201).json({ payslip, nextPayslipId, emailStatus });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to issue payslip.' });
+  }
+});
+
+router.delete('/payslips/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deletePayslip(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Payslip not found.' });
+    const nextPayslipId = await dataStore.computeNextPayslipId();
+    return res.json({ message: 'Payslip deleted.', nextPayslipId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete payslip.' });
+  }
+});
+
+// ---------- ERP: EXPENSES LEDGER ----------
+router.get('/expenses', async (req, res) => {
+  try {
+    const [expenses, nextExpenseId] = await Promise.all([
+      dataStore.listExpenses(),
+      dataStore.computeNextExpenseId()
+    ]);
+    return res.json({ expenses, nextExpenseId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load expenses.' });
+  }
+});
+
+router.post('/expenses', async (req, res) => {
+  try {
+    const { title, category, amount, expenseDate, vendor, paymentMode, notes } = req.body || {};
+    if (!title || !amount || !expenseDate) {
+      return res.status(400).json({ message: 'Title, amount, and expense date are required.' });
+    }
+    const expense = await dataStore.createExpense({
+      title: String(title).trim(),
+      category: category || 'Office & Operations',
+      amount: Math.max(0, Number(amount) || 0),
+      expenseDate: String(expenseDate).trim(),
+      vendor: String(vendor || '').trim(),
+      paymentMode: String(paymentMode || 'UPI / Bank').trim(),
+      notes: String(notes || '').trim()
+    });
+    const nextExpenseId = await dataStore.computeNextExpenseId();
+    return res.status(201).json({ expense, nextExpenseId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to log expense.' });
+  }
+});
+
+router.delete('/expenses/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteExpense(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Expense not found.' });
+    const nextExpenseId = await dataStore.computeNextExpenseId();
+    return res.json({ message: 'Expense deleted.', nextExpenseId });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete expense.' });
+  }
+});
+
+// ---------- ERP: HELPDESK TICKETS & ANNOUNCEMENTS ----------
+router.get('/tickets', async (req, res) => {
+  try {
+    const tickets = await dataStore.listTickets();
+    return res.json({ tickets });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load support tickets.' });
+  }
+});
+
+router.patch('/tickets/:id', async (req, res) => {
+  try {
+    const { status, adminReply, sendEmail } = req.body || {};
+    const updates = {};
+    if (status) updates.status = status;
+    if (adminReply !== undefined) updates.adminReply = String(adminReply).trim();
+    const ticket = await dataStore.updateTicket(req.params.id, updates);
+    if (!ticket) return res.status(404).json({ message: 'Ticket not found.' });
+    let emailStatus = { skipped: true };
+    if (sendEmail !== false && ticket.requesterEmail) {
+      const settings = await dataStore.getSettings();
+      emailStatus = await sendTicketUpdateEmail(ticket, settings);
+    }
+    return res.json({ ticket, emailStatus });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to update ticket.' });
+  }
+});
+
+router.delete('/tickets/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteTicket(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Ticket not found.' });
+    return res.json({ message: 'Ticket deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete ticket.' });
+  }
+});
+
+router.get('/announcements', async (req, res) => {
+  try {
+    const announcements = await dataStore.listAnnouncements();
+    return res.json({ announcements });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load announcements.' });
+  }
+});
+
+router.post('/announcements', async (req, res) => {
+  try {
+    const { title, audience, priority, message, pinned } = req.body || {};
+    if (!title || !message) {
+      return res.status(400).json({ message: 'Announcement title and message are required.' });
+    }
+    const announcement = await dataStore.createAnnouncement({
+      title: String(title).trim(),
+      audience: audience || 'All Users',
+      priority: priority || 'Normal',
+      message: String(message).trim(),
+      pinned: pinned !== false
+    });
+    return res.status(201).json({ announcement });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to publish announcement.' });
+  }
+});
+
+router.patch('/announcements/:id/pin', async (req, res) => {
+  try {
+    const announcement = await dataStore.toggleAnnouncementPinned(req.params.id);
+    if (!announcement) return res.status(404).json({ message: 'Announcement not found.' });
+    return res.json({ announcement });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to toggle announcement pin.' });
+  }
+});
+
+router.delete('/announcements/:id', async (req, res) => {
+  try {
+    const deleted = await dataStore.deleteAnnouncement(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Announcement not found.' });
+    return res.json({ message: 'Announcement deleted.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to delete announcement.' });
   }
 });
 

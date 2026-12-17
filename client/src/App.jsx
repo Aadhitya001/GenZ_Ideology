@@ -13,6 +13,7 @@ import OfferLetterModal from './components/OfferLetterModal';
 import IdCardModal from './components/IdCardModal';
 import ExperienceLetterModal from './components/ExperienceLetterModal';
 import InvoiceModal from './components/InvoiceModal';
+import PayslipModal from './components/PayslipModal';
 import PaymentCheckoutModal from './components/PaymentCheckoutModal';
 import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
@@ -38,6 +39,7 @@ export default function App() {
   const [services, setServices] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [careers, setCareers] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [apiError, setApiError] = useState('');
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -48,6 +50,7 @@ export default function App() {
   const [activeIdCardModal, setActiveIdCardModal] = useState(null);
   const [activeExpModal, setActiveExpModal] = useState(null);
   const [activeInvoiceModal, setActiveInvoiceModal] = useState(null);
+  const [activePayslipModal, setActivePayslipModal] = useState(null);
   const [offerLetters, setOfferLetters] = useState([]);
   const [checkoutProgram, setCheckoutProgram] = useState(null);
   const [portalOpen, setPortalOpen] = useState(false);
@@ -77,6 +80,7 @@ export default function App() {
       setServices(data.services || []);
       setPrograms(data.programs || []);
       setCareers(data.careers || []);
+      setAnnouncements(data.announcements || []);
       setApiError('');
     } catch (err) {
       setApiError(err.message || 'Unable to connect to Express API.');
@@ -370,7 +374,7 @@ export default function App() {
                   onClick={() => setPortalOpen(true)}
                   className="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/10 transition"
                 >
-                  Student Portal
+                  ERP Portal
                 </button>
               </div>
               <p className="text-xs text-silverDim pt-2">&copy; 2026 GenZ Ideology. All Rights Reserved.</p>
@@ -392,6 +396,7 @@ export default function App() {
         onClose={() => setPortalOpen(false)}
         enrollments={enrollments}
         offerLetters={offerLetters}
+        announcements={announcements}
         onUpdateEnrollments={updateEnrollmentsState}
         onUpdateOfferLetters={setOfferLetters}
         onClearSession={handleClearStudentSession}
@@ -406,6 +411,18 @@ export default function App() {
         onOpenInvoice={(enr) => {
           setPortalOpen(false);
           setActiveInvoiceModal(enr);
+        }}
+        onOpenIdCard={(card) => {
+          setPortalOpen(false);
+          setActiveIdCardModal(card);
+        }}
+        onOpenExperience={(exp) => {
+          setPortalOpen(false);
+          setActiveExpModal(exp);
+        }}
+        onOpenPayslip={(ps) => {
+          setPortalOpen(false);
+          setActivePayslipModal(ps);
         }}
         onToast={showToast}
       />
@@ -438,6 +455,7 @@ export default function App() {
         onViewIdCard={setActiveIdCardModal}
         onViewExperience={setActiveExpModal}
         onViewInvoice={setActiveInvoiceModal}
+        onViewPayslip={setActivePayslipModal}
         onToast={showToast}
       />
 
@@ -476,6 +494,13 @@ export default function App() {
         onToast={showToast}
       />
 
+      <PayslipModal
+        payslip={activePayslipModal}
+        settings={settings}
+        onClose={() => setActivePayslipModal(null)}
+        onToast={showToast}
+      />
+
       {/* Floating Quick Concierge Dock */}
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 p-1.5 rounded-full floating-dock no-print">
         <a
@@ -493,7 +518,7 @@ export default function App() {
           onClick={() => setPortalOpen(true)}
           className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
         >
-          Portal
+          ERP Portal
         </button>
         <button
           type="button"

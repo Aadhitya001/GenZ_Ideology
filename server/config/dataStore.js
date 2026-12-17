@@ -14,6 +14,13 @@ const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
 const EmployeeIdCard = require('../models/EmployeeIdCard');
 const ExperienceLetter = require('../models/ExperienceLetter');
+const Project = require('../models/Project');
+const Attendance = require('../models/Attendance');
+const LeaveRequest = require('../models/LeaveRequest');
+const Payslip = require('../models/Payslip');
+const Expense = require('../models/Expense');
+const SupportTicket = require('../models/SupportTicket');
+const Announcement = require('../models/Announcement');
 const {
   DEFAULT_SETTINGS,
   DEFAULT_SERVICES,
@@ -23,6 +30,13 @@ const {
   DEFAULT_OFFER_LETTERS,
   DEFAULT_ID_CARDS,
   DEFAULT_EXPERIENCE_LETTERS,
+  DEFAULT_PROJECTS,
+  DEFAULT_ATTENDANCE,
+  DEFAULT_LEAVES,
+  DEFAULT_PAYSLIPS,
+  DEFAULT_EXPENSES,
+  DEFAULT_TICKETS,
+  DEFAULT_ANNOUNCEMENTS,
   ensureSeeded,
   resetDatabaseToDefaults
 } = require('./seedDefaults');
@@ -98,6 +112,13 @@ async function createSeededLocalData() {
     offerLetters: DEFAULT_OFFER_LETTERS.map((o) => ({ ...o, _id: makeId(), createdAt: now })),
     idCards: DEFAULT_ID_CARDS.map((idC) => ({ ...idC, _id: makeId(), createdAt: now })),
     experienceLetters: DEFAULT_EXPERIENCE_LETTERS.map((ex) => ({ ...ex, _id: makeId(), createdAt: now })),
+    projects: DEFAULT_PROJECTS.map((pr) => ({ ...pr, _id: makeId(), createdAt: now })),
+    attendance: DEFAULT_ATTENDANCE.map((a) => ({ ...a, _id: makeId(), createdAt: now })),
+    leaves: DEFAULT_LEAVES.map((l) => ({ ...l, _id: makeId(), createdAt: now })),
+    payslips: DEFAULT_PAYSLIPS.map((ps) => ({ ...ps, _id: makeId(), createdAt: now })),
+    expenses: DEFAULT_EXPENSES.map((ep) => ({ ...ep, _id: makeId(), createdAt: now })),
+    tickets: DEFAULT_TICKETS.map((t) => ({ ...t, _id: makeId(), createdAt: now })),
+    announcements: DEFAULT_ANNOUNCEMENTS.map((an) => ({ ...an, _id: makeId(), createdAt: now })),
     inquiries: [],
     enrollments: []
   };
@@ -132,6 +153,34 @@ async function initLocalStore() {
       if (!Array.isArray(loaded.experienceLetters)) {
         const now = new Date().toISOString();
         loaded.experienceLetters = DEFAULT_EXPERIENCE_LETTERS.map((ex) => ({ ...ex, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.projects)) {
+        const now = new Date().toISOString();
+        loaded.projects = DEFAULT_PROJECTS.map((pr) => ({ ...pr, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.attendance)) {
+        const now = new Date().toISOString();
+        loaded.attendance = DEFAULT_ATTENDANCE.map((a) => ({ ...a, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.leaves)) {
+        const now = new Date().toISOString();
+        loaded.leaves = DEFAULT_LEAVES.map((l) => ({ ...l, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.payslips)) {
+        const now = new Date().toISOString();
+        loaded.payslips = DEFAULT_PAYSLIPS.map((ps) => ({ ...ps, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.expenses)) {
+        const now = new Date().toISOString();
+        loaded.expenses = DEFAULT_EXPENSES.map((ep) => ({ ...ep, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.tickets)) {
+        const now = new Date().toISOString();
+        loaded.tickets = DEFAULT_TICKETS.map((t) => ({ ...t, _id: makeId(), createdAt: now }));
+      }
+      if (!Array.isArray(loaded.announcements)) {
+        const now = new Date().toISOString();
+        loaded.announcements = DEFAULT_ANNOUNCEMENTS.map((an) => ({ ...an, _id: makeId(), createdAt: now }));
       }
       if (Array.isArray(loaded.programs)) {
         loaded.programs = loaded.programs.map((p, idx) => {
@@ -693,6 +742,13 @@ async function getStorageStats() {
     { key: 'offerLetters', label: 'Offer Letters', model: OfferLetter },
     { key: 'idCards', label: 'Employee ID Cards', model: EmployeeIdCard },
     { key: 'experienceLetters', label: 'Experience Letters', model: ExperienceLetter },
+    { key: 'projects', label: 'Projects & Deliverables', model: Project },
+    { key: 'attendance', label: 'Attendance Logs', model: Attendance },
+    { key: 'leaves', label: 'Leave Requests', model: LeaveRequest },
+    { key: 'payslips', label: 'Payroll & Payslips', model: Payslip },
+    { key: 'expenses', label: 'Expenses Ledger', model: Expense },
+    { key: 'tickets', label: 'Support Tickets', model: SupportTicket },
+    { key: 'announcements', label: 'ERP Notices', model: Announcement },
     { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
     { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
     { key: 'programs', label: 'Internships & Courses', model: Program },
@@ -761,6 +817,13 @@ async function getStorageStats() {
     { key: 'offerLetters', label: 'Offer Letters', rows: localData?.offerLetters || [] },
     { key: 'idCards', label: 'Employee ID Cards', rows: localData?.idCards || [] },
     { key: 'experienceLetters', label: 'Experience Letters', rows: localData?.experienceLetters || [] },
+    { key: 'projects', label: 'Projects & Deliverables', rows: localData?.projects || [] },
+    { key: 'attendance', label: 'Attendance Logs', rows: localData?.attendance || [] },
+    { key: 'leaves', label: 'Leave Requests', rows: localData?.leaves || [] },
+    { key: 'payslips', label: 'Payroll & Payslips', rows: localData?.payslips || [] },
+    { key: 'expenses', label: 'Expenses Ledger', rows: localData?.expenses || [] },
+    { key: 'tickets', label: 'Support Tickets', rows: localData?.tickets || [] },
+    { key: 'announcements', label: 'ERP Notices', rows: localData?.announcements || [] },
     { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
     { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
     { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
@@ -959,6 +1022,419 @@ async function deleteExperienceLetter(id) {
   return localData.experienceLetters.length < before;
 }
 
+// -------- ERP: PROJECTS & MILESTONES --------
+async function computeNextPrefixedId(Model, localArrName, field, basePrefix) {
+  const rows =
+    activeMode === 'mongodb'
+      ? await Model.find({ [field]: { $regex: `^${basePrefix}` } }).select(field).lean()
+      : (localData[localArrName] || []).filter((r) => String(r[field] || '').startsWith(basePrefix));
+  let maxSeq = 100;
+  rows.forEach((r) => {
+    const num = parseInt(String(r[field] || '').slice(basePrefix.length), 10);
+    if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+  });
+  return `${basePrefix}${maxSeq + 1}`;
+}
+
+async function computeNextProjectCode() {
+  return computeNextPrefixedId(Project, 'projects', 'projectCode', `PRJ-${new Date().getFullYear()}-`);
+}
+
+async function listProjects() {
+  if (activeMode === 'mongodb') return Project.find().sort({ createdAt: -1 }).lean();
+  return [...(localData.projects || [])];
+}
+
+async function findProjectById(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Project.findById(id).lean();
+  }
+  return (localData.projects || []).find((p) => p._id === id) || null;
+}
+
+async function findProjectsByLookup(queryText) {
+  const clean = String(queryText || '').trim();
+  const upper = clean.toUpperCase();
+  const lower = clean.toLowerCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') {
+    return Project.find({
+      $or: [{ projectCode: upper }, { clientEmail: lower }]
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+  return (localData.projects || []).filter(
+    (p) =>
+      String(p.projectCode || '').toUpperCase() === upper ||
+      String(p.clientEmail || '').toLowerCase() === lower
+  );
+}
+
+async function createProject(payload) {
+  const milestones = Array.isArray(payload.milestones) && payload.milestones.length
+    ? payload.milestones
+    : [
+        { title: 'Architecture & Scope Finalized', completed: true },
+        { title: 'Core Implementation & Testing', completed: false },
+        { title: 'Review / Documentation & Delivery', completed: false }
+      ];
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextProjectCode, async (projectCode) =>
+      (await Project.create({ ...payload, projectCode, milestones })).toObject()
+    );
+  }
+  const projectCode = await computeNextProjectCode();
+  const item = {
+    ...payload,
+    projectCode,
+    milestones,
+    _id: makeId(),
+    createdAt: new Date().toISOString()
+  };
+  if (!Array.isArray(localData.projects)) localData.projects = [];
+  localData.projects.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function updateProject(id, updates) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await Project.findById(id);
+    if (!doc) return null;
+    Object.assign(doc, updates);
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.projects || []).find((p) => p._id === id);
+  if (!item) return null;
+  Object.assign(item, updates);
+  saveLocal();
+  return item;
+}
+
+async function toggleProjectMilestone(id, idx) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await Project.findById(id);
+    if (!doc || !doc.milestones[idx]) return null;
+    doc.milestones[idx].completed = !doc.milestones[idx].completed;
+    const done = doc.milestones.filter((m) => m.completed).length;
+    doc.progress = Math.round((done / doc.milestones.length) * 100);
+    if (doc.progress === 100) doc.status = 'Delivered';
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.projects || []).find((p) => p._id === id);
+  if (!item || !item.milestones?.[idx]) return null;
+  item.milestones[idx].completed = !item.milestones[idx].completed;
+  const done = item.milestones.filter((m) => m.completed).length;
+  item.progress = Math.round((done / item.milestones.length) * 100);
+  if (item.progress === 100) item.status = 'Delivered';
+  saveLocal();
+  return item;
+}
+
+async function deleteProject(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Project.findByIdAndDelete(id);
+  }
+  const before = (localData.projects || []).length;
+  localData.projects = (localData.projects || []).filter((p) => p._id !== id);
+  saveLocal();
+  return localData.projects.length < before;
+}
+
+// -------- ERP: ATTENDANCE --------
+async function listAttendance() {
+  if (activeMode === 'mongodb') return Attendance.find().sort({ date: -1, createdAt: -1 }).lean();
+  return [...(localData.attendance || [])];
+}
+
+async function findAttendanceByEmployee(employeeId) {
+  const clean = String(employeeId || '').trim().toUpperCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') return Attendance.find({ employeeId: clean }).sort({ date: -1, createdAt: -1 }).lean();
+  return (localData.attendance || []).filter((a) => String(a.employeeId || '').toUpperCase() === clean);
+}
+
+async function createAttendance(payload) {
+  if (activeMode === 'mongodb') {
+    return (await Attendance.create(payload)).toObject();
+  }
+  const item = { ...payload, _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.attendance)) localData.attendance = [];
+  localData.attendance.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function deleteAttendance(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Attendance.findByIdAndDelete(id);
+  }
+  const before = (localData.attendance || []).length;
+  localData.attendance = (localData.attendance || []).filter((a) => a._id !== id);
+  saveLocal();
+  return localData.attendance.length < before;
+}
+
+// -------- ERP: LEAVE REQUESTS --------
+async function computeNextLeaveId() {
+  return computeNextPrefixedId(LeaveRequest, 'leaves', 'leaveId', `LVE-${new Date().getFullYear()}-`);
+}
+
+async function listLeaves() {
+  if (activeMode === 'mongodb') return LeaveRequest.find().sort({ createdAt: -1 }).lean();
+  return [...(localData.leaves || [])];
+}
+
+async function findLeavesByEmployee(employeeId) {
+  const clean = String(employeeId || '').trim().toUpperCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') return LeaveRequest.find({ employeeId: clean }).sort({ createdAt: -1 }).lean();
+  return (localData.leaves || []).filter((l) => String(l.employeeId || '').toUpperCase() === clean);
+}
+
+async function createLeave(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextLeaveId, async (leaveId) =>
+      (await LeaveRequest.create({ ...payload, leaveId, status: 'Pending' })).toObject()
+    );
+  }
+  const leaveId = await computeNextLeaveId();
+  const item = { ...payload, leaveId, status: 'Pending', _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.leaves)) localData.leaves = [];
+  localData.leaves.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function updateLeaveStatus(id, status, adminNote = '') {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await LeaveRequest.findById(id);
+    if (!doc) return null;
+    doc.status = status;
+    if (adminNote !== undefined) doc.adminNote = adminNote;
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.leaves || []).find((l) => l._id === id);
+  if (!item) return null;
+  item.status = status;
+  if (adminNote !== undefined) item.adminNote = adminNote;
+  saveLocal();
+  return item;
+}
+
+async function deleteLeave(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return LeaveRequest.findByIdAndDelete(id);
+  }
+  const before = (localData.leaves || []).length;
+  localData.leaves = (localData.leaves || []).filter((l) => l._id !== id);
+  saveLocal();
+  return localData.leaves.length < before;
+}
+
+// -------- ERP: PAYSLIPS --------
+async function computeNextPayslipId() {
+  return computeNextPrefixedId(Payslip, 'payslips', 'payslipId', `PAY-${new Date().getFullYear()}-`);
+}
+
+async function listPayslips() {
+  if (activeMode === 'mongodb') return Payslip.find().sort({ createdAt: -1 }).lean();
+  return [...(localData.payslips || [])];
+}
+
+async function findPayslipsByEmployee(employeeId) {
+  const clean = String(employeeId || '').trim().toUpperCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') return Payslip.find({ employeeId: clean }).sort({ createdAt: -1 }).lean();
+  return (localData.payslips || []).filter((p) => String(p.employeeId || '').toUpperCase() === clean);
+}
+
+async function createPayslip(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextPayslipId, async (payslipId) =>
+      (await Payslip.create({ ...payload, payslipId })).toObject()
+    );
+  }
+  const payslipId = await computeNextPayslipId();
+  const item = { ...payload, payslipId, _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.payslips)) localData.payslips = [];
+  localData.payslips.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function deletePayslip(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Payslip.findByIdAndDelete(id);
+  }
+  const before = (localData.payslips || []).length;
+  localData.payslips = (localData.payslips || []).filter((p) => p._id !== id);
+  saveLocal();
+  return localData.payslips.length < before;
+}
+
+// -------- ERP: EXPENSES --------
+async function computeNextExpenseId() {
+  return computeNextPrefixedId(Expense, 'expenses', 'expenseId', `EXP-${new Date().getFullYear()}-`);
+}
+
+async function listExpenses() {
+  if (activeMode === 'mongodb') return Expense.find().sort({ expenseDate: -1, createdAt: -1 }).lean();
+  return [...(localData.expenses || [])];
+}
+
+async function createExpense(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextExpenseId, async (expenseId) =>
+      (await Expense.create({ ...payload, expenseId })).toObject()
+    );
+  }
+  const expenseId = await computeNextExpenseId();
+  const item = { ...payload, expenseId, _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.expenses)) localData.expenses = [];
+  localData.expenses.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function deleteExpense(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Expense.findByIdAndDelete(id);
+  }
+  const before = (localData.expenses || []).length;
+  localData.expenses = (localData.expenses || []).filter((e) => e._id !== id);
+  saveLocal();
+  return localData.expenses.length < before;
+}
+
+// -------- ERP: SUPPORT TICKETS --------
+async function computeNextTicketId() {
+  return computeNextPrefixedId(SupportTicket, 'tickets', 'ticketId', `TKT-${new Date().getFullYear()}-`);
+}
+
+async function listTickets() {
+  if (activeMode === 'mongodb') return SupportTicket.find().sort({ createdAt: -1 }).lean();
+  return [...(localData.tickets || [])];
+}
+
+async function findTicketsByLookup(emailOrRef) {
+  const clean = String(emailOrRef || '').trim();
+  const lower = clean.toLowerCase();
+  const upper = clean.toUpperCase();
+  if (!clean) return [];
+  if (activeMode === 'mongodb') {
+    return SupportTicket.find({
+      $or: [{ requesterEmail: lower }, { referenceId: upper }, { ticketId: upper }]
+    })
+      .sort({ createdAt: -1 })
+      .lean();
+  }
+  return (localData.tickets || []).filter(
+    (t) =>
+      String(t.requesterEmail || '').toLowerCase() === lower ||
+      String(t.referenceId || '').toUpperCase() === upper ||
+      String(t.ticketId || '').toUpperCase() === upper
+  );
+}
+
+async function createTicket(payload) {
+  if (activeMode === 'mongodb') {
+    return createWithUniqueIdRetry(computeNextTicketId, async (ticketId) =>
+      (await SupportTicket.create({ ...payload, ticketId, status: 'Open' })).toObject()
+    );
+  }
+  const ticketId = await computeNextTicketId();
+  const item = { ...payload, ticketId, status: 'Open', _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.tickets)) localData.tickets = [];
+  localData.tickets.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function updateTicket(id, updates) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await SupportTicket.findById(id);
+    if (!doc) return null;
+    Object.assign(doc, updates);
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.tickets || []).find((t) => t._id === id);
+  if (!item) return null;
+  Object.assign(item, updates);
+  saveLocal();
+  return item;
+}
+
+async function deleteTicket(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return SupportTicket.findByIdAndDelete(id);
+  }
+  const before = (localData.tickets || []).length;
+  localData.tickets = (localData.tickets || []).filter((t) => t._id !== id);
+  saveLocal();
+  return localData.tickets.length < before;
+}
+
+// -------- ERP: ANNOUNCEMENTS --------
+async function listAnnouncements() {
+  if (activeMode === 'mongodb') return Announcement.find().sort({ pinned: -1, createdAt: -1 }).lean();
+  return [...(localData.announcements || [])];
+}
+
+async function createAnnouncement(payload) {
+  if (activeMode === 'mongodb') {
+    return (await Announcement.create(payload)).toObject();
+  }
+  const item = { ...payload, _id: makeId(), createdAt: new Date().toISOString() };
+  if (!Array.isArray(localData.announcements)) localData.announcements = [];
+  localData.announcements.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function toggleAnnouncementPinned(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    const doc = await Announcement.findById(id);
+    if (!doc) return null;
+    doc.pinned = !doc.pinned;
+    await doc.save();
+    return doc.toObject();
+  }
+  const item = (localData.announcements || []).find((a) => a._id === id);
+  if (!item) return null;
+  item.pinned = !item.pinned;
+  saveLocal();
+  return item;
+}
+
+async function deleteAnnouncement(id) {
+  if (activeMode === 'mongodb') {
+    if (!isValidMongoId(id)) return null;
+    return Announcement.findByIdAndDelete(id);
+  }
+  const before = (localData.announcements || []).length;
+  localData.announcements = (localData.announcements || []).filter((a) => a._id !== id);
+  saveLocal();
+  return localData.announcements.length < before;
+}
+
 // -------- RESET --------
 async function resetDefaults() {
   if (activeMode === 'mongodb') {
@@ -1025,5 +1501,42 @@ module.exports = {
   createExperienceLetter,
   toggleExperienceStatus,
   deleteExperienceLetter,
+  computeNextProjectCode,
+  listProjects,
+  findProjectById,
+  findProjectsByLookup,
+  createProject,
+  updateProject,
+  toggleProjectMilestone,
+  deleteProject,
+  listAttendance,
+  findAttendanceByEmployee,
+  createAttendance,
+  deleteAttendance,
+  computeNextLeaveId,
+  listLeaves,
+  findLeavesByEmployee,
+  createLeave,
+  updateLeaveStatus,
+  deleteLeave,
+  computeNextPayslipId,
+  listPayslips,
+  findPayslipsByEmployee,
+  createPayslip,
+  deletePayslip,
+  computeNextExpenseId,
+  listExpenses,
+  createExpense,
+  deleteExpense,
+  computeNextTicketId,
+  listTickets,
+  findTicketsByLookup,
+  createTicket,
+  updateTicket,
+  deleteTicket,
+  listAnnouncements,
+  createAnnouncement,
+  toggleAnnouncementPinned,
+  deleteAnnouncement,
   resetDefaults
 };

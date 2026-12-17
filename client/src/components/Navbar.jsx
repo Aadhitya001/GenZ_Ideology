@@ -44,7 +44,7 @@ export default function Navbar({
                   onClick={onOpenAdmin}
                   className="px-3 py-1 rounded-full bg-cyanAurora/15 border border-cyanAurora/50 text-cyanAurora hover:bg-cyanAurora hover:text-obsidian font-semibold transition"
                 >
-                  Open CMS Studio
+                  Open ERP Studio
                 </button>
                 <button
                   onClick={onLogout}
@@ -93,7 +93,7 @@ export default function Navbar({
                 onClick={onOpenPortal}
                 className="px-3.5 py-2 rounded-full text-xs font-bold tracking-wider uppercase border border-cyanAurora/40 text-cyanAurora hover:bg-cyanAurora/15 transition whitespace-nowrap"
               >
-                Student Portal{unlockedCount > 0 ? ` (${unlockedCount})` : ''}
+                ERP Portal{unlockedCount > 0 ? ` (${unlockedCount})` : ''}
               </button>
               <a
                 href={settings.communityUrl}
@@ -110,7 +110,7 @@ export default function Navbar({
                     onClick={onOpenAdmin}
                     className="px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase btn-aurora whitespace-nowrap"
                   >
-                    CMS Studio
+                    ERP Studio
                   </button>
                   <button
                     onClick={onLogout}
@@ -157,7 +157,7 @@ export default function Navbar({
                 }}
                 className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase border border-cyanAurora/45 text-cyanAurora"
               >
-                Student Portal{unlockedCount > 0 ? ` (${unlockedCount})` : ''}
+                ERP Portal{unlockedCount > 0 ? ` (${unlockedCount})` : ''}
               </button>
               <a
                 href={settings.communityUrl}
@@ -176,7 +176,7 @@ export default function Navbar({
                     }}
                     className="flex-1 px-4 py-2.5 rounded-xl text-xs font-bold tracking-wider uppercase btn-aurora"
                   >
-                    CMS Studio
+                    ERP Studio
                   </button>
                   <button
                     onClick={() => {

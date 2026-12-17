@@ -1051,6 +1051,110 @@ async function sendExperienceLetterEmails(exp, settings) {
   };
 }
 
+async function sendPayslipEmail(payslip, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  if (!isValidEmail(payslip.employeeEmail)) {
+    return { sent: false, reason: 'NO_VALID_EMPLOYEE_EMAIL' };
+  }
+  const html = buildEmailShell({
+    badgeText: 'PAYSLIP ISSUED',
+    subtitle: 'GenZ Ideology HR & Payroll Desk • MSME Reg: UDYAM-TN-20-0268169',
+    title: `Payslip Ready for ${payslip.payPeriod}`,
+    refCode: payslip.payslipId,
+    greetingName: payslip.employeeName,
+    introHtml: `<p style="margin:0;">Your official salary / stipend payslip for <strong>${escapeHtml(payslip.payPeriod)}</strong> has been generated. Open the User ERP Portal to view or download the A4 signed PDF/PNG.</p>`,
+    spotlightLabel: 'Net Pay Disbursed',
+    spotlightValue: `INR ${Number(payslip.netPay || 0).toLocaleString('en-IN')}`,
+    detailPairs: [
+      { label: 'Payslip ID', value: payslip.payslipId },
+      { label: 'Employee ID', value: payslip.employeeId },
+      { label: 'Pay Date', value: payslip.payDate },
+      { label: 'Payment Ref', value: payslip.transactionRef || payslip.paymentMode }
+    ],
+    ctaPrimary: { label: 'Open User ERP Portal', href: `${appUrl}/#intern-courses` },
+    settings
+  });
+  const res = await sendMailSafe({
+    to: payslip.employeeEmail,
+    replyTo: adminEmail,
+    subject: `Payslip ${payslip.payslipId} (${payslip.payPeriod}) — GenZ Ideology`,
+    text: `Hi ${payslip.employeeName}, your payslip ${payslip.payslipId} for ${payslip.payPeriod} (Net Pay: INR ${payslip.netPay}) is ready in the User ERP Portal.`,
+    html
+  });
+  return { sent: res.sent, reason: res.reason || null };
+}
+
+async function sendLeaveStatusEmail(leave, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  if (!isValidEmail(leave.employeeEmail)) {
+    return { sent: false, reason: 'NO_VALID_EMPLOYEE_EMAIL' };
+  }
+  const html = buildEmailShell({
+    badgeText: `LEAVE ${String(leave.status || '').toUpperCase()}`,
+    subtitle: 'GenZ Ideology HR Leave Desk',
+    title: `Leave Request ${leave.leaveId}: ${leave.status}`,
+    refCode: leave.leaveId,
+    greetingName: leave.employeeName,
+    introHtml: `<p style="margin:0;">Your <strong>${escapeHtml(leave.leaveType)}</strong> request (${escapeHtml(leave.fromDate)} to ${escapeHtml(leave.toDate)}) has been updated to <strong>${escapeHtml(leave.status)}</strong>.</p>`,
+    spotlightLabel: 'Leave Status',
+    spotlightValue: `${leave.status} (${leave.fromDate} → ${leave.toDate})`,
+    detailPairs: [
+      { label: 'Employee ID', value: leave.employeeId },
+      { label: 'Leave Type', value: leave.leaveType },
+      { label: 'Reason', value: leave.reason },
+      { label: 'Admin Note', value: leave.adminNote || 'Processed by HR Desk' }
+    ],
+    ctaPrimary: { label: 'Check HR Hub', href: `${appUrl}/#intern-courses` },
+    settings
+  });
+  const res = await sendMailSafe({
+    to: leave.employeeEmail,
+    replyTo: adminEmail,
+    subject: `Leave Request ${leave.leaveId} — ${leave.status}`,
+    text: `Hi ${leave.employeeName}, your leave request ${leave.leaveId} (${leave.fromDate} to ${leave.toDate}) is ${leave.status}. ${leave.adminNote || ''}`,
+    html
+  });
+  return { sent: res.sent, reason: res.reason || null };
+}
+
+async function sendTicketUpdateEmail(ticket, settings) {
+  const adminEmail = (settings?.email || process.env.SMTP_USER || 'genzideology786@gmail.com').trim();
+  const appUrl = getAppBaseUrl();
+  if (!isValidEmail(ticket.requesterEmail)) {
+    return { sent: false, reason: 'NO_VALID_EMAIL' };
+  }
+  const html = buildEmailShell({
+    badgeText: `TICKET ${String(ticket.status || 'OPEN').toUpperCase()}`,
+    subtitle: 'GenZ Ideology ERP Helpdesk & Viva Support',
+    title: `Ticket ${ticket.ticketId}: ${ticket.subject}`,
+    refCode: ticket.ticketId,
+    greetingName: ticket.requesterName,
+    introHtml: `<p style="margin:0;">Support ticket <strong>${escapeHtml(ticket.ticketId)}</strong> status: <strong>${escapeHtml(ticket.status)}</strong>.</p>`,
+    spotlightLabel: ticket.category,
+    spotlightValue: ticket.subject,
+    detailPairs: [
+      { label: 'Ticket ID', value: ticket.ticketId },
+      { label: 'Priority', value: ticket.priority },
+      { label: 'Reference', value: ticket.referenceId || 'General' },
+      { label: 'Status', value: ticket.status }
+    ],
+    noteLabel: ticket.adminReply ? 'Studio / Mentor Resolution' : 'Your Ticket Message',
+    noteValue: ticket.adminReply || ticket.message,
+    ctaPrimary: { label: 'View in User ERP Portal', href: `${appUrl}/#intern-courses` },
+    settings
+  });
+  const res = await sendMailSafe({
+    to: ticket.requesterEmail,
+    replyTo: adminEmail,
+    subject: `[${ticket.ticketId}] ${ticket.status}: ${ticket.subject}`,
+    text: `Hi ${ticket.requesterName}, ticket ${ticket.ticketId} (${ticket.subject}) is ${ticket.status}. ${ticket.adminReply || ticket.message}`,
+    html
+  });
+  return { sent: res.sent, reason: res.reason || null };
+}
+
 module.exports = {
   sendInquiryEmails,
   sendEnrollmentPendingApprovalEmails,
@@ -1059,5 +1163,8 @@ module.exports = {
   sendOfferLetterEmails,
   sendEmployeeIdCardEmail,
   sendExperienceLetterEmails,
+  sendPayslipEmail,
+  sendLeaveStatusEmail,
+  sendTicketUpdateEmail,
   sendTestEmail
 };

@@ -3,7 +3,8 @@ const dataStore = require('../config/dataStore');
 const {
   sendInquiryEmails,
   sendEnrollmentPendingApprovalEmails,
-  sendCertificateIssuedEmails
+  sendCertificateIssuedEmails,
+  sendTicketUpdateEmail
 } = require('../config/mailer');
 
 const router = express.Router();
@@ -25,11 +26,12 @@ function sanitizeSettings(doc) {
 // GET /api/bootstrap
 router.get('/bootstrap', async (req, res) => {
   try {
-    const [settingsDoc, services, programs, careers] = await Promise.all([
+    const [settingsDoc, services, programs, careers, announcements] = await Promise.all([
       dataStore.getSettings(),
       dataStore.listServices(),
       dataStore.listPrograms(),
-      dataStore.listCareers()
+      dataStore.listCareers(),
+      dataStore.listAnnouncements()
     ]);
 
     const publicPrograms = (programs || []).map(({ driveLink, ...rest }) => rest);
@@ -40,7 +42,8 @@ router.get('/bootstrap', async (req, res) => {
       upiId: process.env.UPI_ID || '9043577343@ybl',
       services,
       programs: publicPrograms,
-      careers
+      careers,
+      announcements: (announcements || []).slice(0, 8)
     });
   } catch (err) {
     console.error('Bootstrap error:', err);
@@ -323,6 +326,179 @@ router.post('/enrollments/:id/complete', async (req, res) => {
   } catch (err) {
     console.error('Complete program error:', err);
     return res.status(500).json({ message: 'Failed to complete program and issue certificate.' });
+  }
+});
+
+// ---------- USER ERP WORKSPACE ENDPOINTS (EMPLOYEES, CLIENTS, SUPPORT) ----------
+router.get('/erp/announcements', async (req, res) => {
+  try {
+    const announcements = await dataStore.listAnnouncements();
+    return res.json({ announcements });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load ERP announcements.' });
+  }
+});
+
+// GET /api/erp/projects/lookup?query=PRJ-2026-101 or email
+router.get('/erp/projects/lookup', async (req, res) => {
+  try {
+    const query = String(req.query.query || '').trim();
+    if (!query) {
+      return res.status(400).json({ message: 'Enter your Project Code (e.g., PRJ-2026-101) or Email.' });
+    }
+    const projects = await dataStore.findProjectsByLookup(query);
+    return res.json({ projects });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to look up projects.' });
+  }
+});
+
+// GET /api/erp/employee-hub?employeeId=GZI-EMP-2026-101&email=...
+router.get('/erp/employee-hub', async (req, res) => {
+  try {
+    const employeeId = String(req.query.employeeId || '').trim().toUpperCase();
+    const email = String(req.query.email || '').trim().toLowerCase();
+    if (!employeeId) {
+      return res.status(400).json({ message: 'Enter your Employee ID (e.g., GZI-EMP-2026-101).' });
+    }
+    const idCard = await dataStore.findIdCardByEmpId(employeeId);
+    if (!idCard) {
+      return res.status(404).json({ message: `No active Employee ID matching ${employeeId} found.` });
+    }
+    if (idCard.email && email && idCard.email.toLowerCase() !== email) {
+      return res.status(403).json({ message: 'Work email does not match the registered Employee ID.' });
+    }
+    if (idCard.email && !email) {
+      return res.status(400).json({ message: 'Enter both your Employee ID and registered Email to open your HR hub.' });
+    }
+
+    const [attendance, leaves, payslips, expLetters, allProjects] = await Promise.all([
+      dataStore.findAttendanceByEmployee(employeeId),
+      dataStore.findLeavesByEmployee(employeeId),
+      dataStore.findPayslipsByEmployee(employeeId),
+      dataStore.listExperienceLetters(),
+      dataStore.listProjects()
+    ]);
+
+    const experienceLetters = (expLetters || []).filter(
+      (x) => String(x.employeeCode || '').toUpperCase() === employeeId || (email && x.employeeEmail === email)
+    );
+    const assignedProjects = (allProjects || []).filter(
+      (p) =>
+        String(p.assignedTo || '').toUpperCase().includes(employeeId) ||
+        String(p.assignedTo || '').toLowerCase().includes(String(idCard.fullName || '').toLowerCase())
+    );
+
+    return res.json({
+      idCard,
+      attendance,
+      leaves,
+      payslips,
+      experienceLetters,
+      assignedProjects
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to load Employee HR Hub.' });
+  }
+});
+
+// POST /api/erp/attendance/checkin
+router.post('/erp/attendance/checkin', async (req, res) => {
+  try {
+    const { employeeId, email, status, workLog } = req.body || {};
+    const empCode = String(employeeId || '').trim().toUpperCase();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const idCard = await dataStore.findIdCardByEmpId(empCode);
+    if (!idCard) {
+      return res.status(404).json({ message: 'Valid Employee ID is required.' });
+    }
+    if (idCard.email && idCard.email.toLowerCase() !== cleanEmail) {
+      return res.status(403).json({ message: 'Registered employee email verification failed.' });
+    }
+    const now = new Date();
+    const date = now.toISOString().split('T')[0];
+    const checkInTime = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const record = await dataStore.createAttendance({
+      employeeId: empCode,
+      employeeName: idCard.fullName,
+      date,
+      status: status || 'Present',
+      checkInTime,
+      checkOutTime: '',
+      workLog: String(workLog || 'Checked in via User ERP Portal').trim()
+    });
+    return res.status(201).json({ record });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to submit attendance check-in.' });
+  }
+});
+
+// POST /api/erp/leaves
+router.post('/erp/leaves', async (req, res) => {
+  try {
+    const { employeeId, email, leaveType, fromDate, toDate, reason } = req.body || {};
+    const empCode = String(employeeId || '').trim().toUpperCase();
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const idCard = await dataStore.findIdCardByEmpId(empCode);
+    if (!idCard) {
+      return res.status(404).json({ message: 'Valid Employee ID is required.' });
+    }
+    if (idCard.email && idCard.email.toLowerCase() !== cleanEmail) {
+      return res.status(403).json({ message: 'Registered employee email verification failed.' });
+    }
+    if (!fromDate || !toDate || !reason) {
+      return res.status(400).json({ message: 'Leave dates and reason are required.' });
+    }
+    const leave = await dataStore.createLeave({
+      employeeId: empCode,
+      employeeName: idCard.fullName,
+      employeeEmail: idCard.email || cleanEmail,
+      leaveType: leaveType || 'Casual Leave',
+      fromDate: String(fromDate).trim(),
+      toDate: String(toDate).trim(),
+      reason: String(reason).trim()
+    });
+    return res.status(201).json({ leave });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to submit leave request.' });
+  }
+});
+
+// GET /api/erp/tickets/lookup?query=...
+router.get('/erp/tickets/lookup', async (req, res) => {
+  try {
+    const query = String(req.query.query || '').trim();
+    if (!query) return res.status(400).json({ message: 'Enter your Email, Reference ID, or Ticket ID.' });
+    const tickets = await dataStore.findTicketsByLookup(query);
+    return res.json({ tickets });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to look up support tickets.' });
+  }
+});
+
+// POST /api/erp/tickets
+router.post('/erp/tickets', async (req, res) => {
+  try {
+    const { requesterName, requesterEmail, requesterRole, referenceId, category, priority, subject, message } =
+      req.body || {};
+    if (!requesterName || !requesterEmail || !subject || !message) {
+      return res.status(400).json({ message: 'Name, email, subject, and message are required.' });
+    }
+    const ticket = await dataStore.createTicket({
+      requesterName: String(requesterName).trim(),
+      requesterEmail: String(requesterEmail).trim().toLowerCase(),
+      requesterRole: requesterRole || 'Student',
+      referenceId: String(referenceId || '').trim().toUpperCase(),
+      category: category || 'Technical / Code Bug',
+      priority: priority || 'Medium',
+      subject: String(subject).trim(),
+      message: String(message).trim()
+    });
+    const settings = await dataStore.getSettings();
+    const emailStatus = await sendTicketUpdateEmail(ticket, settings);
+    return res.status(201).json({ ticket, emailStatus });
+  } catch (err) {
+    return res.status(500).json({ message: 'Failed to raise support ticket.' });
   }
 });
 

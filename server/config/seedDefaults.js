@@ -9,6 +9,13 @@ const Enrollment = require('../models/Enrollment');
 const OfferLetter = require('../models/OfferLetter');
 const EmployeeIdCard = require('../models/EmployeeIdCard');
 const ExperienceLetter = require('../models/ExperienceLetter');
+const Project = require('../models/Project');
+const Attendance = require('../models/Attendance');
+const LeaveRequest = require('../models/LeaveRequest');
+const Payslip = require('../models/Payslip');
+const Expense = require('../models/Expense');
+const SupportTicket = require('../models/SupportTicket');
+const Announcement = require('../models/Announcement');
 
 const DEFAULT_SETTINGS = {
   singletonKey: 'primary',
@@ -217,6 +224,118 @@ const DEFAULT_EXPERIENCE_LETTERS = [
   }
 ];
 
+const DEFAULT_PROJECTS = [
+  {
+    projectCode: 'PRJ-2026-101',
+    title: 'AI Smart Campus Attendance & Analytics Portal',
+    category: 'Final-Year Project',
+    clientName: 'Arjun Karthik',
+    clientEmail: 'arjun.student@example.com',
+    clientPhone: '+91 90435 77343',
+    assignedTo: 'Karthik Raja (GZI-EMP-2026-101)',
+    status: 'In Progress',
+    progress: 50,
+    totalBudget: 6500,
+    paidAmount: 3500,
+    dueDate: '2026-12-30',
+    deliverableUrl: 'https://github.com/Aadhitya001/GenZ_Ideology',
+    milestones: [
+      { title: 'UI/UX Wireframe & Architecture Approved', completed: true },
+      { title: 'Backend REST API & Database Schema', completed: true },
+      { title: 'Model Training & Frontend Dashboard Integration', completed: false },
+      { title: 'IEEE Documentation & Final Viva Coaching', completed: false }
+    ],
+    notes: 'Priority final-year review scheduled for first week of next month.'
+  }
+];
+
+const DEFAULT_ATTENDANCE = [
+  {
+    employeeId: 'GZI-EMP-2026-101',
+    employeeName: 'Karthik Raja',
+    date: '2026-12-17',
+    status: 'Present',
+    checkInTime: '09:30 AM',
+    checkOutTime: '06:15 PM',
+    workLog: 'Mentored Full-Stack Internship batch and reviewed PRJ-2026-101 backend APIs.'
+  }
+];
+
+const DEFAULT_LEAVES = [
+  {
+    leaveId: 'LVE-2026-101',
+    employeeId: 'GZI-EMP-2026-101',
+    employeeName: 'Karthik Raja',
+    employeeEmail: 'genzideology786@gmail.com',
+    leaveType: 'Casual Leave',
+    fromDate: '2026-12-26',
+    toDate: '2026-12-26',
+    reason: 'Personal family event after Christmas batch review.',
+    status: 'Approved',
+    adminNote: 'Approved — handover completed with co-mentor.'
+  }
+];
+
+const DEFAULT_PAYSLIPS = [
+  {
+    payslipId: 'PAY-2026-101',
+    employeeId: 'GZI-EMP-2026-101',
+    employeeName: 'Karthik Raja',
+    employeeEmail: 'genzideology786@gmail.com',
+    designation: 'Lead Full-Stack Mentor',
+    department: 'Engineering & Mentorship',
+    payPeriod: 'November 2026',
+    payDate: '2026-12-01',
+    basicPay: 22000,
+    bonus: 3000,
+    deductions: 0,
+    netPay: 25000,
+    paymentMode: 'Bank Transfer / UPI',
+    transactionRef: 'UTR20261201GZI101',
+    notes: 'Includes ₹3,000 performance mentor bonus for full cohort completion.'
+  }
+];
+
+const DEFAULT_EXPENSES = [
+  {
+    expenseId: 'EXP-2026-101',
+    title: 'Cloud Hosting, Domain & Mail Infrastructure',
+    category: 'Cloud & Hosting',
+    amount: 2450,
+    expenseDate: '2026-12-05',
+    vendor: 'Vercel / MongoDB Atlas Cloud',
+    paymentMode: 'UPI / NetBanking',
+    notes: 'Monthly production server & database backup allocation.'
+  }
+];
+
+const DEFAULT_TICKETS = [
+  {
+    ticketId: 'TKT-2026-101',
+    requesterName: 'Arjun Karthik',
+    requesterEmail: 'arjun.student@example.com',
+    requesterRole: 'Student',
+    referenceId: 'PRJ-2026-101',
+    category: 'Viva & IEEE Guidance',
+    priority: 'Medium',
+    subject: 'Request IEEE Base Paper PPT Template for Review 2',
+    message: 'Need the formatted GenZ Ideology IEEE Review 2 architecture slide deck for my college guide.',
+    status: 'Resolved',
+    adminReply: 'Uploaded the IEEE Review 2 template to your project Drive folder and scheduled a 1:1 mock viva call.'
+  }
+];
+
+const DEFAULT_ANNOUNCEMENTS = [
+  {
+    title: 'GenZ Ideology Unified ERP Workspace Live',
+    audience: 'All Users',
+    priority: 'Important',
+    message:
+      'Students, Employees & Clients can now track live Projects, Daily Attendance, Leave Requests, Monthly Payslips, Support/Viva Tickets, Invoices, and Credentials from the User ERP Portal.',
+    pinned: true
+  }
+];
+
 let seedPromise = null;
 
 async function ensureSeeded() {
@@ -273,6 +392,27 @@ async function ensureSeeded() {
       if ((await ExperienceLetter.countDocuments()) === 0) {
         await ExperienceLetter.insertMany(DEFAULT_EXPERIENCE_LETTERS);
       }
+      if ((await Project.countDocuments()) === 0) {
+        await Project.insertMany(DEFAULT_PROJECTS);
+      }
+      if ((await Attendance.countDocuments()) === 0) {
+        await Attendance.insertMany(DEFAULT_ATTENDANCE);
+      }
+      if ((await LeaveRequest.countDocuments()) === 0) {
+        await LeaveRequest.insertMany(DEFAULT_LEAVES);
+      }
+      if ((await Payslip.countDocuments()) === 0) {
+        await Payslip.insertMany(DEFAULT_PAYSLIPS);
+      }
+      if ((await Expense.countDocuments()) === 0) {
+        await Expense.insertMany(DEFAULT_EXPENSES);
+      }
+      if ((await SupportTicket.countDocuments()) === 0) {
+        await SupportTicket.insertMany(DEFAULT_TICKETS);
+      }
+      if ((await Announcement.countDocuments()) === 0) {
+        await Announcement.insertMany(DEFAULT_ANNOUNCEMENTS);
+      }
     } catch (err) {
       if (err && err.code !== 11000) {
         throw err;
@@ -294,6 +434,13 @@ async function resetDatabaseToDefaults() {
     OfferLetter.deleteMany({}),
     EmployeeIdCard.deleteMany({}),
     ExperienceLetter.deleteMany({}),
+    Project.deleteMany({}),
+    Attendance.deleteMany({}),
+    LeaveRequest.deleteMany({}),
+    Payslip.deleteMany({}),
+    Expense.deleteMany({}),
+    SupportTicket.deleteMany({}),
+    Announcement.deleteMany({}),
     Inquiry.deleteMany({}),
     Enrollment.deleteMany({})
   ]);
@@ -309,6 +456,13 @@ module.exports = {
   DEFAULT_OFFER_LETTERS,
   DEFAULT_ID_CARDS,
   DEFAULT_EXPERIENCE_LETTERS,
+  DEFAULT_PROJECTS,
+  DEFAULT_ATTENDANCE,
+  DEFAULT_LEAVES,
+  DEFAULT_PAYSLIPS,
+  DEFAULT_EXPENSES,
+  DEFAULT_TICKETS,
+  DEFAULT_ANNOUNCEMENTS,
   ensureSeeded,
   resetDatabaseToDefaults
 };

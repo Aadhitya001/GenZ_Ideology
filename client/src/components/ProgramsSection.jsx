@@ -50,7 +50,7 @@ export default function ProgramsSection({
             onClick={onOpenPortal}
             className="px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/15 transition"
           >
-            Student Portal
+            ERP Portal
           </button>
         </div>
       </div>

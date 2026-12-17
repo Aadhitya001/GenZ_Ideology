@@ -10,24 +10,34 @@ import AdminCertificatesTab from './admin/AdminCertificatesTab';
 import AdminOfferLettersTab from './admin/AdminOfferLettersTab';
 import AdminIdCardsTab from './admin/AdminIdCardsTab';
 import AdminExperienceLettersTab from './admin/AdminExperienceLettersTab';
+import AdminProjectsTab from './admin/AdminProjectsTab';
+import AdminAttendanceLeaveTab from './admin/AdminAttendanceLeaveTab';
+import AdminPayrollTab from './admin/AdminPayrollTab';
+import AdminFinanceTab from './admin/AdminFinanceTab';
+import AdminHelpdeskTab from './admin/AdminHelpdeskTab';
 import AdminProgramsTab from './admin/AdminProgramsTab';
 import { AdminCareersTab, AdminServicesTab } from './admin/AdminServicesCareersTab';
 import { AdminEnrollmentsTab, AdminInquiriesTab } from './admin/AdminLeadsTab';
 import AdminSettingsTab from './admin/AdminSettingsTab';
 import {
+  AttendanceIcon,
   CareerIcon,
   CertIcon,
   CourseIcon,
   DatabaseIcon,
+  FinanceIcon,
   formatBytes,
   IdCardIcon,
   InboxIcon,
   InternIcon,
+  NoticeIcon,
   OverviewIcon,
+  ProjectIcon,
   RefreshIcon,
   RevenueIcon,
   ServiceIcon,
-  SettingsIcon
+  SettingsIcon,
+  TicketIcon
 } from './admin/AdminUi';
 
 const DEFAULT_CERT_NOTE =
@@ -102,6 +112,68 @@ const INITIAL_PROGRAM_FORM = (fee) => ({
   description: ''
 });
 
+const INITIAL_PROJECT_FORM = () => ({
+  title: '',
+  category: 'Client Website',
+  clientName: '',
+  clientEmail: '',
+  clientPhone: '',
+  assignedTo: 'GenZ Engineering Studio',
+  totalBudget: '5000',
+  paidAmount: '0',
+  dueDate: '',
+  deliverableUrl: '',
+  milestones: 'Architecture & Setup, Core Implementation, Testing & Review, Final Delivery'
+});
+
+const INITIAL_ATTENDANCE_FORM = () => ({
+  employeeId: '',
+  employeeName: '',
+  date: new Date().toISOString().split('T')[0],
+  status: 'Present',
+  checkInTime: '09:30 AM',
+  checkOutTime: '',
+  workLog: ''
+});
+
+const INITIAL_PAYSLIP_FORM = () => {
+  const now = new Date();
+  return {
+    employeeId: '',
+    employeeName: '',
+    employeeEmail: '',
+    designation: '',
+    department: 'Engineering & Mentorship',
+    payPeriod: now.toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+    payDate: now.toISOString().split('T')[0],
+    basicPay: '15000',
+    bonus: '0',
+    deductions: '0',
+    paymentMode: 'Bank Transfer / UPI',
+    transactionRef: '',
+    notes: '',
+    sendEmail: true
+  };
+};
+
+const INITIAL_EXPENSE_FORM = () => ({
+  title: '',
+  category: 'Office & Operations',
+  amount: '',
+  expenseDate: new Date().toISOString().split('T')[0],
+  vendor: '',
+  paymentMode: 'UPI / Bank',
+  notes: ''
+});
+
+const INITIAL_ANNOUNCEMENT_FORM = () => ({
+  title: '',
+  audience: 'All Users',
+  priority: 'Important',
+  message: '',
+  pinned: true
+});
+
 export default function AdminCmsModal({
   isOpen,
   onClose,
@@ -116,6 +188,7 @@ export default function AdminCmsModal({
   onViewIdCard,
   onViewExperience,
   onViewInvoice,
+  onViewPayslip,
   onToast
 }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -127,6 +200,16 @@ export default function AdminCmsModal({
   const [nextEmployeeId, setNextEmployeeId] = useState(`GZI-EMP-${new Date().getFullYear()}-102`);
   const [experienceLetters, setExperienceLetters] = useState([]);
   const [nextExpId, setNextExpId] = useState(`GZI-EXP-${new Date().getFullYear()}-102`);
+  const [projects, setProjects] = useState([]);
+  const [nextProjectCode, setNextProjectCode] = useState(`PRJ-${new Date().getFullYear()}-102`);
+  const [attendance, setAttendance] = useState([]);
+  const [leaves, setLeaves] = useState([]);
+  const [payslips, setPayslips] = useState([]);
+  const [nextPayslipId, setNextPayslipId] = useState(`PAY-${new Date().getFullYear()}-102`);
+  const [expenses, setExpenses] = useState([]);
+  const [nextExpenseId, setNextExpenseId] = useState(`EXP-${new Date().getFullYear()}-102`);
+  const [tickets, setTickets] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [adminPrograms, setAdminPrograms] = useState([]);
@@ -146,6 +229,11 @@ export default function AdminCmsModal({
   const [offerForm, setOfferForm] = useState(() => INITIAL_OFFER_FORM());
   const [idCardForm, setIdCardForm] = useState(() => INITIAL_ID_CARD_FORM());
   const [expForm, setExpForm] = useState(() => INITIAL_EXP_FORM());
+  const [projectForm, setProjectForm] = useState(() => INITIAL_PROJECT_FORM());
+  const [attendanceForm, setAttendanceForm] = useState(() => INITIAL_ATTENDANCE_FORM());
+  const [payslipForm, setPayslipForm] = useState(() => INITIAL_PAYSLIP_FORM());
+  const [expenseForm, setExpenseForm] = useState(() => INITIAL_EXPENSE_FORM());
+  const [announcementForm, setAnnouncementForm] = useState(() => INITIAL_ANNOUNCEMENT_FORM());
 
   const [internForm, setInternForm] = useState(() => INITIAL_PROGRAM_FORM('1499'));
   const [courseForm, setCourseForm] = useState(() => INITIAL_PROGRAM_FORM('999'));
@@ -176,7 +264,24 @@ export default function AdminCmsModal({
   const loadAdminResources = async () => {
     setLoadingAdminData(true);
     try {
-      const [certRes, offerRes, idCardRes, expRes, inqRes, setRes, enrRes, progRes, storageRes] = await Promise.all([
+      const [
+        certRes,
+        offerRes,
+        idCardRes,
+        expRes,
+        inqRes,
+        setRes,
+        enrRes,
+        progRes,
+        storageRes,
+        projRes,
+        attRes,
+        leaveRes,
+        payRes,
+        expenseRes,
+        tktRes,
+        annRes
+      ] = await Promise.all([
         apiRequest('/api/admin/certificates'),
         apiRequest('/api/admin/offer-letters'),
         apiRequest('/api/admin/id-cards'),
@@ -185,7 +290,14 @@ export default function AdminCmsModal({
         apiRequest('/api/admin/settings'),
         apiRequest('/api/admin/enrollments'),
         apiRequest('/api/admin/programs'),
-        apiRequest('/api/admin/storage')
+        apiRequest('/api/admin/storage'),
+        apiRequest('/api/admin/projects'),
+        apiRequest('/api/admin/attendance'),
+        apiRequest('/api/admin/leaves'),
+        apiRequest('/api/admin/payslips'),
+        apiRequest('/api/admin/expenses'),
+        apiRequest('/api/admin/tickets'),
+        apiRequest('/api/admin/announcements')
       ]);
       setCertificates(certRes.certificates || []);
       if (certRes.nextCertId) setNextCertId(certRes.nextCertId);
@@ -195,6 +307,16 @@ export default function AdminCmsModal({
       if (idCardRes.nextEmployeeId) setNextEmployeeId(idCardRes.nextEmployeeId);
       setExperienceLetters(expRes.experienceLetters || []);
       if (expRes.nextExpId) setNextExpId(expRes.nextExpId);
+      setProjects(projRes.projects || []);
+      if (projRes.nextProjectCode) setNextProjectCode(projRes.nextProjectCode);
+      setAttendance(attRes.attendance || []);
+      setLeaves(leaveRes.leaves || []);
+      setPayslips(payRes.payslips || []);
+      if (payRes.nextPayslipId) setNextPayslipId(payRes.nextPayslipId);
+      setExpenses(expenseRes.expenses || []);
+      if (expenseRes.nextExpenseId) setNextExpenseId(expenseRes.nextExpenseId);
+      setTickets(tktRes.tickets || []);
+      setAnnouncements(annRes.announcements || []);
       setInquiries(inqRes.inquiries || []);
       setEnrollments(enrRes.enrollments || []);
       if (Array.isArray(progRes?.programs)) setAdminPrograms(progRes.programs);
@@ -431,6 +553,249 @@ export default function AdminCmsModal({
     setActiveTab('offerLetters');
   };
 
+  const handlePrepareProjectFromInquiry = (inq) => {
+    const cleanTitle = String(inq.interest || '')
+      .replace(/^(internship|course|career application|waitlist notify request):\s*/i, '')
+      .trim();
+    setProjectForm({
+      ...INITIAL_PROJECT_FORM(),
+      title: cleanTitle ? `${cleanTitle} — ${inq.name}` : `Custom Project — ${inq.name}`,
+      clientName: inq.name || '',
+      clientEmail: inq.email || '',
+      clientPhone: inq.phone || ''
+    });
+    setActiveTab('projects');
+  };
+
+  // -------- ERP HANDLERS --------
+  const handleCreateProject = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/projects', {
+        method: 'POST',
+        body: JSON.stringify(projectForm)
+      });
+      setProjects((prev) => [res.project, ...prev]);
+      if (res.nextProjectCode) setNextProjectCode(res.nextProjectCode);
+      setProjectForm(INITIAL_PROJECT_FORM());
+      refreshStorageOnly();
+      onToast(`Project ${res.project.projectCode} created!`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleUpdateProject = async (id, updates) => {
+    try {
+      const res = await apiRequest(`/api/admin/projects/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates)
+      });
+      setProjects((prev) => prev.map((p) => (p._id === id ? res.project : p)));
+      onToast(`Updated ${res.project.projectCode}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleProjectMilestone = async (id, idx) => {
+    try {
+      const res = await apiRequest(`/api/admin/projects/${id}/milestones/${idx}`, { method: 'PATCH' });
+      setProjects((prev) => prev.map((p) => (p._id === id ? res.project : p)));
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteProject = async (proj) => {
+    try {
+      const res = await apiRequest(`/api/admin/projects/${proj._id}`, { method: 'DELETE' });
+      setProjects((prev) => prev.filter((p) => p._id !== proj._id));
+      if (res.nextProjectCode) setNextProjectCode(res.nextProjectCode);
+      refreshStorageOnly();
+      onToast(`Project ${proj.projectCode} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreateAttendance = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/attendance', {
+        method: 'POST',
+        body: JSON.stringify(attendanceForm)
+      });
+      setAttendance((prev) => [res.record, ...prev]);
+      setAttendanceForm(INITIAL_ATTENDANCE_FORM());
+      refreshStorageOnly();
+      onToast(`Attendance logged for ${res.record.employeeName}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteAttendance = async (att) => {
+    try {
+      await apiRequest(`/api/admin/attendance/${att._id}`, { method: 'DELETE' });
+      setAttendance((prev) => prev.filter((a) => a._id !== att._id));
+      refreshStorageOnly();
+      onToast('Attendance log removed');
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleUpdateLeaveStatus = async (leave, status) => {
+    const adminNote = window.prompt(`Optional admin remark for ${leave.leaveId} (${status}):`, leave.adminNote || '') ?? '';
+    try {
+      const res = await apiRequest(`/api/admin/leaves/${leave._id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, adminNote, sendEmail: true })
+      });
+      setLeaves((prev) => prev.map((l) => (l._id === leave._id ? res.leave : l)));
+      onToast(`Leave ${leave.leaveId} marked ${status}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteLeave = async (leave) => {
+    try {
+      await apiRequest(`/api/admin/leaves/${leave._id}`, { method: 'DELETE' });
+      setLeaves((prev) => prev.filter((l) => l._id !== leave._id));
+      refreshStorageOnly();
+      onToast(`Leave ${leave.leaveId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreatePayslip = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/payslips', {
+        method: 'POST',
+        body: JSON.stringify(payslipForm)
+      });
+      setPayslips((prev) => [res.payslip, ...prev]);
+      if (res.nextPayslipId) setNextPayslipId(res.nextPayslipId);
+      setPayslipForm(INITIAL_PAYSLIP_FORM());
+      refreshStorageOnly();
+      onToast(
+        res.emailStatus?.sent
+          ? `Payslip ${res.payslip.payslipId} issued & emailed!`
+          : `Payslip ${res.payslip.payslipId} issued!`
+      );
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeletePayslip = async (ps) => {
+    try {
+      const res = await apiRequest(`/api/admin/payslips/${ps._id}`, { method: 'DELETE' });
+      setPayslips((prev) => prev.filter((p) => p._id !== ps._id));
+      if (res.nextPayslipId) setNextPayslipId(res.nextPayslipId);
+      refreshStorageOnly();
+      onToast(`Payslip ${ps.payslipId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreateExpense = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/expenses', {
+        method: 'POST',
+        body: JSON.stringify(expenseForm)
+      });
+      setExpenses((prev) => [res.expense, ...prev]);
+      if (res.nextExpenseId) setNextExpenseId(res.nextExpenseId);
+      setExpenseForm(INITIAL_EXPENSE_FORM());
+      refreshStorageOnly();
+      onToast(`Expense ${res.expense.expenseId} recorded!`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteExpense = async (ex) => {
+    try {
+      const res = await apiRequest(`/api/admin/expenses/${ex._id}`, { method: 'DELETE' });
+      setExpenses((prev) => prev.filter((x) => x._id !== ex._id));
+      if (res.nextExpenseId) setNextExpenseId(res.nextExpenseId);
+      refreshStorageOnly();
+      onToast(`Expense ${ex.expenseId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleUpdateTicket = async (id, updates) => {
+    try {
+      const res = await apiRequest(`/api/admin/tickets/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ ...updates, sendEmail: true })
+      });
+      setTickets((prev) => prev.map((t) => (t._id === id ? res.ticket : t)));
+      onToast(`Ticket ${res.ticket.ticketId} updated to ${res.ticket.status}`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteTicket = async (t) => {
+    try {
+      await apiRequest(`/api/admin/tickets/${t._id}`, { method: 'DELETE' });
+      setTickets((prev) => prev.filter((x) => x._id !== t._id));
+      refreshStorageOnly();
+      onToast(`Ticket ${t.ticketId} deleted`);
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleCreateAnnouncement = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/announcements', {
+        method: 'POST',
+        body: JSON.stringify(announcementForm)
+      });
+      setAnnouncements((prev) => [res.announcement, ...prev]);
+      setAnnouncementForm(INITIAL_ANNOUNCEMENT_FORM());
+      onRefreshPublic();
+      refreshStorageOnly();
+      onToast('Announcement published to ERP & User Portal!');
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleToggleAnnouncementPin = async (an) => {
+    try {
+      const res = await apiRequest(`/api/admin/announcements/${an._id}/pin`, { method: 'PATCH' });
+      setAnnouncements((prev) => prev.map((a) => (a._id === an._id ? res.announcement : a)));
+      onRefreshPublic();
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
+  const handleDeleteAnnouncement = async (an) => {
+    try {
+      await apiRequest(`/api/admin/announcements/${an._id}`, { method: 'DELETE' });
+      setAnnouncements((prev) => prev.filter((a) => a._id !== an._id));
+      onRefreshPublic();
+      refreshStorageOnly();
+      onToast('Announcement deleted');
+    } catch (err) {
+      onToast(err.message);
+    }
+  };
+
   const handlePrepareOfferFromEnrollment = (enr) => {
     setOfferForm({
       ...INITIAL_OFFER_FORM(),
@@ -652,21 +1017,30 @@ export default function AdminCmsModal({
 
   const navGroups = [
     {
-      heading: 'Workspace',
-      items: [{ id: 'overview', label: 'Studio Overview', icon: OverviewIcon }]
+      heading: 'ERP Command',
+      items: [{ id: 'overview', label: 'ERP Overview', icon: OverviewIcon }]
     },
     {
-      heading: 'Credentials',
+      heading: 'Operations & Support',
       items: [
-        { id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon },
-        { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon },
-        { id: 'idCards', label: 'Employee ID Cards', badge: idCards.length, icon: IdCardIcon },
-        { id: 'experienceLetters', label: 'Experience Letters', badge: experienceLetters.length, icon: CertIcon }
+        { id: 'projects', label: 'Projects & Tasks', badge: projects.length, icon: ProjectIcon },
+        { id: 'helpdesk', label: 'Helpdesk & Notices', badge: tickets.filter((t) => t.status !== 'Resolved').length, icon: TicketIcon }
       ]
     },
     {
-      heading: 'Catalog',
+      heading: 'Human Resources (HR)',
       items: [
+        { id: 'idCards', label: 'Employee ID Cards', badge: idCards.length, icon: IdCardIcon },
+        { id: 'attendance', label: 'Attendance & Leaves', badge: leaves.filter((l) => l.status === 'Pending').length, icon: AttendanceIcon },
+        { id: 'payroll', label: 'Payroll & Payslips', badge: payslips.length, icon: RevenueIcon },
+        { id: 'experienceLetters', label: 'Experience Letters', badge: experienceLetters.length, icon: CertIcon },
+        { id: 'offerLetters', label: 'Offer Letters', badge: offerLetters.length, icon: InboxIcon }
+      ]
+    },
+    {
+      heading: 'LMS & Credentials',
+      items: [
+        { id: 'certificates', label: 'Certificates', badge: certificates.length, icon: CertIcon },
         { id: 'internships', label: 'Internships', badge: internships.length, icon: InternIcon },
         { id: 'courses', label: 'Courses', badge: courses.length, icon: CourseIcon },
         { id: 'services', label: 'Services', badge: services.length, icon: ServiceIcon },
@@ -674,10 +1048,11 @@ export default function AdminCmsModal({
       ]
     },
     {
-      heading: 'Leads & Revenue',
+      heading: 'CRM & Finance',
       items: [
         { id: 'inquiries', label: 'Student Inquiries', badge: inquiries.length, icon: InboxIcon },
-        { id: 'enrollments', label: 'Paid Enrollments', badge: enrollments.length, icon: RevenueIcon }
+        { id: 'enrollments', label: 'Enrollments & Invoices', badge: enrollments.length, icon: RevenueIcon },
+        { id: 'finance', label: 'Finance & Expenses', badge: expenses.length, icon: FinanceIcon }
       ]
     },
     {
@@ -697,13 +1072,13 @@ export default function AdminCmsModal({
             <GzLogo variant="emblem" className="w-10 h-10 shrink-0" />
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg sm:text-xl font-bold silver-foil-text leading-tight">GenZ Ideology Studio</h3>
+                <h3 className="text-lg sm:text-xl font-bold silver-foil-text leading-tight">GenZ Ideology ERP Studio</h3>
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live DB
                 </span>
               </div>
-              <p className="text-[11px] text-silverDim">Executive CMS &amp; Certificate Authority</p>
+              <p className="text-[11px] text-silverDim">Unified Business, HR, LMS, Projects &amp; Finance ERP</p>
             </div>
           </div>
 
@@ -844,6 +1219,12 @@ export default function AdminCmsModal({
                 offerLetters={offerLetters}
                 idCards={idCards}
                 experienceLetters={experienceLetters}
+                projects={projects}
+                attendance={attendance}
+                leaves={leaves}
+                payslips={payslips}
+                expenses={expenses}
+                tickets={tickets}
                 programs={programs}
                 services={services}
                 careers={careers}
@@ -886,6 +1267,75 @@ export default function AdminCmsModal({
                 onCopyUrl={(empId) => copyWithToast(getIdCardUrl(empId), 'Employee ID Verify URL')}
                 onViewIdCard={onViewIdCard}
                 onToast={onToast}
+              />
+            )}
+
+            {activeTab === 'projects' && (
+              <AdminProjectsTab
+                projects={projects}
+                nextProjectCode={nextProjectCode}
+                projectForm={projectForm}
+                setProjectForm={setProjectForm}
+                idCards={idCards}
+                onCreateProject={handleCreateProject}
+                onUpdateProject={handleUpdateProject}
+                onToggleMilestone={handleToggleProjectMilestone}
+                onDeleteProject={handleDeleteProject}
+              />
+            )}
+
+            {activeTab === 'attendance' && (
+              <AdminAttendanceLeaveTab
+                attendance={attendance}
+                leaves={leaves}
+                idCards={idCards}
+                attendanceForm={attendanceForm}
+                setAttendanceForm={setAttendanceForm}
+                onCreateAttendance={handleCreateAttendance}
+                onDeleteAttendance={handleDeleteAttendance}
+                onUpdateLeaveStatus={handleUpdateLeaveStatus}
+                onDeleteLeave={handleDeleteLeave}
+              />
+            )}
+
+            {activeTab === 'payroll' && (
+              <AdminPayrollTab
+                payslips={payslips}
+                nextPayslipId={nextPayslipId}
+                payslipForm={payslipForm}
+                setPayslipForm={setPayslipForm}
+                idCards={idCards}
+                onCreatePayslip={handleCreatePayslip}
+                onDeletePayslip={handleDeletePayslip}
+                onViewPayslip={onViewPayslip}
+              />
+            )}
+
+            {activeTab === 'finance' && (
+              <AdminFinanceTab
+                enrollments={enrollments}
+                projects={projects}
+                payslips={payslips}
+                expenses={expenses}
+                nextExpenseId={nextExpenseId}
+                expenseForm={expenseForm}
+                setExpenseForm={setExpenseForm}
+                onCreateExpense={handleCreateExpense}
+                onDeleteExpense={handleDeleteExpense}
+              />
+            )}
+
+            {activeTab === 'helpdesk' && (
+              <AdminHelpdeskTab
+                tickets={tickets}
+                announcements={announcements}
+                announcementForm={announcementForm}
+                setAnnouncementForm={setAnnouncementForm}
+                onUpdateTicket={handleUpdateTicket}
+                onDeleteTicket={handleDeleteTicket}
+                onCreateAnnouncement={handleCreateAnnouncement}
+                onToggleAnnouncementPin={handleToggleAnnouncementPin}
+                onDeleteAnnouncement={handleDeleteAnnouncement}
               />
             )}
 
@@ -976,6 +1426,7 @@ export default function AdminCmsModal({
                 onClearInquiries={handleClearInquiries}
                 onCopyText={copyWithToast}
                 onPrepareOfferFromInquiry={handlePrepareOfferFromInquiry}
+                onPrepareProjectFromInquiry={handlePrepareProjectFromInquiry}
               />
             )}
 

@@ -1,18 +1,23 @@
 import React from 'react';
 import {
+  AttendanceIcon,
   CareerIcon,
   CertIcon,
   CourseIcon,
   DatabaseIcon,
+  FinanceIcon,
   formatBytes,
   IdCardIcon,
   InboxIcon,
   InternIcon,
+  NoticeIcon,
   PlusIcon,
+  ProjectIcon,
   RefreshIcon,
   RevenueIcon,
   ServiceIcon,
-  SettingsIcon
+  SettingsIcon,
+  TicketIcon
 } from './AdminUi';
 
 export default function AdminOverviewTab({
@@ -20,6 +25,12 @@ export default function AdminOverviewTab({
   offerLetters = [],
   idCards = [],
   experienceLetters = [],
+  projects = [],
+  attendance = [],
+  leaves = [],
+  payslips = [],
+  expenses = [],
+  tickets = [],
   programs,
   services,
   careers,
@@ -32,52 +43,64 @@ export default function AdminOverviewTab({
 }) {
   const activeCerts = certificates.filter((c) => c.status === 'Active').length;
   const openPrograms = programs.filter((p) => p.status === 'Applications Open').length;
-  const totalRevenue = enrollments.reduce((sum, e) => sum + (Number(e.amountPaid) || 0), 0);
-  const pendingGrad = enrollments.filter((e) => !e.certificateId).length;
+  const enrRevenue = enrollments.filter((e) => e.unlocked).reduce((sum, e) => sum + (Number(e.amountPaid) || 0), 0);
+  const projectCollected = projects.reduce((sum, p) => sum + (Number(p.paidAmount) || 0), 0);
+  const payrollOut = payslips.reduce((sum, p) => sum + (Number(p.netPay) || 0), 0);
+  const expenseOut = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const totalRevenue = enrRevenue + projectCollected;
+  const netBalance = totalRevenue - (payrollOut + expenseOut);
+  const pendingApprovals = enrollments.filter((e) => !e.unlocked).length;
+  const pendingLeaves = leaves.filter((l) => l.status === 'Pending').length;
+  const openTickets = tickets.filter((t) => t.status !== 'Resolved').length;
+  const activeProjects = projects.filter((p) => p.status !== 'Delivered').length;
 
   const statCards = [
     {
-      tab: 'certificates',
-      label: 'Certificates & Offers',
-      value: `${certificates.length} / ${offerLetters.length}`,
-      sub: `${activeCerts} Active Certs • ${offerLetters.length} Offers`,
-      icon: CertIcon,
-      accent: 'from-cyanAurora/20 to-blue-600/10 border-cyanAurora/35 text-cyanAurora'
-    },
-    {
-      tab: 'enrollments',
-      label: 'Total Revenue',
+      tab: 'finance',
+      label: 'Net ERP Revenue',
       value: `₹${totalRevenue.toLocaleString('en-IN')}`,
-      sub: `${enrollments.length} Paid Enrollments (${pendingGrad} Pending Cert)`,
-      icon: RevenueIcon,
+      sub: `Net Balance: ₹${netBalance.toLocaleString('en-IN')} • Outflow: ₹${(payrollOut + expenseOut).toLocaleString('en-IN')}`,
+      icon: FinanceIcon,
       accent: 'from-emerald-500/20 to-teal-600/10 border-emerald-400/35 text-emerald-300'
     },
     {
-      tab: 'inquiries',
-      label: 'Consultation Leads',
-      value: inquiries.length,
-      sub: inquiries.length ? `Latest: ${inquiries[0].name}` : 'Inbox is up to date',
-      icon: InboxIcon,
+      tab: 'projects',
+      label: 'Projects & Tasks',
+      value: `${activeProjects}/${projects.length}`,
+      sub: `Collected: ₹${projectCollected.toLocaleString('en-IN')} • ${pendingApprovals} UTR Pending`,
+      icon: ProjectIcon,
+      accent: 'from-cyanAurora/20 to-blue-600/10 border-cyanAurora/35 text-cyanAurora'
+    },
+    {
+      tab: 'attendance',
+      label: 'HR & Payroll',
+      value: `${idCards.length} Staff`,
+      sub: `${attendance.length} Check-ins • ${pendingLeaves} Pending Leaves • ${payslips.length} Payslips`,
+      icon: AttendanceIcon,
       accent: 'from-sky-500/20 to-indigo-600/10 border-sky-400/35 text-sky-300'
     },
     {
-      tab: 'internships',
-      label: 'Live Batches & Services',
-      value: `${openPrograms}/${programs.length}`,
-      sub: `${services.length} Services • ${careers.length} Open Roles`,
-      icon: InternIcon,
+      tab: 'helpdesk',
+      label: 'Helpdesk & Leads',
+      value: `${openTickets} Open`,
+      sub: `${inquiries.length} Inquiries • ${activeCerts} Certs • ${openPrograms}/${programs.length} Batches`,
+      icon: TicketIcon,
       accent: 'from-violet-500/20 to-cyanAurora/10 border-violet-400/35 text-violet-300'
     }
   ];
 
   const quickActions = [
-    { tab: 'idCards', label: `Employee ID Cards (${idCards.length})`, icon: IdCardIcon, primary: true },
-    { tab: 'experienceLetters', label: `Experience Letters (${experienceLetters.length})`, icon: CertIcon },
-    { tab: 'offerLetters', label: 'Issue Offer Letter', icon: PlusIcon },
-    { tab: 'certificates', label: 'Issue Certificate', icon: CertIcon },
-    { tab: 'internships', label: 'Manage Internships', icon: InternIcon },
-    { tab: 'courses', label: 'Manage Courses', icon: CourseIcon },
-    { tab: 'services', label: 'Services & Careers', icon: ServiceIcon },
+    { tab: 'projects', label: `Projects (${projects.length})`, icon: ProjectIcon, primary: true },
+    { tab: 'enrollments', label: `Enrollments & Invoices (${enrollments.length})`, icon: RevenueIcon },
+    { tab: 'finance', label: `Finance & Expenses`, icon: FinanceIcon },
+    { tab: 'attendance', label: `Attendance & Leaves (${pendingLeaves})`, icon: AttendanceIcon },
+    { tab: 'payroll', label: `Payroll & Payslips (${payslips.length})`, icon: RevenueIcon },
+    { tab: 'helpdesk', label: `Helpdesk & Notices (${openTickets})`, icon: NoticeIcon },
+    { tab: 'idCards', label: `ID Cards (${idCards.length})`, icon: IdCardIcon },
+    { tab: 'experienceLetters', label: `Experience (${experienceLetters.length})`, icon: CertIcon },
+    { tab: 'offerLetters', label: `Offer Letters (${offerLetters.length})`, icon: PlusIcon },
+    { tab: 'certificates', label: `Certificates (${certificates.length})`, icon: CertIcon },
+    { tab: 'internships', label: 'Internships & Courses', icon: InternIcon },
     { tab: 'settings', label: 'Contact & Password', icon: SettingsIcon }
   ];
 

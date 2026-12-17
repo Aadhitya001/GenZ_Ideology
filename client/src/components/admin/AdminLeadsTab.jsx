@@ -1,7 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { AdminEmptyState, AdminSearchInput, ConfirmDeleteButton, InboxIcon, RevenueIcon } from './AdminUi';
 
-export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText, onPrepareOfferFromInquiry }) {
+export function AdminInquiriesTab({
+  inquiries,
+  onClearInquiries,
+  onCopyText,
+  onPrepareOfferFromInquiry,
+  onPrepareProjectFromInquiry
+}) {
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
@@ -104,6 +110,15 @@ export function AdminInquiriesTab({ inquiries, onClearInquiries, onCopyText, onP
                       className="px-3 py-1.5 rounded-lg text-xs font-bold btn-aurora transition"
                     >
                       Issue Offer Letter &rarr;
+                    </button>
+                  )}
+                  {onPrepareProjectFromInquiry && (
+                    <button
+                      type="button"
+                      onClick={() => onPrepareProjectFromInquiry(inq)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold btn-silver-outline transition"
+                    >
+                      Create ERP Project &rarr;
                     </button>
                   )}
                 </div>
