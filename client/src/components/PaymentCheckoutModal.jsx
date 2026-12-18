@@ -352,6 +352,11 @@ export default function PaymentCheckoutModal({
                 <p className="text-xs text-silverMid leading-relaxed">
                   Click the button below to launch Cashfree&apos;s secure payment checkout modal. After completing payment, your Enrollment ID and official Invoice (<strong className="text-white">INV-...</strong>) are generated automatically.
                 </p>
+                {typeof window !== 'undefined' && window.location.hostname === 'localhost' && (
+                  <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-400/35 rounded-lg px-2.5 py-1.5">
+                    Note: Cashfree Production checkout only loads on your whitelisted HTTPS domain (Vercel). On localhost (`http://`), use Manual UPI QR or test after deploying.
+                  </p>
+                )}
               </div>
             ) : (
               <div className="rounded-2xl bg-obsidian/80 border border-white/10 p-4 flex flex-col sm:flex-row items-center gap-4">
