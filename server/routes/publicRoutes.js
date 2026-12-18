@@ -7,6 +7,7 @@ const {
 } = require('../config/cashfree');
 const {
   sendInquiryEmails,
+  sendEnrollmentPendingApprovalEmails,
   sendEnrollmentUnlockEmails,
   sendCertificateIssuedEmails,
   sendTicketUpdateEmail
@@ -170,27 +171,35 @@ router.post('/inquiries', async (req, res) => {
   }
 });
 
-// POST /api/enrollments/checkout - Instant Payment & Automatic Course Unlock
+// POST /api/enrollments/checkout - Manual UPI UTR Submission (Requires Admin Verification; NEVER auto-unlocks)
 router.post('/enrollments/checkout', async (req, res) => {
   try {
     const { programId, studentName, studentEmail, studentPhone, paymentMethod, transactionId } = req.body || {};
     const cleanEmail = String(studentEmail || '').trim().toLowerCase();
+    const cleanTx = String(transactionId || '').trim().toUpperCase();
     if (!programId || !studentName || !cleanEmail || !studentPhone) {
       return res.status(400).json({ message: 'Student name, email, phone, and program are required.' });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({ message: 'Please enter a valid student email address.' });
     }
+    if (cleanTx.length < 8) {
+      return res.status(400).json({
+        message: 'Enter a valid UPI UTR / Bank Transaction Reference (minimum 8 characters) to submit for verification.'
+      });
+    }
+
+    const existingDup = await dataStore.findEnrollmentByTransactionId(cleanTx);
+    if (existingDup) {
+      return res.status(409).json({
+        message: `Transaction reference ${cleanTx} has already been submitted (${existingDup.enrollmentId}).`
+      });
+    }
 
     const program = await dataStore.findProgramById(programId);
     if (!program) {
       return res.status(404).json({ message: 'Selected internship or course not found.' });
     }
-
-    const cleanTx =
-      transactionId && String(transactionId).trim()
-        ? String(transactionId).trim().toUpperCase()
-        : `GZI-PAY-${Date.now().toString().slice(-8)}`;
 
     const modules = (program.modules || []).map((title) => ({ title, completed: false }));
 
@@ -203,10 +212,10 @@ router.post('/enrollments/checkout', async (req, res) => {
       studentEmail: cleanEmail,
       studentPhone: String(studentPhone).trim(),
       amountPaid: Number(program.fee || 1499),
-      paymentMethod: paymentMethod || 'UPI / QR Instant Checkout',
+      paymentMethod: paymentMethod || 'UPI QR / Manual UTR',
       transactionId: cleanTx,
-      paymentStatus: 'Paid',
-      unlocked: true,
+      paymentStatus: 'Pending',
+      unlocked: false,
       modules,
       completed: false,
       completedAt: '',
@@ -214,10 +223,10 @@ router.post('/enrollments/checkout', async (req, res) => {
     });
 
     const settings = await dataStore.getSettings();
-    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
+    const emailStatus = await sendEnrollmentPendingApprovalEmails(enrollment, program, settings);
 
     return res.status(201).json({
-      enrollment: { ...enrollment, driveLink: String(program.driveLink || '').trim() },
+      enrollment,
       offerLetter: null,
       emailStatus
     });
@@ -279,15 +288,24 @@ router.post('/payments/cashfree/verify', async (req, res) => {
     }
 
     const cfStatus = await fetchCashfreeOrderStatus(cleanOrderId);
-    if (cfStatus.orderStatus !== 'PAID') {
+    if (cfStatus.orderStatus !== 'PAID' || cfStatus.paymentStatus !== 'SUCCESS' || !cfStatus.paymentId) {
       return res.status(402).json({
         paid: false,
         orderStatus: cfStatus.orderStatus,
-        message: `Payment not completed yet (Status: ${cfStatus.orderStatus || 'PENDING'}).`
+        paymentStatus: cfStatus.paymentStatus,
+        message: `Payment not completed or verified yet (Order: ${cfStatus.orderStatus || 'ACTIVE'}, Payment: ${cfStatus.paymentStatus || 'UNPAID'}).`
       });
     }
 
-    const txRef = String(cfStatus.paymentId || cleanOrderId).trim().toUpperCase();
+    const program = programId ? await dataStore.findProgramById(programId) : null;
+    if (program && Number(cfStatus.orderAmount || 0) < Number(program.fee || 0)) {
+      return res.status(402).json({
+        paid: false,
+        message: 'Paid amount does not match the program fee.'
+      });
+    }
+
+    const txRef = String(cfStatus.paymentId).trim().toUpperCase();
     const existingByOrder =
       (await dataStore.findEnrollmentByTransactionId(cleanOrderId)) ||
       (await dataStore.findEnrollmentByTransactionId(txRef));
@@ -307,8 +325,6 @@ router.post('/payments/cashfree/verify', async (req, res) => {
         cfStatus
       });
     }
-
-    const program = programId ? await dataStore.findProgramById(programId) : null;
     const resolvedEmail = String(studentEmail || cfStatus.customerDetails?.customer_email || '')
       .trim()
       .toLowerCase();

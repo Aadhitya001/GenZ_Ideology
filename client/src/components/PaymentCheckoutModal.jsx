@@ -144,8 +144,8 @@ export default function PaymentCheckoutModal({
         setSubmittedEnrollment(data.enrollment);
         onToast(
           data.emailStatus?.studentSent
-            ? `Course unlocked automatically! Enrollment ${data.enrollment.enrollmentId} & Drive links emailed to ${email}.`
-            : `Course unlocked! Your Enrollment ID is ${data.enrollment.enrollmentId}.`
+            ? `UTR ${data.enrollment.transactionId} submitted (${data.enrollment.enrollmentId}). Pending Admin bank check.`
+            : `UTR submitted (${data.enrollment.enrollmentId}). Unlocks once Admin verifies your UTR.`
         );
       }
     } catch (err) {
@@ -187,11 +187,23 @@ export default function PaymentCheckoutModal({
 
         {submittedEnrollment ? (
           <div className="p-6 sm:p-8 space-y-5 overflow-y-auto">
-            <div className="rounded-2xl p-5 text-center space-y-3 border bg-emerald-950/35 border-emerald-400/50">
-              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border bg-emerald-950 text-emerald-300 border-emerald-400/50">
+            <div
+              className={`rounded-2xl p-5 text-center space-y-3 border ${
+                isUnlockedNow
+                  ? 'bg-emerald-950/35 border-emerald-400/50'
+                  : 'bg-amber-950/35 border-amber-400/50'
+              }`}
+            >
+              <span
+                className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
+                  isUnlockedNow
+                    ? 'bg-emerald-950 text-emerald-300 border-emerald-400/50'
+                    : 'bg-amber-950 text-amber-300 border-amber-400/50'
+                }`}
+              >
                 {isUnlockedNow
                   ? '✓ Payment Verified • Course Unlocked Automatically'
-                  : 'Payment Received'}
+                  : 'UTR Submitted • Pending Admin Bank Check'}
               </span>
               <div className="text-xs uppercase tracking-[0.22em] text-silverDim font-bold">
                 Your Enrollment ID
@@ -199,25 +211,36 @@ export default function PaymentCheckoutModal({
               <div className="text-3xl sm:text-4xl font-bold cyan-aurora-text tracking-wider">
                 {submittedEnrollment.enrollmentId}
               </div>
-              {submittedEnrollment.invoiceNumber && (
+              {isUnlockedNow && submittedEnrollment.invoiceNumber && (
                 <div className="text-xs font-bold text-emerald-300">
                   Official Invoice Ready: {submittedEnrollment.invoiceNumber}
                 </div>
               )}
               <p className="text-xs sm:text-sm text-silverMid max-w-md mx-auto leading-relaxed">
-                Instant access is live! Use <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
-                <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> anytime in{' '}
-                <strong>ERP Portal</strong> (Txn: <strong className="text-white">{submittedEnrollment.transactionId}</strong>) to watch videos, track modules &amp; download your invoice.
+                {isUnlockedNow ? (
+                  <>
+                    Instant access is live! Use <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
+                    <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> anytime in{' '}
+                    <strong>ERP Portal</strong> (Txn: <strong className="text-white">{submittedEnrollment.transactionId}</strong>) to watch videos, track modules &amp; download your invoice.
+                  </>
+                ) : (
+                  <>
+                    Your manual UTR (<strong className="text-white">{submittedEnrollment.transactionId}</strong>) has been logged for verification. Once Admin confirms receipt, use{' '}
+                    <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
+                    <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> in{' '}
+                    <strong>ERP Portal</strong>.
+                  </>
+                )}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => onUnlocked(submittedEnrollment)}
+                  onClick={() => onUnlocked(isUnlockedNow ? submittedEnrollment : null)}
                   className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
                 >
-                  Open Course &amp; Drive Videos &rarr;
+                  {isUnlockedNow ? 'Open Course & Drive Videos →' : 'Open ERP Portal →'}
                 </button>
-                {onOpenInvoice && (
+                {isUnlockedNow && onOpenInvoice && (
                   <button
                     type="button"
                     onClick={() => {
@@ -357,9 +380,11 @@ export default function PaymentCheckoutModal({
                   </div>
                   <input
                     type="text"
+                    required
+                    minLength={8}
                     value={txnRef}
                     onChange={(e) => setTxnRef(e.target.value)}
-                    placeholder="Enter 12-digit UPI UTR / Ref No."
+                    placeholder="Enter valid 12-digit UPI UTR / Ref No. *"
                     className="luxury-input w-full px-3 py-2 rounded-lg text-xs"
                   />
                 </div>
@@ -375,7 +400,9 @@ export default function PaymentCheckoutModal({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
             <span className="text-[11px] text-silverDim">
-              Instant course unlock, Drive videos &amp; A4 Invoice immediately after payment.
+              {method.startsWith('Cashfree')
+                ? 'Cashfree verified payment auto-unlocks Drive videos & Invoice instantly.'
+                : 'Manual UTR requires Admin bank verification before unlocking.'}
             </span>
             <button
               type="submit"
@@ -386,7 +413,7 @@ export default function PaymentCheckoutModal({
                 ? 'Connecting Gateway...'
                 : method.startsWith('Cashfree')
                 ? `Pay ₹${fee.toLocaleString('en-IN')} via Cashfree →`
-                : `Pay & Unlock (₹${fee.toLocaleString('en-IN')}) →`}
+                : `Submit UTR for Verification (₹${fee.toLocaleString('en-IN')}) →`}
             </button>
           </div>
         </form>
