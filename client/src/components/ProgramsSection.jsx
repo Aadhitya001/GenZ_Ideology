@@ -23,7 +23,7 @@ export default function ProgramsSection({
             Internships &amp; Industry Courses
           </h2>
           <p className="text-xs sm:text-sm text-silverDim mt-2">
-            Submit enrollment payment for Admin verification to unlock recorded Google Drive videos, modules &amp; QR certificate.
+            Complete payment via Cashfree Gateway or UPI to automatically unlock Google Drive videos, modules, QR certificate &amp; invoice.
           </p>
         </div>
 

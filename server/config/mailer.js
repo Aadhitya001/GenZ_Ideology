@@ -663,12 +663,12 @@ async function sendEnrollmentUnlockEmails(enrollment, program, settings) {
     : '';
 
   const studentHtml = buildEmailShell({
-    badgeText: 'ACCESS GRANTED',
-    subtitle: 'Admin Verified • Portal & Video Access',
-    title: `Access Approved: ${program.title}`,
+    badgeText: 'ACCESS UNLOCKED',
+    subtitle: 'Instant Verification • Portal & Video Access',
+    title: `Enrollment Unlocked: ${program.title}`,
     refCode: enrollment.enrollmentId,
     greetingName: enrollment.studentName,
-    introHtml: `<p style="margin:0;">Great news! The GenZ Ideology Admin team has verified your payment of <strong style="color:#047857;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> and unlocked your <strong>${escapeHtml(typeLabel)}</strong> portal modules${driveLink ? ' and Google Drive video sessions' : ''}.</p>`,
+    introHtml: `<p style="margin:0;">Great news! Your payment of <strong style="color:#047857;">&#8377;${escapeHtml(enrollment.amountPaid)}</strong> is confirmed and your <strong>${escapeHtml(typeLabel)}</strong> portal modules${driveLink ? ' and Google Drive video sessions' : ''} are automatically unlocked.</p>`,
     spotlightLabel: `${typeLabel} Unlocked`,
     spotlightValue: program.title,
     detailPairs: [

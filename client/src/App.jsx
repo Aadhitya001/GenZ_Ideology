@@ -184,8 +184,9 @@ export default function App() {
             }
             window.history.replaceState(null, '', '/');
             if (res.enrollment) {
+              setEnrollments((prev) => [res.enrollment, ...prev.filter((e) => e._id !== res.enrollment._id)]);
               setActiveInvoiceModal(res.enrollment);
-              showToast(`Cashfree payment verified! Enrollment ${res.enrollment.enrollmentId} & Invoice ready.`);
+              showToast(`Cashfree payment verified! Course unlocked & Invoice ${res.enrollment.invoiceNumber} ready.`);
             }
           })
           .catch((err) => showToast(err.message || 'Could not verify Cashfree return order.'));
@@ -230,7 +231,10 @@ export default function App() {
     showToast('Logged out of Admin Studio');
   };
 
-  const handleProgramUnlocked = () => {
+  const handleProgramUnlocked = (newEnrollment) => {
+    if (newEnrollment && newEnrollment._id) {
+      setEnrollments((prev) => [newEnrollment, ...prev.filter((e) => e._id !== newEnrollment._id)]);
+    }
     setCheckoutProgram(null);
     setPortalOpen(true);
   };
@@ -241,8 +245,8 @@ export default function App() {
     showToast('Portal locked — enter Email & Enrollment ID to access a course.');
   };
 
-  const unlockedProgramIds = [];
-  const pendingProgramIds = [];
+  const unlockedProgramIds = enrollments.filter((e) => e.unlocked).map((e) => String(e.programId));
+  const pendingProgramIds = enrollments.filter((e) => !e.unlocked).map((e) => String(e.programId));
 
   return (
     <div className="relative min-h-screen bg-obsidian text-slate-200">

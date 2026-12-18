@@ -128,7 +128,7 @@ export default function PaymentCheckoutModal({
         }
 
         setSubmittedEnrollment(verifyRes.enrollment);
-        onToast(`Cashfree payment verified! Enrollment ${verifyRes.enrollment.enrollmentId} & Invoice ${verifyRes.invoiceNumber} ready.`);
+        onToast(`Payment verified & course unlocked! Invoice ${verifyRes.invoiceNumber} is ready.`);
       } else {
         const data = await apiRequest('/api/enrollments/checkout', {
           method: 'POST',
@@ -144,8 +144,8 @@ export default function PaymentCheckoutModal({
         setSubmittedEnrollment(data.enrollment);
         onToast(
           data.emailStatus?.studentSent
-            ? `Enrollment ID ${data.enrollment.enrollmentId} issued & emailed to ${email}!`
-            : `Payment submitted! Your new Enrollment ID is ${data.enrollment.enrollmentId}.`
+            ? `Course unlocked automatically! Enrollment ${data.enrollment.enrollmentId} & Drive links emailed to ${email}.`
+            : `Course unlocked! Your Enrollment ID is ${data.enrollment.enrollmentId}.`
         );
       }
     } catch (err) {
@@ -165,7 +165,7 @@ export default function PaymentCheckoutModal({
     }
   };
 
-  const isCashfreePaid = String(submittedEnrollment?.paymentMethod || '').toLowerCase().includes('cashfree');
+  const isUnlockedNow = Boolean(submittedEnrollment?.unlocked);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md no-print">
@@ -187,26 +187,14 @@ export default function PaymentCheckoutModal({
 
         {submittedEnrollment ? (
           <div className="p-6 sm:p-8 space-y-5 overflow-y-auto">
-            <div
-              className={`rounded-2xl p-5 text-center space-y-3 border ${
-                isCashfreePaid
-                  ? 'bg-emerald-950/35 border-emerald-400/50'
-                  : 'bg-amber-950/35 border-amber-400/50'
-              }`}
-            >
-              <span
-                className={`inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
-                  isCashfreePaid
-                    ? 'bg-emerald-950 text-emerald-300 border-emerald-400/50'
-                    : 'bg-amber-950 text-amber-300 border-amber-400/50'
-                }`}
-              >
-                {isCashfreePaid
-                  ? 'Cashfree Payment Confirmed • Pending Admin Drive Unlock'
-                  : 'Payment Submitted • Pending Admin Approval'}
+            <div className="rounded-2xl p-5 text-center space-y-3 border bg-emerald-950/35 border-emerald-400/50">
+              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border bg-emerald-950 text-emerald-300 border-emerald-400/50">
+                {isUnlockedNow
+                  ? '✓ Payment Verified • Course Unlocked Automatically'
+                  : 'Payment Received'}
               </span>
               <div className="text-xs uppercase tracking-[0.22em] text-silverDim font-bold">
-                Your New Enrollment ID
+                Your Enrollment ID
               </div>
               <div className="text-3xl sm:text-4xl font-bold cyan-aurora-text tracking-wider">
                 {submittedEnrollment.enrollmentId}
@@ -217,13 +205,18 @@ export default function PaymentCheckoutModal({
                 </div>
               )}
               <p className="text-xs sm:text-sm text-silverMid max-w-md mx-auto leading-relaxed">
-                Save this Enrollment ID carefully. Once our Admin enables your Google Drive access (Txn:{' '}
-                <strong className="text-white">{submittedEnrollment.transactionId}</strong>), use{' '}
-                <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
-                <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> in{' '}
-                <strong>ERP Portal</strong> to view videos &amp; modules.
+                Instant access is live! Use <strong className="text-white">{submittedEnrollment.studentEmail}</strong> +{' '}
+                <strong className="text-cyanAurora">{submittedEnrollment.enrollmentId}</strong> anytime in{' '}
+                <strong>ERP Portal</strong> (Txn: <strong className="text-white">{submittedEnrollment.transactionId}</strong>) to watch videos, track modules &amp; download your invoice.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => onUnlocked(submittedEnrollment)}
+                  className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                >
+                  Open Course &amp; Drive Videos &rarr;
+                </button>
                 {onOpenInvoice && (
                   <button
                     type="button"
@@ -231,7 +224,7 @@ export default function PaymentCheckoutModal({
                       onClose();
                       onOpenInvoice(submittedEnrollment);
                     }}
-                    className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora"
+                    className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline"
                   >
                     Download / View Invoice &rarr;
                   </button>
@@ -239,16 +232,9 @@ export default function PaymentCheckoutModal({
                 <button
                   type="button"
                   onClick={handleCopyEnrollmentId}
-                  className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline"
-                >
-                  Copy Enrollment ID
-                </button>
-                <button
-                  type="button"
-                  onClick={onUnlocked}
                   className="px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-cyanAurora/45 text-cyanAurora hover:bg-cyanAurora/15 transition"
                 >
-                  Open ERP Portal &rarr;
+                  Copy Enrollment ID
                 </button>
                 <button
                   type="button"
@@ -267,7 +253,7 @@ export default function PaymentCheckoutModal({
             <div>
               <div className="text-xs text-silverDim uppercase tracking-wider">{typeLabel} &bull; {program.duration}</div>
               <div className="text-sm text-silverMid mt-0.5">
-                Instant Cashfree Gateway + Auto Invoice ({(program.modules || []).length || 4} modules &amp; Drive videos)
+                Instant Auto-Unlock + Official Invoice ({(program.modules || []).length || 4} modules &amp; Drive videos)
               </div>
             </div>
             <div className="text-right">
@@ -350,7 +336,7 @@ export default function PaymentCheckoutModal({
                   </span>
                 </div>
                 <p className="text-xs text-silverMid leading-relaxed">
-                  Click the button below to launch Cashfree&apos;s secure payment checkout modal. After completing payment, your Enrollment ID and official Invoice (<strong className="text-white">INV-...</strong>) are generated automatically.
+                  Click the button below to launch Cashfree&apos;s secure payment checkout modal. After completing payment, your course unlocks automatically with your Enrollment ID &amp; Official Invoice (<strong className="text-white">INV-...</strong>).
                 </p>
                 {typeof window !== 'undefined' && window.location.hostname === 'localhost' && (
                   <p className="text-[11px] text-amber-300 bg-amber-950/40 border border-amber-400/35 rounded-lg px-2.5 py-1.5">
@@ -389,7 +375,7 @@ export default function PaymentCheckoutModal({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
             <span className="text-[11px] text-silverDim">
-              Email confirmation + instant A4 Invoice ready upon payment verification.
+              Instant course unlock, Drive videos &amp; A4 Invoice immediately after payment.
             </span>
             <button
               type="submit"
@@ -400,7 +386,7 @@ export default function PaymentCheckoutModal({
                 ? 'Connecting Gateway...'
                 : method.startsWith('Cashfree')
                 ? `Pay ₹${fee.toLocaleString('en-IN')} via Cashfree →`
-                : `Submit UTR (₹${fee.toLocaleString('en-IN')}) →`}
+                : `Pay & Unlock (₹${fee.toLocaleString('en-IN')}) →`}
             </button>
           </div>
         </form>

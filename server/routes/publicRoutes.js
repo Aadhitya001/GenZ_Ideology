@@ -7,7 +7,7 @@ const {
 } = require('../config/cashfree');
 const {
   sendInquiryEmails,
-  sendEnrollmentPendingApprovalEmails,
+  sendEnrollmentUnlockEmails,
   sendCertificateIssuedEmails,
   sendTicketUpdateEmail
 } = require('../config/mailer');
@@ -170,7 +170,7 @@ router.post('/inquiries', async (req, res) => {
   }
 });
 
-// POST /api/enrollments/checkout - Pay to Request Internship / Course Access (Admin Approval Required)
+// POST /api/enrollments/checkout - Instant Payment & Automatic Course Unlock
 router.post('/enrollments/checkout', async (req, res) => {
   try {
     const { programId, studentName, studentEmail, studentPhone, paymentMethod, transactionId } = req.body || {};
@@ -206,7 +206,7 @@ router.post('/enrollments/checkout', async (req, res) => {
       paymentMethod: paymentMethod || 'UPI / QR Instant Checkout',
       transactionId: cleanTx,
       paymentStatus: 'Paid',
-      unlocked: false,
+      unlocked: true,
       modules,
       completed: false,
       completedAt: '',
@@ -214,9 +214,13 @@ router.post('/enrollments/checkout', async (req, res) => {
     });
 
     const settings = await dataStore.getSettings();
-    const emailStatus = await sendEnrollmentPendingApprovalEmails(enrollment, program, settings);
+    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, program, settings);
 
-    return res.status(201).json({ enrollment, offerLetter: null, emailStatus });
+    return res.status(201).json({
+      enrollment: { ...enrollment, driveLink: String(program.driveLink || '').trim() },
+      offerLetter: null,
+      emailStatus
+    });
   } catch (err) {
     console.error('Checkout error:', err);
     return res.status(500).json({ message: 'Failed to process payment submission.' });
@@ -289,10 +293,16 @@ router.post('/payments/cashfree/verify', async (req, res) => {
       (await dataStore.findEnrollmentByTransactionId(txRef));
 
     if (existingByOrder) {
+      const existingProg = existingByOrder.programId
+        ? await dataStore.findProgramById(existingByOrder.programId)
+        : null;
       return res.json({
         paid: true,
         alreadyProcessed: true,
-        enrollment: existingByOrder,
+        enrollment: {
+          ...existingByOrder,
+          driveLink: existingByOrder.unlocked ? String(existingProg?.driveLink || '').trim() : ''
+        },
         invoiceNumber: existingByOrder.invoiceNumber,
         cfStatus
       });
@@ -332,23 +342,20 @@ router.post('/payments/cashfree/verify', async (req, res) => {
       paymentMethod: methodTag,
       transactionId: txRef,
       paymentStatus: 'Paid',
-      unlocked: false,
+      unlocked: true,
       modules,
       completed: false,
       completedAt: '',
       certificateId: ''
     });
 
+    const progObj = program || { title: enrollment.programTitle, type: enrollment.programType, driveLink: '' };
     const settings = await dataStore.getSettings();
-    const emailStatus = await sendEnrollmentPendingApprovalEmails(
-      enrollment,
-      program || { title: enrollment.programTitle },
-      settings
-    );
+    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, progObj, settings);
 
     return res.status(201).json({
       paid: true,
-      enrollment,
+      enrollment: { ...enrollment, driveLink: String(progObj.driveLink || '').trim() },
       invoiceNumber: enrollment.invoiceNumber,
       cfStatus,
       emailStatus
