@@ -1,6 +1,11 @@
 const express = require('express');
 const dataStore = require('../config/dataStore');
 const {
+  createCashfreeOrder,
+  fetchCashfreeOrderStatus,
+  getCashfreeConfig
+} = require('../config/cashfree');
+const {
   sendInquiryEmails,
   sendEnrollmentPendingApprovalEmails,
   sendCertificateIssuedEmails,
@@ -36,10 +41,14 @@ router.get('/bootstrap', async (req, res) => {
 
     const publicPrograms = (programs || []).map(({ driveLink, ...rest }) => rest);
 
+    const cfCfg = getCashfreeConfig();
+
     return res.json({
       mode: dataStore.getMode(),
       settings: sanitizeSettings(settingsDoc),
       upiId: process.env.UPI_ID || '9043577343@ybl',
+      cashfreeEnabled: cfCfg.configured,
+      cashfreeEnvironment: cfCfg.environment,
       services,
       programs: publicPrograms,
       careers,
@@ -211,6 +220,142 @@ router.post('/enrollments/checkout', async (req, res) => {
   } catch (err) {
     console.error('Checkout error:', err);
     return res.status(500).json({ message: 'Failed to process payment submission.' });
+  }
+});
+
+// POST /api/payments/cashfree/order - Create Cashfree Production/Sandbox PG Order
+router.post('/payments/cashfree/order', async (req, res) => {
+  try {
+    const { programId, studentName, studentEmail, studentPhone } = req.body || {};
+    const cleanEmail = String(studentEmail || '').trim().toLowerCase();
+    if (!programId || !studentName || !cleanEmail || !studentPhone) {
+      return res.status(400).json({ message: 'Student name, email, phone, and program are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid student email address.' });
+    }
+
+    const program = await dataStore.findProgramById(programId);
+    if (!program) {
+      return res.status(404).json({ message: 'Selected internship or course not found.' });
+    }
+
+    const fee = Number(program.fee || (program.type === 'internship' ? 1499 : 999));
+    const orderId = `GZI_ORD_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+    const originHeader = String(req.headers.origin || process.env.PUBLIC_APP_URL || '').trim().replace(/\/+$/, '');
+    const returnUrl = originHeader.startsWith('https://')
+      ? `${originHeader}/#cf_order_id={order_id}`
+      : undefined;
+
+    const order = await createCashfreeOrder({
+      orderId,
+      amount: fee,
+      customerId: cleanEmail,
+      customerName: String(studentName).trim(),
+      customerEmail: cleanEmail,
+      customerPhone: String(studentPhone).trim(),
+      returnUrl,
+      note: `${program.title} (${program.type})`
+    });
+
+    return res.status(201).json({ ...order, fee });
+  } catch (err) {
+    console.error('Cashfree create order error:', err);
+    return res.status(502).json({ message: err.message || 'Could not initialize Cashfree order.' });
+  }
+});
+
+// POST /api/payments/cashfree/verify - Verify Cashfree Payment & Issue Enrollment + Official Invoice
+router.post('/payments/cashfree/verify', async (req, res) => {
+  try {
+    const { orderId, programId, studentName, studentEmail, studentPhone } = req.body || {};
+    const cleanOrderId = String(orderId || '').trim();
+    if (!cleanOrderId) {
+      return res.status(400).json({ message: 'Cashfree orderId is required.' });
+    }
+
+    const cfStatus = await fetchCashfreeOrderStatus(cleanOrderId);
+    if (cfStatus.orderStatus !== 'PAID') {
+      return res.status(402).json({
+        paid: false,
+        orderStatus: cfStatus.orderStatus,
+        message: `Payment not completed yet (Status: ${cfStatus.orderStatus || 'PENDING'}).`
+      });
+    }
+
+    const txRef = String(cfStatus.paymentId || cleanOrderId).trim().toUpperCase();
+    const existingByOrder =
+      (await dataStore.findEnrollmentByTransactionId(cleanOrderId)) ||
+      (await dataStore.findEnrollmentByTransactionId(txRef));
+
+    if (existingByOrder) {
+      return res.json({
+        paid: true,
+        alreadyProcessed: true,
+        enrollment: existingByOrder,
+        invoiceNumber: existingByOrder.invoiceNumber,
+        cfStatus
+      });
+    }
+
+    const program = programId ? await dataStore.findProgramById(programId) : null;
+    const resolvedEmail = String(studentEmail || cfStatus.customerDetails?.customer_email || '')
+      .trim()
+      .toLowerCase();
+    const resolvedName = String(studentName || cfStatus.customerDetails?.customer_name || 'Student').trim();
+    const resolvedPhone = String(studentPhone || cfStatus.customerDetails?.customer_phone || '').trim();
+
+    if (!resolvedEmail) {
+      return res.status(400).json({ message: 'Student email could not be verified for this Cashfree order.' });
+    }
+
+    const modules = (program?.modules || [
+      'Module 1: Foundations & Setup',
+      'Module 2: Core Implementation',
+      'Module 3: Integration & Testing',
+      'Module 4: Capstone & Viva Review'
+    ]).map((title) => ({ title, completed: false }));
+
+    const methodTag = cfStatus.paymentGroup
+      ? `Cashfree (${String(cfStatus.paymentGroup).toUpperCase()})`
+      : 'Cashfree Gateway';
+
+    const enrollment = await dataStore.createEnrollment({
+      programId: program ? String(program._id) : String(programId || cleanOrderId),
+      programTitle: program?.title || cfStatus.orderNote || 'GenZ Ideology Program',
+      programType: program?.type || 'course',
+      duration: program?.duration || '6 Weeks',
+      studentName: resolvedName,
+      studentEmail: resolvedEmail,
+      studentPhone: resolvedPhone,
+      amountPaid: Number(cfStatus.orderAmount || program?.fee || 999),
+      paymentMethod: methodTag,
+      transactionId: txRef,
+      paymentStatus: 'Paid',
+      unlocked: false,
+      modules,
+      completed: false,
+      completedAt: '',
+      certificateId: ''
+    });
+
+    const settings = await dataStore.getSettings();
+    const emailStatus = await sendEnrollmentPendingApprovalEmails(
+      enrollment,
+      program || { title: enrollment.programTitle },
+      settings
+    );
+
+    return res.status(201).json({
+      paid: true,
+      enrollment,
+      invoiceNumber: enrollment.invoiceNumber,
+      cfStatus,
+      emailStatus
+    });
+  } catch (err) {
+    console.error('Cashfree verify error:', err);
+    return res.status(502).json({ message: err.message || 'Could not verify Cashfree payment.' });
   }
 });
 

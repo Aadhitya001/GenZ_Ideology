@@ -36,6 +36,7 @@ const FALLBACK_SETTINGS = {
 export default function App() {
   const [settings, setSettings] = useState(FALLBACK_SETTINGS);
   const [upiId, setUpiId] = useState('9043577343@ybl');
+  const [cashfreeEnabled, setCashfreeEnabled] = useState(true);
   const [services, setServices] = useState([]);
   const [programs, setPrograms] = useState([]);
   const [careers, setCareers] = useState([]);
@@ -77,6 +78,7 @@ export default function App() {
       const data = await apiRequest('/api/bootstrap');
       if (data.settings) setSettings(data.settings);
       if (data.upiId) setUpiId(data.upiId);
+      if (typeof data.cashfreeEnabled === 'boolean') setCashfreeEnabled(data.cashfreeEnabled);
       setServices(data.services || []);
       setPrograms(data.programs || []);
       setCareers(data.careers || []);
@@ -153,6 +155,40 @@ export default function App() {
             if (res.experienceLetter) setActiveExpModal(res.experienceLetter);
           })
           .catch(() => showToast(`Experience letter ${expId} could not be verified.`));
+        return;
+      }
+      const cfMatch = hash.match(/^#cf_order_id=(.+)$/i);
+      if (cfMatch && cfMatch[1]) {
+        const cfOrderId = decodeURIComponent(cfMatch[1]).trim();
+        let pending = {};
+        try {
+          pending = JSON.parse(sessionStorage.getItem('gzi_cf_pending') || '{}');
+        } catch {
+          pending = {};
+        }
+        apiRequest('/api/payments/cashfree/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            orderId: cfOrderId,
+            programId: pending.programId,
+            studentName: pending.studentName,
+            studentEmail: pending.studentEmail,
+            studentPhone: pending.studentPhone
+          })
+        })
+          .then((res) => {
+            try {
+              sessionStorage.removeItem('gzi_cf_pending');
+            } catch {
+              // ignore
+            }
+            window.history.replaceState(null, '', '/');
+            if (res.enrollment) {
+              setActiveInvoiceModal(res.enrollment);
+              showToast(`Cashfree payment verified! Enrollment ${res.enrollment.enrollmentId} & Invoice ready.`);
+            }
+          })
+          .catch((err) => showToast(err.message || 'Could not verify Cashfree return order.'));
         return;
       }
       if (hash && !hash.startsWith('#verify=') && hash !== '#/admin') {
@@ -384,8 +420,10 @@ export default function App() {
       <PaymentCheckoutModal
         program={checkoutProgram}
         upiId={upiId}
+        cashfreeEnabled={cashfreeEnabled}
         onClose={() => setCheckoutProgram(null)}
         onUnlocked={handleProgramUnlocked}
+        onOpenInvoice={setActiveInvoiceModal}
         onToast={showToast}
       />
 

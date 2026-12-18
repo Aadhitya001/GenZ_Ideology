@@ -659,6 +659,19 @@ async function findEnrollmentById(id) {
   return localData.enrollments.find((e) => e._id === id) || null;
 }
 
+async function findEnrollmentByTransactionId(transactionId) {
+  const cleanTx = String(transactionId || '').trim().toUpperCase();
+  if (!cleanTx) return null;
+  if (activeMode === 'mongodb') {
+    return Enrollment.findOne({ transactionId: cleanTx }).lean();
+  }
+  return (
+    (localData.enrollments || []).find(
+      (e) => String(e.transactionId || '').toUpperCase() === cleanTx
+    ) || null
+  );
+}
+
 async function createEnrollment(payload) {
   if (activeMode === 'mongodb') {
     return createWithUniqueIdRetry(computeNextEnrollmentId, async (enrollmentId) => {
@@ -1492,6 +1505,7 @@ module.exports = {
   listEnrollments,
   findEnrollmentsByLookup,
   findEnrollmentById,
+  findEnrollmentByTransactionId,
   createEnrollment,
   setEnrollmentAccess,
   updateEnrollmentModule,

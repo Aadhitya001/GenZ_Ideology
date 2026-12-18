@@ -320,7 +320,7 @@ export default function StudentPortalModal({
                           <div className="text-xs text-silverDim">Progress</div>
                           <div className="text-xl font-bold cyan-aurora-text">{isUnlocked ? `${pct}%` : 'Locked'}</div>
                         </div>
-                        {isUnlocked && onOpenInvoice && (
+                        {(isUnlocked || enr.paymentStatus === 'Paid') && onOpenInvoice && (
                           <button
                             type="button"
                             onClick={() => onOpenInvoice(enr)}
