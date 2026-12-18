@@ -18,7 +18,14 @@ app.use(
     credentials: true
   })
 );
-app.use(express.json({ limit: '1mb' }));
+app.use(
+  express.json({
+    limit: '1mb',
+    verify: (req, res, buf) => {
+      req.rawBody = buf.toString('utf8');
+    }
+  })
+);
 
 // Ensure DB connection (for serverless environments like Vercel)
 app.use('/api', async (req, res, next) => {

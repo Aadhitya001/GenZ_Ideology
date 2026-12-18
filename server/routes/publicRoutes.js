@@ -3,7 +3,8 @@ const dataStore = require('../config/dataStore');
 const {
   createCashfreeOrder,
   fetchCashfreeOrderStatus,
-  getCashfreeConfig
+  getCashfreeConfig,
+  verifyCashfreeWebhookSignature
 } = require('../config/cashfree');
 const {
   sendInquiryEmails,
@@ -236,49 +237,292 @@ router.post('/enrollments/checkout', async (req, res) => {
   }
 });
 
-// POST /api/payments/cashfree/order - Create Cashfree Production/Sandbox PG Order
-router.post('/payments/cashfree/order', async (req, res) => {
-  try {
-    const { programId, studentName, studentEmail, studentPhone } = req.body || {};
-    const cleanEmail = String(studentEmail || '').trim().toLowerCase();
-    if (!programId || !studentName || !cleanEmail || !studentPhone) {
-      return res.status(400).json({ message: 'Student name, email, phone, and program are required.' });
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      return res.status(400).json({ message: 'Please enter a valid student email address.' });
-    }
+function formatReceiptResponse(receipt, extra = {}) {
+  return {
+    paid: Boolean(receipt.paid),
+    order_status: receipt.status || (receipt.paid ? 'PAID' : 'PENDING'),
+    invoice_no: receipt.invoiceNo || `GZI-${receipt.orderId}`,
+    order_id: receipt.orderId,
+    payment_id: receipt.paymentId || '',
+    amount: Number(receipt.amount || 0),
+    currency: receipt.currency || 'INR',
+    method: receipt.method || 'Cashfree PG',
+    paid_at: receipt.paidAt || receipt.updatedAt || receipt.createdAt || '',
+    item_title: receipt.itemTitle,
+    customer_name: receipt.customerName,
+    customer_email: receipt.customerEmail,
+    customer_phone: receipt.customerPhone || '',
+    enrollment_id: receipt.enrollmentId || '',
+    ...extra
+  };
+}
 
-    const program = await dataStore.findProgramById(programId);
+async function handleCreateCashfreeOrderFlow(req) {
+  const b = req.body || {};
+  const programId = b.programId || b.program_id || '';
+  const customerName = String(b.customer_name || b.studentName || '').trim();
+  const customerEmail = String(b.customer_email || b.studentEmail || '').trim().toLowerCase();
+  const customerPhone = String(b.customer_phone || b.studentPhone || '').trim();
+  const customerId = String(b.customer_id || customerEmail || '').trim();
+  const rawItemTitle = String(b.item_title || '').trim();
+  const rawAmount = Number(b.amount || 0);
+
+  if (!customerName || !customerEmail || !customerPhone) {
+    const err = new Error('Customer name, email, and phone are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    const err = new Error('Please enter a valid customer email address.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let program = null;
+  if (programId) {
+    program = await dataStore.findProgramById(programId);
     if (!program) {
-      return res.status(404).json({ message: 'Selected internship or course not found.' });
+      const err = new Error('Selected internship or course not found.');
+      err.statusCode = 404;
+      throw err;
     }
+  }
 
-    const fee = Number(program.fee || (program.type === 'internship' ? 1499 : 999));
-    const orderId = `GZI_ORD_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
-    const originHeader = String(req.headers.origin || process.env.PUBLIC_APP_URL || '').trim().replace(/\/+$/, '');
-    const returnUrl = originHeader.startsWith('https://')
-      ? `${originHeader}/#cf_order_id={order_id}`
-      : undefined;
+  const fee = program
+    ? Number(program.fee || (program.type === 'internship' ? 1499 : 999))
+    : rawAmount;
+  const itemTitle = program ? program.title : rawItemTitle;
 
-    const order = await createCashfreeOrder({
-      orderId,
-      amount: fee,
-      customerId: cleanEmail,
-      customerName: String(studentName).trim(),
-      customerEmail: cleanEmail,
-      customerPhone: String(studentPhone).trim(),
-      returnUrl,
-      note: `${program.title} (${program.type})`
+  if (!itemTitle || !Number.isFinite(fee) || fee <= 0) {
+    const err = new Error('Valid item title and positive amount are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const cfg = getCashfreeConfig();
+  const orderId = `GZI_ORD_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+  const invoiceNo = `GZI-${orderId}`;
+  const originHeader = String(req.headers.origin || process.env.PUBLIC_APP_URL || '').trim().replace(/\/+$/, '');
+  const canAttachReturnUrl =
+    originHeader && (originHeader.startsWith('https://') || cfg.environment === 'sandbox');
+  const returnUrl = canAttachReturnUrl
+    ? `${originHeader}/payment-status?order_id={order_id}`
+    : undefined;
+
+  const order = await createCashfreeOrder({
+    orderId,
+    amount: fee,
+    customerId: customerId || customerEmail,
+    customerName,
+    customerEmail,
+    customerPhone,
+    returnUrl,
+    note: itemTitle
+  });
+
+  await dataStore.createPaymentReceipt({
+    orderId: order.orderId,
+    invoiceNo,
+    paymentSessionId: order.paymentSessionId || '',
+    paymentId: '',
+    programId: program ? String(program._id) : String(programId || ''),
+    itemTitle,
+    amount: fee,
+    currency: 'INR',
+    method: 'Pending',
+    status: 'PENDING',
+    paid: false,
+    paidAt: '',
+    customerId: customerId || customerEmail,
+    customerName,
+    customerEmail,
+    customerPhone,
+    enrollmentId: ''
+  });
+
+  return {
+    ...order,
+    order_id: order.orderId,
+    payment_session_id: order.paymentSessionId,
+    invoice_no: invoiceNo,
+    mode: order.environment,
+    amount: fee,
+    fee
+  };
+}
+
+async function finalizePaidOrder(orderId, cfStatus, fallbackMeta = {}) {
+  const existingReceipt = await dataStore.findPaymentReceiptByOrderId(orderId);
+  const programId = fallbackMeta.programId || existingReceipt?.programId || '';
+  const program = programId ? await dataStore.findProgramById(programId) : null;
+
+  const txRef = String(cfStatus.paymentId || existingReceipt?.paymentId || orderId).trim();
+  const methodTag = cfStatus.paymentGroup
+    ? String(cfStatus.paymentGroup).replace(/_/g, ' ').toUpperCase()
+    : existingReceipt?.method && existingReceipt.method !== 'Pending'
+    ? existingReceipt.method
+    : 'Cashfree UPI / Gateway';
+  const paidAt = cfStatus.paymentTime || existingReceipt?.paidAt || new Date().toISOString();
+  const resolvedEmail = String(
+    fallbackMeta.studentEmail ||
+      existingReceipt?.customerEmail ||
+      cfStatus.customerDetails?.customer_email ||
+      ''
+  )
+    .trim()
+    .toLowerCase();
+  const resolvedName = String(
+    fallbackMeta.studentName ||
+      existingReceipt?.customerName ||
+      cfStatus.customerDetails?.customer_name ||
+      'Customer'
+  ).trim();
+  const resolvedPhone = String(
+    fallbackMeta.studentPhone ||
+      existingReceipt?.customerPhone ||
+      cfStatus.customerDetails?.customer_phone ||
+      ''
+  ).trim();
+  const resolvedTitle = program?.title || existingReceipt?.itemTitle || cfStatus.orderNote || 'GenZ Ideology Program';
+  const resolvedAmount = Number(cfStatus.orderAmount || existingReceipt?.amount || program?.fee || 0);
+
+  let enrollment =
+    (await dataStore.findEnrollmentByTransactionId(orderId)) ||
+    (await dataStore.findEnrollmentByTransactionId(txRef.toUpperCase()));
+
+  if (!enrollment && program && resolvedEmail) {
+    const modules = (program.modules || [
+      'Module 1: Foundations & Setup',
+      'Module 2: Core Implementation',
+      'Module 3: Integration & Testing',
+      'Module 4: Capstone & Viva Review'
+    ]).map((title) => ({ title, completed: false }));
+
+    enrollment = await dataStore.createEnrollment({
+      programId: String(program._id),
+      programTitle: program.title,
+      programType: program.type,
+      duration: program.duration,
+      studentName: resolvedName,
+      studentEmail: resolvedEmail,
+      studentPhone: resolvedPhone || '+91 9043577343',
+      amountPaid: resolvedAmount,
+      paymentMethod: `Cashfree (${methodTag})`,
+      transactionId: txRef.toUpperCase(),
+      paymentStatus: 'Paid',
+      unlocked: true,
+      modules,
+      completed: false,
+      completedAt: '',
+      certificateId: ''
     });
 
-    return res.status(201).json({ ...order, fee });
+    const settings = await dataStore.getSettings();
+    await sendEnrollmentUnlockEmails(enrollment, program, settings).catch(() => {});
+  }
+
+  let receipt = existingReceipt;
+  if (receipt) {
+    receipt = await dataStore.updatePaymentReceiptByOrderId(orderId, {
+      status: 'PAID',
+      paid: true,
+      paymentId: txRef,
+      method: methodTag,
+      paidAt,
+      amount: resolvedAmount,
+      enrollmentId: enrollment?.enrollmentId || receipt.enrollmentId || ''
+    });
+  } else {
+    receipt = await dataStore.createPaymentReceipt({
+      orderId,
+      invoiceNo: `GZI-${orderId}`,
+      paymentSessionId: '',
+      paymentId: txRef,
+      programId: program ? String(program._id) : '',
+      itemTitle: resolvedTitle,
+      amount: resolvedAmount,
+      currency: cfStatus.orderCurrency || 'INR',
+      method: methodTag,
+      status: 'PAID',
+      paid: true,
+      paidAt,
+      customerId: resolvedEmail,
+      customerName: resolvedName,
+      customerEmail: resolvedEmail || 'genzideology786@gmail.com',
+      customerPhone: resolvedPhone,
+      enrollmentId: enrollment?.enrollmentId || ''
+    });
+  }
+
+  const enrollmentPayload = enrollment
+    ? { ...enrollment, driveLink: String(program?.driveLink || '').trim() }
+    : null;
+
+  return { receipt, enrollment: enrollmentPayload };
+}
+
+// POST /api/create-order (and alias POST /api/payments/cashfree/order)
+router.post(['/create-order', '/payments/cashfree/order'], async (req, res) => {
+  try {
+    const order = await handleCreateCashfreeOrderFlow(req);
+    return res.status(201).json(order);
   } catch (err) {
     console.error('Cashfree create order error:', err);
-    return res.status(502).json({ message: err.message || 'Could not initialize Cashfree order.' });
+    return res.status(err.statusCode || 502).json({ message: err.message || 'Could not initialize Cashfree order.' });
   }
 });
 
-// POST /api/payments/cashfree/verify - Verify Cashfree Payment & Issue Enrollment + Official Invoice
+// GET /api/order-status/:orderId - Server-verified Cashfree order & receipt status
+router.get('/order-status/:orderId', async (req, res) => {
+  try {
+    const orderId = decodeURIComponent(req.params.orderId || '').trim();
+    if (!orderId) return res.status(400).json({ message: 'order_id is required.' });
+
+    const existing = await dataStore.findPaymentReceiptByOrderId(orderId);
+    if (existing && existing.paid && existing.status === 'PAID') {
+      let enrollmentPayload = null;
+      if (existing.enrollmentId && existing.customerEmail) {
+        const list = await dataStore.findEnrollmentsByLookup(existing.customerEmail, existing.enrollmentId);
+        if (list[0]) {
+          const prog = list[0].programId ? await dataStore.findProgramById(list[0].programId) : null;
+          enrollmentPayload = { ...list[0], driveLink: String(prog?.driveLink || '').trim() };
+        }
+      }
+      return res.json(formatReceiptResponse(existing, { enrollment: enrollmentPayload }));
+    }
+
+    const cfStatus = await fetchCashfreeOrderStatus(orderId);
+    if (cfStatus.orderStatus !== 'PAID') {
+      const nextStatus = cfStatus.orderStatus === 'EXPIRED' || cfStatus.orderStatus === 'TERMINATED' ? 'FAILED' : 'PENDING';
+      if (existing) {
+        await dataStore.updatePaymentReceiptByOrderId(orderId, { status: nextStatus, paid: false });
+      }
+      return res.json({
+        paid: false,
+        order_status: cfStatus.orderStatus || 'ACTIVE',
+        invoice_no: existing?.invoiceNo || `GZI-${orderId}`,
+        order_id: orderId,
+        payment_id: cfStatus.paymentId || '',
+        amount: Number(cfStatus.orderAmount || existing?.amount || 0),
+        currency: cfStatus.orderCurrency || 'INR',
+        method: cfStatus.paymentGroup || 'Pending',
+        paid_at: '',
+        item_title: existing?.itemTitle || cfStatus.orderNote || 'GenZ Ideology Enrollment',
+        customer_name: existing?.customerName || cfStatus.customerDetails?.customer_name || '',
+        customer_email: existing?.customerEmail || cfStatus.customerDetails?.customer_email || '',
+        customer_phone: existing?.customerPhone || cfStatus.customerDetails?.customer_phone || ''
+      });
+    }
+
+    const { receipt, enrollment } = await finalizePaidOrder(orderId, cfStatus);
+    return res.json(formatReceiptResponse(receipt, { enrollment }));
+  } catch (err) {
+    console.error('Order status error:', err);
+    return res.status(502).json({ message: err.message || 'Could not fetch Cashfree order status.' });
+  }
+});
+
+// POST /api/payments/cashfree/verify - Verify Cashfree Order & Auto-Unlock Enrollment
 router.post('/payments/cashfree/verify', async (req, res) => {
   try {
     const { orderId, programId, studentName, studentEmail, studentPhone } = req.body || {};
@@ -297,88 +541,67 @@ router.post('/payments/cashfree/verify', async (req, res) => {
       });
     }
 
-    const program = programId ? await dataStore.findProgramById(programId) : null;
-    if (program && Number(cfStatus.orderAmount || 0) < Number(program.fee || 0)) {
-      return res.status(402).json({
-        paid: false,
-        message: 'Paid amount does not match the program fee.'
-      });
-    }
-
-    const txRef = String(cfStatus.paymentId).trim().toUpperCase();
-    const existingByOrder =
-      (await dataStore.findEnrollmentByTransactionId(cleanOrderId)) ||
-      (await dataStore.findEnrollmentByTransactionId(txRef));
-
-    if (existingByOrder) {
-      const existingProg = existingByOrder.programId
-        ? await dataStore.findProgramById(existingByOrder.programId)
-        : null;
-      return res.json({
-        paid: true,
-        alreadyProcessed: true,
-        enrollment: {
-          ...existingByOrder,
-          driveLink: existingByOrder.unlocked ? String(existingProg?.driveLink || '').trim() : ''
-        },
-        invoiceNumber: existingByOrder.invoiceNumber,
-        cfStatus
-      });
-    }
-    const resolvedEmail = String(studentEmail || cfStatus.customerDetails?.customer_email || '')
-      .trim()
-      .toLowerCase();
-    const resolvedName = String(studentName || cfStatus.customerDetails?.customer_name || 'Student').trim();
-    const resolvedPhone = String(studentPhone || cfStatus.customerDetails?.customer_phone || '').trim();
-
-    if (!resolvedEmail) {
-      return res.status(400).json({ message: 'Student email could not be verified for this Cashfree order.' });
-    }
-
-    const modules = (program?.modules || [
-      'Module 1: Foundations & Setup',
-      'Module 2: Core Implementation',
-      'Module 3: Integration & Testing',
-      'Module 4: Capstone & Viva Review'
-    ]).map((title) => ({ title, completed: false }));
-
-    const methodTag = cfStatus.paymentGroup
-      ? `Cashfree (${String(cfStatus.paymentGroup).toUpperCase()})`
-      : 'Cashfree Gateway';
-
-    const enrollment = await dataStore.createEnrollment({
-      programId: program ? String(program._id) : String(programId || cleanOrderId),
-      programTitle: program?.title || cfStatus.orderNote || 'GenZ Ideology Program',
-      programType: program?.type || 'course',
-      duration: program?.duration || '6 Weeks',
-      studentName: resolvedName,
-      studentEmail: resolvedEmail,
-      studentPhone: resolvedPhone,
-      amountPaid: Number(cfStatus.orderAmount || program?.fee || 999),
-      paymentMethod: methodTag,
-      transactionId: txRef,
-      paymentStatus: 'Paid',
-      unlocked: true,
-      modules,
-      completed: false,
-      completedAt: '',
-      certificateId: ''
+    const { receipt, enrollment } = await finalizePaidOrder(cleanOrderId, cfStatus, {
+      programId,
+      studentName,
+      studentEmail,
+      studentPhone
     });
 
-    const progObj = program || { title: enrollment.programTitle, type: enrollment.programType, driveLink: '' };
-    const settings = await dataStore.getSettings();
-    const emailStatus = await sendEnrollmentUnlockEmails(enrollment, progObj, settings);
-
-    return res.status(201).json({
+    return res.json({
       paid: true,
-      enrollment: { ...enrollment, driveLink: String(progObj.driveLink || '').trim() },
-      invoiceNumber: enrollment.invoiceNumber,
-      cfStatus,
-      emailStatus
+      receipt: formatReceiptResponse(receipt),
+      enrollment,
+      invoiceNumber: enrollment?.invoiceNumber || receipt.invoiceNo,
+      cfStatus
     });
   } catch (err) {
     console.error('Cashfree verify error:', err);
     return res.status(502).json({ message: err.message || 'Could not verify Cashfree payment.' });
+  }
+});
+
+// POST /api/cashfree-webhook - Verified Cashfree Webhook Listener (Idempotent)
+router.post('/cashfree-webhook', async (req, res) => {
+  try {
+    const sig = req.headers['x-webhook-signature'];
+    const ts = req.headers['x-webhook-timestamp'];
+    if (!verifyCashfreeWebhookSignature(req.rawBody, sig, ts)) {
+      return res.status(401).json({ message: 'Invalid Cashfree webhook signature.' });
+    }
+
+    const payload = req.body || {};
+    const data = payload.data || {};
+    const orderObj = data.order || {};
+    const paymentObj = data.payment || {};
+    const orderId = String(orderObj.order_id || '').trim();
+    if (!orderId) {
+      return res.status(400).json({ message: 'Missing order_id in webhook.' });
+    }
+
+    const eventType = String(payload.type || '').toUpperCase();
+    const payStatus = String(paymentObj.payment_status || '').toUpperCase();
+    const isPaidEvent = eventType === 'PAYMENT_SUCCESS_WEBHOOK' || payStatus === 'SUCCESS';
+
+    if (isPaidEvent) {
+      await finalizePaidOrder(orderId, {
+        orderStatus: 'PAID',
+        orderAmount: Number(orderObj.order_amount || paymentObj.payment_amount || 0),
+        orderCurrency: orderObj.order_currency || 'INR',
+        customerDetails: data.customer_details || {},
+        paymentId: paymentObj.cf_payment_id ? String(paymentObj.cf_payment_id) : orderId,
+        paymentGroup: paymentObj.payment_group || '',
+        paymentTime: paymentObj.payment_time || new Date().toISOString(),
+        paymentStatus: 'SUCCESS'
+      });
+    } else if (eventType === 'PAYMENT_FAILED_WEBHOOK' || payStatus === 'FAILED') {
+      await dataStore.updatePaymentReceiptByOrderId(orderId, { status: 'FAILED', paid: false });
+    }
+
+    return res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Cashfree webhook error:', err);
+    return res.status(500).json({ message: 'Webhook handler error.' });
   }
 });
 

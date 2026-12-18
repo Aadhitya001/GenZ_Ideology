@@ -21,6 +21,7 @@ const Payslip = require('../models/Payslip');
 const Expense = require('../models/Expense');
 const SupportTicket = require('../models/SupportTicket');
 const Announcement = require('../models/Announcement');
+const PaymentReceipt = require('../models/PaymentReceipt');
 const {
   DEFAULT_SETTINGS,
   DEFAULT_SERVICES,
@@ -119,6 +120,7 @@ async function createSeededLocalData() {
     expenses: DEFAULT_EXPENSES.map((ep) => ({ ...ep, _id: makeId(), createdAt: now })),
     tickets: DEFAULT_TICKETS.map((t) => ({ ...t, _id: makeId(), createdAt: now })),
     announcements: DEFAULT_ANNOUNCEMENTS.map((an) => ({ ...an, _id: makeId(), createdAt: now })),
+    paymentReceipts: [],
     inquiries: [],
     enrollments: []
   };
@@ -182,6 +184,7 @@ async function initLocalStore() {
         const now = new Date().toISOString();
         loaded.announcements = DEFAULT_ANNOUNCEMENTS.map((an) => ({ ...an, _id: makeId(), createdAt: now }));
       }
+      if (!Array.isArray(loaded.paymentReceipts)) loaded.paymentReceipts = [];
       if (Array.isArray(loaded.programs)) {
         loaded.programs = loaded.programs.map((p, idx) => {
           const def = DEFAULT_PROGRAMS[idx];
@@ -762,6 +765,7 @@ async function getStorageStats() {
     { key: 'expenses', label: 'Expenses Ledger', model: Expense },
     { key: 'tickets', label: 'Support Tickets', model: SupportTicket },
     { key: 'announcements', label: 'ERP Notices', model: Announcement },
+    { key: 'paymentReceipts', label: 'Payment Receipts', model: PaymentReceipt },
     { key: 'enrollments', label: 'Paid Enrollments', model: Enrollment },
     { key: 'inquiries', label: 'Consultation Inquiries', model: Inquiry },
     { key: 'programs', label: 'Internships & Courses', model: Program },
@@ -837,6 +841,7 @@ async function getStorageStats() {
     { key: 'expenses', label: 'Expenses Ledger', rows: localData?.expenses || [] },
     { key: 'tickets', label: 'Support Tickets', rows: localData?.tickets || [] },
     { key: 'announcements', label: 'ERP Notices', rows: localData?.announcements || [] },
+    { key: 'paymentReceipts', label: 'Payment Receipts', rows: localData?.paymentReceipts || [] },
     { key: 'enrollments', label: 'Paid Enrollments', rows: localData?.enrollments || [] },
     { key: 'inquiries', label: 'Consultation Inquiries', rows: localData?.inquiries || [] },
     { key: 'programs', label: 'Internships & Courses', rows: localData?.programs || [] },
@@ -1455,6 +1460,48 @@ async function deleteAnnouncement(id) {
   return localData.announcements.length < before;
 }
 
+// -------- PAYMENT RECEIPTS (CASHFREE / BILL OF SUPPLY) --------
+async function findPaymentReceiptByOrderId(orderId) {
+  const clean = String(orderId || '').trim();
+  if (!clean) return null;
+  if (activeMode === 'mongodb') {
+    return PaymentReceipt.findOne({ orderId: clean }).lean();
+  }
+  return (localData.paymentReceipts || []).find((r) => r.orderId === clean) || null;
+}
+
+async function createPaymentReceipt(payload) {
+  if (activeMode === 'mongodb') {
+    const existing = await PaymentReceipt.findOne({ orderId: payload.orderId }).lean();
+    if (existing) return existing;
+    return (await PaymentReceipt.create(payload)).toObject();
+  }
+  if (!Array.isArray(localData.paymentReceipts)) localData.paymentReceipts = [];
+  const existing = localData.paymentReceipts.find((r) => r.orderId === payload.orderId);
+  if (existing) return existing;
+  const item = { ...payload, _id: makeId(), createdAt: new Date().toISOString() };
+  localData.paymentReceipts.unshift(item);
+  saveLocal();
+  return item;
+}
+
+async function updatePaymentReceiptByOrderId(orderId, updates) {
+  const clean = String(orderId || '').trim();
+  if (!clean) return null;
+  if (activeMode === 'mongodb') {
+    return PaymentReceipt.findOneAndUpdate(
+      { orderId: clean },
+      { $set: updates },
+      { new: true }
+    ).lean();
+  }
+  const item = (localData.paymentReceipts || []).find((r) => r.orderId === clean);
+  if (!item) return null;
+  Object.assign(item, updates);
+  saveLocal();
+  return item;
+}
+
 // -------- RESET --------
 async function resetDefaults() {
   if (activeMode === 'mongodb') {
@@ -1560,5 +1607,8 @@ module.exports = {
   createAnnouncement,
   toggleAnnouncementPinned,
   deleteAnnouncement,
+  findPaymentReceiptByOrderId,
+  createPaymentReceipt,
+  updatePaymentReceiptByOrderId,
   resetDefaults
 };

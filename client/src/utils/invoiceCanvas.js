@@ -73,8 +73,8 @@ export async function downloadInvoicePNG(enrollment, settings) {
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#38e8ff';
-  ctx.font = 'bold 28px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText('OFFICIAL INVOICE', W - 96, 134);
+  ctx.font = 'bold 26px "Times New Roman", Times, Georgia, serif';
+  ctx.fillText('PAYMENT RECEIPT / BILL OF SUPPLY', W - 96, 134);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
@@ -89,11 +89,11 @@ export async function downloadInvoicePNG(enrollment, settings) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#07122b';
   ctx.font = 'bold 20px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`Invoice No: ${invoiceNo}`, 104, 332);
+  ctx.fillText(`Receipt No: ${invoiceNo}`, 104, 332);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#475569';
-  ctx.fillText(`Invoice Date: ${invDate}`, W - 104, 332);
+  ctx.fillText(`Receipt Date: ${invDate}`, W - 104, 332);
 
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1.5;
@@ -209,8 +209,8 @@ export async function downloadInvoicePNG(enrollment, settings) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#475569';
   ctx.font = '18px "Times New Roman", Times, Georgia, serif';
-  ctx.fillText(`Issued by GenZ Ideology (MSME Reg: ${MSME_REG_NO}) • Attur, Salem, Tamil Nadu.`, 104, totY + 210);
-  ctx.fillText('This is a computer-generated official invoice with digital MSME seal & verification QR.', 104, totY + 244);
+  ctx.fillText(`Issued by GenZ Ideology (MSME Reg: ${MSME_REG_NO}) • Bill of Supply (No GST Applicable).`, 104, totY + 210);
+  ctx.fillText('This is a computer-generated official payment receipt with digital MSME seal & verification QR.', 104, totY + 244);
 
   // Clean Footer
   const footerY = H - 350;

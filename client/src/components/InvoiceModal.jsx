@@ -42,7 +42,9 @@ function InvoiceSheet({ enrollment, settings }) {
           </div>
 
           <div className="text-left sm:text-right text-[10.5px] text-slate-300 leading-relaxed">
-            <div className="text-sm font-bold uppercase tracking-[0.18em] text-cyanAurora">Official Invoice</div>
+            <div className="text-sm font-bold uppercase tracking-[0.18em] text-cyanAurora">
+              Payment Receipt / Bill of Supply
+            </div>
             <div>
               {settings?.phoneDisplay || '+91 9043577343'} / {settings?.secondaryPhoneDisplay || '+91 9965746619'}
             </div>
@@ -54,10 +56,10 @@ function InvoiceSheet({ enrollment, settings }) {
           {/* Top Ref Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 border-b border-slate-200 pb-2.5">
             <span>
-              <strong className="text-[#07122b]">Invoice No:</strong> {invoiceNo}
+              <strong className="text-[#07122b]">Receipt No:</strong> {invoiceNo}
             </span>
             <span>
-              <strong className="text-[#07122b]">Invoice Date:</strong> {invDate}
+              <strong className="text-[#07122b]">Receipt Date:</strong> {invDate}
             </span>
           </div>
 
@@ -131,7 +133,7 @@ function InvoiceSheet({ enrollment, settings }) {
           </div>
 
           <p className="text-xs text-slate-600 leading-relaxed">
-            Issued by <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}) &bull; Attur, Salem, Tamil Nadu. Computer-generated invoice with official digital seal.
+            Issued by <strong>GenZ Ideology</strong> (MSME Reg: {MSME_REG_NO}) &bull; Non-GST Registered Bill of Supply &bull; Attur, Salem, Tamil Nadu. Computer-generated payment receipt with official digital seal.
           </p>
 
           {/* Clean Footer */}
@@ -185,11 +187,11 @@ export default function InvoiceModal({ enrollment, settings, onClose, onToast })
         <div className="holo-card-static w-full max-w-4xl max-h-[95vh] rounded-3xl border border-cyanAurora/50 flex flex-col overflow-hidden">
           <div className="px-5 py-3.5 border-b border-white/10 bg-abyss flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div className="text-sm sm:text-base font-bold silver-foil-text">
-              Official Invoice &mdash; <span className="text-cyanAurora">{invoiceNo}</span>
+              Official Payment Receipt &mdash; <span className="text-cyanAurora">{invoiceNo}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={handleDownload} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-aurora">
-                Download Invoice PNG (A4)
+                Download Receipt PNG (A4)
               </button>
               <button onClick={() => printA4Document('portrait')} className="px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider btn-silver-outline">
                 Print / Save PDF

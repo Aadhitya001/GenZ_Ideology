@@ -14,6 +14,7 @@ import IdCardModal from './components/IdCardModal';
 import ExperienceLetterModal from './components/ExperienceLetterModal';
 import InvoiceModal from './components/InvoiceModal';
 import PayslipModal from './components/PayslipModal';
+import PaymentStatusReceipt from './components/PaymentStatusReceipt';
 import PaymentCheckoutModal from './components/PaymentCheckoutModal';
 import StudentPortalModal from './components/StudentPortalModal';
 import AdminLoginModal from './components/AdminLoginModal';
@@ -44,6 +45,9 @@ export default function App() {
   const [apiError, setApiError] = useState('');
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isPaymentStatusRoute, setIsPaymentStatusRoute] = useState(
+    () => (window.location.pathname || '').replace(/\/+$/, '') === '/payment-status'
+  );
   const [loginOpen, setLoginOpen] = useState(false);
   const [cmsOpen, setCmsOpen] = useState(false);
   const [activeCertModal, setActiveCertModal] = useState(null);
@@ -108,6 +112,8 @@ export default function App() {
     };
 
     const syncAdminRoute = () => {
+      const path = (window.location.pathname || '').replace(/\/+$/, '');
+      setIsPaymentStatusRoute(path === '/payment-status');
       const onAdmin = isAdminRoute();
       if (getToken()) {
         apiRequest('/api/auth/me')
@@ -255,7 +261,27 @@ export default function App() {
       <div className="aurora-orb w-[520px] h-[520px] -top-40 -left-40 bg-electricBlue/15 no-print" />
       <div className="aurora-orb aurora-orb-alt w-[460px] h-[460px] top-1/3 -right-40 bg-cyanAurora/10 no-print" />
 
-      <Navbar
+      {isPaymentStatusRoute ? (
+        <PaymentStatusReceipt
+          settings={settings}
+          onBackHome={() => {
+            window.history.pushState(null, '', '/');
+            setIsPaymentStatusRoute(false);
+          }}
+          onOpenPortal={() => {
+            window.history.pushState(null, '', '/');
+            setIsPaymentStatusRoute(false);
+            setPortalOpen(true);
+          }}
+          onEnrollmentUnlocked={(enr) => {
+            if (enr && enr._id) {
+              setEnrollments((prev) => [enr, ...prev.filter((e) => e._id !== enr._id)]);
+            }
+          }}
+        />
+      ) : (
+        <>
+          <Navbar
         settings={settings}
         isAdmin={isAdmin}
         unlockedCount={enrollments.length}
@@ -414,12 +440,23 @@ export default function App() {
                 >
                   ERP Portal
                 </button>
+                <button
+                  onClick={() => {
+                    window.history.pushState(null, '', '/payment-status');
+                    setIsPaymentStatusRoute(true);
+                  }}
+                  className="px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider border border-white/20 text-silverLight hover:text-cyanAurora hover:border-cyanAurora/40 transition"
+                >
+                  Payment Receipt
+                </button>
               </div>
               <p className="text-xs text-silverDim pt-2">&copy; 2026 GenZ Ideology. All Rights Reserved.</p>
             </div>
           </div>
         </FloatSection>
       </footer>
+        </>
+      )}
 
       <PaymentCheckoutModal
         program={checkoutProgram}

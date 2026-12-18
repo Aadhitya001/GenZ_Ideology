@@ -318,6 +318,7 @@ select:-webkit-autofill:focus {
 #print-experience-root,
 #print-invoice-root,
 #print-payslip-root,
+#print-eb-receipt-root,
 #print-idcard-root {
   display: none;
 }
@@ -371,6 +372,15 @@ select:-webkit-autofill:focus {
     justify-content: center;
     width: 210mm;
     min-height: 297mm;
+    margin: 0 auto;
+    background: #ffffff !important;
+  }
+  #print-eb-receipt-root {
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    padding: 12mm 0;
     margin: 0 auto;
     background: #ffffff !important;
   }
