@@ -42,6 +42,7 @@ async function createCashfreeOrder({ orderId, amount, customerId, customerName, 
       order_id: orderId,
       order_amount: Number(amount),
       order_currency: 'INR',
+      order_expiry_time: new Date(Date.now() + 20 * 60 * 1000).toISOString(),
       customer_details: {
         customer_id: String(customerId || 'GZI_CUST').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48),
         customer_name: String(customerName || 'Student').trim().slice(0, 90),
